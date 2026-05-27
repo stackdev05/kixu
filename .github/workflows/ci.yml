@@ -8,7 +8,7 @@ on:
 
 jobs:
   check:
-    name: Lint / Typecheck / Build
+    name: Lint, Typecheck, and Build (Node from .nvmrc, pnpm via packageManager)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -19,8 +19,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 11
 
       - name: Setup Node
         uses: actions/setup-node@v4
