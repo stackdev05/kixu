@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Postinstall scripts allowed to run (pnpm 11+ build allowlist).
+# These packages download or compile native binaries needed at runtime.
+allowBuilds:
+  '@nestjs/core': true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true

@@ -1,0 +1,111 @@
+# Kixu
+
+Kixu is an online browser game portal. This monorepo holds the API, the admin console, the player portal, and the shared packages they consume.
+
+## Stack
+
+- **API** — [NestJS](https://nestjs.com) (TypeScript). Deploys to Railway.
+- **Admin** — [React](https://react.dev) + [Vite](https://vite.dev) (TypeScript). Deploys to Vercel.
+- **Player Portal** — [Next.js](https://nextjs.org) App Router (TypeScript). Deploys to Vercel.
+- **Database & Auth** — [Supabase](https://supabase.com) (PostgreSQL).
+- **Tooling** — [pnpm](https://pnpm.io) workspaces, [Turborepo](https://turbo.build/repo), Node 20.
+
+## Folder structure
+
+```
+kixu/
+├── apps/
+│   ├── api/                # NestJS API (Railway)
+│   ├── admin/              # React + Vite admin console (Vercel)
+│   └── portal/             # Next.js player portal (Vercel)
+├── packages/
+│   ├── shared/             # Shared TypeScript types (User, Game, GameSession)
+│   ├── eslint-config/      # Shared ESLint base config
+│   └── tsconfig/           # Base / Node / React / Next.js tsconfig presets
+├── .github/workflows/      # CI: lint + typecheck + build on PR
+├── .nvmrc                  # Node 20
+├── pnpm-workspace.yaml
+├── turbo.json
+└── .env.example            # Root env reference (one per app too)
+```
+
+## Local setup
+
+```bash
+# 1. Use the right Node version
+nvm use            # reads .nvmrc → Node 20
+
+# 2. Install deps
+pnpm install
+
+# 3. Copy env files
+cp .env.example .env
+cp apps/api/.env.example apps/api/.env
+cp apps/admin/.env.example apps/admin/.env
+cp apps/portal/.env.example apps/portal/.env
+
+# 4. Run everything in parallel
+pnpm dev
+```
+
+`pnpm dev` runs all three apps concurrently via Turborepo:
+
+| App    | URL                     |
+| ------ | ----------------------- |
+| API    | http://localhost:3001   |
+| Admin  | http://localhost:5173   |
+| Portal | http://localhost:3000   |
+
+Health check: `curl http://localhost:3001/health`.
+
+## Running an app individually
+
+Filter by package name:
+
+```bash
+pnpm --filter @kixu/api dev
+pnpm --filter @kixu/admin dev
+pnpm --filter @kixu/portal dev
+```
+
+Or `cd` in and run scripts directly:
+
+```bash
+cd apps/api && pnpm dev
+```
+
+## Common scripts (root)
+
+```bash
+pnpm build       # turbo run build
+pnpm lint        # turbo run lint
+pnpm typecheck   # turbo run typecheck
+pnpm dev         # turbo run dev (all apps in parallel)
+```
+
+## Deploy
+
+### API → Railway
+- Create a Railway project from this repo.
+- **Root directory:** `apps/api`
+- Build: `pnpm install && pnpm build`
+- Start: `pnpm start`
+- Environment: set `SUPABASE_*` and `API_PORT` (Railway provides `PORT`; either set `API_PORT=$PORT` or wire `process.env.PORT` in `main.ts`).
+
+### Admin → Vercel
+- Import the repo into Vercel as a new project.
+- **Root directory:** `apps/admin`
+- Framework preset: **Vite**.
+- Environment: set `VITE_API_URL` to the deployed API URL.
+
+### Portal → Vercel
+- Import the repo into Vercel as a separate project.
+- **Root directory:** `apps/portal`
+- Framework preset: **Next.js**.
+- Environment: set `NEXT_PUBLIC_API_URL` to the deployed API URL.
+
+## Conventions
+
+- TypeScript everywhere, strict mode on.
+- Shared types live in `@kixu/shared` and are consumed by all three apps via workspace protocol (`"@kixu/shared": "workspace:*"`).
+- ESLint and tsconfig presets live in `@kixu/eslint-config` and `@kixu/tsconfig` — extend them, don't fork.
