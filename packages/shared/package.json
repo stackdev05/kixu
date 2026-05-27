@@ -16,8 +16,7 @@
   },
   "scripts": {
     "lint": "eslint src --max-warnings 0",
-    "typecheck": "tsc --noEmit",
-    "build": "echo 'shared is source-only — no build step' && exit 0"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@kixu/eslint-config": "workspace:*",

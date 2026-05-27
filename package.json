@@ -4,7 +4,7 @@
   "private": true,
   "description": "Kixu — online browser game portal monorepo",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "packageManager": "pnpm@11.4.0",
   "scripts": {

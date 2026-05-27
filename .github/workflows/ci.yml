@@ -8,19 +8,18 @@ on:
 
 jobs:
   check:
-    name: Lint / Typecheck / Build
+    name: Lint, Typecheck, and Build (Node from .nvmrc, pnpm via packageManager)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       TURBO_TELEMETRY_DISABLED: 1
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 11
 
       - name: Setup Node
         uses: actions/setup-node@v4
