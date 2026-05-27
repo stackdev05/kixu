@@ -20,8 +20,10 @@ kixu/
 │   └── portal/             # Next.js player portal (Vercel)
 ├── packages/
 │   ├── shared/             # Shared TypeScript types (User, Game, GameSession)
+│   ├── db/                 # Supabase client factories + generated DB types (@kixu/db)
 │   ├── eslint-config/      # Shared ESLint base config
 │   └── tsconfig/           # Base / Node / React / Next.js tsconfig presets
+├── supabase/               # Supabase CLI project: migrations, seed, config
 ├── .github/workflows/      # CI: lint + typecheck + build on PR
 ├── .nvmrc                  # Node 20
 ├── pnpm-workspace.yaml
@@ -82,6 +84,20 @@ pnpm lint        # turbo run lint
 pnpm typecheck   # turbo run typecheck
 pnpm dev         # turbo run dev (all apps in parallel)
 ```
+
+## Database (Supabase)
+
+Schema, migrations, and RLS policies live in [`supabase/`](./supabase) and are managed by the Supabase CLI. The generated TypeScript types and client factories are published in-repo as `@kixu/db` ([`packages/db`](./packages/db)).
+
+```bash
+pnpm db:start            # boot local Supabase stack (needs Docker)
+pnpm db:reset            # apply migrations + seed locally
+pnpm db:migration:new X  # scaffold a new migration file
+pnpm db:types            # regenerate packages/db/src/types.ts from local DB
+pnpm db:push:dev         # push migrations to the linked dev project
+```
+
+See [`supabase/README.md`](./supabase/README.md) for the full workflow, admin bootstrap, and prod-push protocol (intentionally no `db:push:prod` script — prod pushes are manual and require review).
 
 ## Deploy
 
