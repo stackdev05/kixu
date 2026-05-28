@@ -6,4 +6,12 @@ export default defineConfig({
   server: {
     port: 5173,
   },
+  build: {
+    commonjsOptions: {
+      include: [/node_modules/, /packages\/db\/dist/],
+    },
+  },
+  optimizeDeps: {
+    include: ["@kixu/db"],
+  },
 });

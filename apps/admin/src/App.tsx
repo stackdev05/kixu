@@ -1,14 +1,26 @@
-import type { User } from "@kixu/shared";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+
+import { AuthProvider } from "./auth/AuthContext";
+import { RequireAdmin } from "./auth/RequireAdmin";
+import { AdminLayout } from "./layout/AdminLayout";
+import { Login } from "./pages/Login";
 
 export function App() {
-  // Touch the shared type so the import is type-checked end to end.
-  const _user: User = {};
-  void _user;
-
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", padding: "2rem" }}>
-      <h1>Kixu Admin</h1>
-      <p>Admin console scaffold. API: {import.meta.env.VITE_API_URL ?? "(unset)"}</p>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route
+            path="/*"
+            element={
+              <RequireAdmin>
+                <AdminLayout />
+              </RequireAdmin>
+            }
+          />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

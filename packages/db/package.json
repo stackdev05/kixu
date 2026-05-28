@@ -3,12 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "description": "Kixu Supabase client factories and generated DB types",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./dist/client.js",
+  "types": "./dist/client.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
     }
   },
   "files": ["dist"],

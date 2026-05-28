@@ -111,6 +111,21 @@ When the ingest pipeline re-imports games from `gamepix`, `gamedistribution`, et
 
 Why: if re-ingest touched `status`, a rejected game would silently resurrect as `draft` on the next sync; if it touched `reviewed_*`, every admin edit would be undone. The status workflow is the admin's domain — the ingest pipeline only owns provider-shaped fields.
 
+## Supabase dashboard configuration
+
+The hosted dev/prod projects need a few settings that aren't expressible as migrations:
+
+1. **Authentication → Providers → Email**
+   - Provider: **Enabled**
+   - Confirm email: **Off** (MVP — no confirmation flow yet).
+
+2. **Authentication → URL Configuration**
+   - Site URL: `http://localhost:3000` (portal dev)
+   - Additional redirect URLs:
+     - `http://localhost:5173` (admin dev)
+
+3. **Before going live**, append the production portal and admin URLs to the redirect URL list, and update Site URL to the production portal URL.
+
 ## Layout / conventions
 
 - All schema lives in the `public` schema. Cross-references to Supabase Auth go to `auth.users` directly.
