@@ -120,6 +120,27 @@ See [`supabase/README.md`](./supabase/README.md) for the full workflow, admin bo
 - Framework preset: **Next.js**.
 - Environment: set `NEXT_PUBLIC_API_URL` to the deployed API URL.
 
+## Authentication
+
+- Email/password only at MVP. No OAuth.
+- Email confirmation is **off** globally (Supabase dashboard → Authentication → Providers → Email).
+- Two tiers: any signed-in user is a **player**; admins are rows in the `admin_users` table.
+- The portal handles player auth, the admin app handles admin auth. Both call Supabase directly for sign-in/sign-up; the NestJS API only verifies the resulting JWTs.
+- JWT verification is local — the API fetches the project's public keys from `${SUPABASE_URL}/auth/v1/.well-known/jwks.json` (cached by `jose`) and verifies access tokens with no per-request Supabase call. Admin status is queried from `admin_users` and cached in-memory for 60s per user.
+
+### Bootstrap the first admin
+
+1. Sign up via the admin app (or the portal) with the email that should become admin.
+2. In Supabase Studio → SQL editor, run:
+   ```sql
+   INSERT INTO admin_users (id) VALUES ('<auth-user-uuid-from-auth.users-table>');
+   ```
+3. The admin check is cached for 60s in the API — restart the API or wait up to a minute for the new admin to take effect.
+
+### Swagger docs
+
+The NestJS API exposes Swagger UI at `/docs` when `SWAGGER_ENABLED=true` in `apps/api/.env`. Default is **off** — when disabled, `SwaggerModule` is not imported at all.
+
 ## Conventions
 
 - TypeScript everywhere, strict mode on.
