@@ -8,7 +8,7 @@ Kixu is an online browser game portal. This monorepo holds the API, the admin co
 - **Admin** — [React](https://react.dev) + [Vite](https://vite.dev) (TypeScript). Deploys to Vercel.
 - **Player Portal** — [Next.js](https://nextjs.org) App Router (TypeScript). Deploys to Vercel.
 - **Database & Auth** — [Supabase](https://supabase.com) (PostgreSQL).
-- **Tooling** — [pnpm](https://pnpm.io) workspaces, [Turborepo](https://turbo.build/repo), Node 20.
+- **Tooling** — [pnpm](https://pnpm.io) workspaces, [Turborepo](https://turbo.build/repo), Node 22.
 
 ## Folder structure
 
@@ -24,8 +24,12 @@ kixu/
 │   ├── eslint-config/      # Shared ESLint base config
 │   └── tsconfig/           # Base / Node / React / Next.js tsconfig presets
 ├── supabase/               # Supabase CLI project: migrations, seed, config
+├── docs/                   # Operational manuals (Docker, Supabase)
 ├── .github/workflows/      # CI: lint + typecheck + build on PR
-├── .nvmrc                  # Node 20
+├── Dockerfile              # API container image (Railway)
+├── .dockerignore
+├── railway.json            # Railway deploy config (Dockerfile builder + healthcheck)
+├── .nvmrc                  # Node 22
 ├── pnpm-workspace.yaml
 ├── turbo.json
 └── .env.example            # Root env reference (one per app too)
@@ -35,7 +39,7 @@ kixu/
 
 ```bash
 # 1. Use the right Node version
-nvm use            # reads .nvmrc → Node 20
+nvm use            # reads .nvmrc → Node 22
 
 # 2. Install deps
 pnpm install
@@ -97,16 +101,17 @@ pnpm db:types            # regenerate packages/db/src/types.ts from local DB
 pnpm db:push:dev         # push migrations to the linked dev project
 ```
 
-See [`supabase/README.md`](./supabase/README.md) for the full workflow, admin bootstrap, and prod-push protocol (intentionally no `db:push:prod` script — prod pushes are manual and require review).
+See [`supabase/README.md`](./supabase/README.md) for the schema content and admin bootstrap, and [`docs/SUPABASE.md`](./docs/SUPABASE.md) for the full local-stack / migration / remote-push workflow (intentionally no `db:push:prod` script — prod pushes are manual and require review).
 
 ## Deploy
 
 ### API → Railway
 - Create a Railway project from this repo.
-- **Root directory:** `apps/api`
-- Build: `pnpm install && pnpm build`
-- Start: `pnpm start`
-- Environment: set `SUPABASE_*` and `API_PORT` (Railway provides `PORT`; either set `API_PORT=$PORT` or wire `process.env.PORT` in `main.ts`).
+- **Builder:** Dockerfile (auto-detected via [`railway.json`](./railway.json) → uses the repo-root [`Dockerfile`](./Dockerfile)).
+- The image builds only `@kixu/api` + its workspace deps via `turbo prune --docker`; no `Root directory` override is needed.
+- Healthcheck: `GET /health` (configured in `railway.json`).
+- Environment: set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `CORS_ORIGINS`, optionally `CORS_ORIGIN_REGEX`. Railway injects `PORT` automatically; `API_PORT` is local-only.
+- See [`docs/DOCKER.md`](./docs/DOCKER.md) for image internals, local build/run, and deploy troubleshooting.
 
 ### Admin → Vercel
 - Import the repo into Vercel as a new project.

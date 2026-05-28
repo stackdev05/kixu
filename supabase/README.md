@@ -7,10 +7,11 @@ supabase/
 ├── config.toml                 # local stack config (Postgres 15)
 ├── seed.sql                    # dev seed data (idempotent)
 └── migrations/
-    ├── 0001_initial_schema.sql # tables + indexes
-    ├── 0002_functions.sql      # is_admin / increment_play_count / set_updated_at
-    ├── 0003_rls_policies.sql   # RLS enable + policies (anon, authenticated)
-    └── 0004_triggers.sql       # triggers wiring the functions to tables
+    ├── 0001_initial_schema.sql   # tables + indexes
+    ├── 0002_functions.sql        # is_admin / increment_play_count / set_updated_at
+    ├── 0003_rls_policies.sql     # RLS enable + policies (anon, authenticated)
+    ├── 0004_triggers.sql         # triggers wiring the functions to tables
+    └── 0005_profile_trigger.sql  # auto-create profiles for new auth.users
 ```
 
 Generated TypeScript types and Supabase client factories live in [`packages/db`](../packages/db) (workspace name: `@kixu/db`).
