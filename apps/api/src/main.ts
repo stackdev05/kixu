@@ -1,12 +1,76 @@
+import "dotenv/config";
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { NestFactory } from "@nestjs/core";
+import type { INestApplication } from "@nestjs/common";
+
 import { AppModule } from "./app.module";
 
-async function bootstrap() {
+const DEV_ORIGINS = ["http://localhost:3000", "http://localhost:5173"];
+
+function parseOrigins(): Set<string> {
+  const fromEnv =
+    process.env.CORS_ORIGINS?.split(",")
+      .map((s) => s.trim())
+      .filter(Boolean) ?? [];
+  return new Set([...DEV_ORIGINS, ...fromEnv]);
+}
+
+function parseOriginRegex(): RegExp | null {
+  const pattern = process.env.CORS_ORIGIN_REGEX?.trim();
+  return pattern ? new RegExp(pattern) : null;
+}
+
+function resolvePort(): number {
+  // Railway injects PORT; API_PORT is the local-dev override.
+  return Number(process.env.PORT) || Number(process.env.API_PORT) || 3001;
+}
+
+async function setupSwagger(app: INestApplication): Promise<void> {
+  const { DocumentBuilder, SwaggerModule } = await import("@nestjs/swagger");
+
+  const pkg = JSON.parse(
+    readFileSync(join(__dirname, "..", "package.json"), "utf8"),
+  ) as { version: string };
+
+  const config = new DocumentBuilder()
+    .setTitle("Kixu API")
+    .setVersion(pkg.version)
+    .addBearerAuth()
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup("docs", app, document);
+}
+
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
-  const port = Number(process.env.API_PORT) || 3001;
-  await app.listen(port);
+
+  const allowed = parseOrigins();
+  const originRegex = parseOriginRegex();
+
+  app.enableCors({
+    origin(origin, callback) {
+      if (!origin || allowed.has(origin) || originRegex?.test(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`CORS: origin ${origin} not allowed`));
+    },
+    credentials: true,
+    allowedHeaders: ["Authorization", "Content-Type"],
+  });
+
+  if (process.env.SWAGGER_ENABLED === "true") {
+    await setupSwagger(app);
+  }
+
+  const port = resolvePort();
+  await app.listen(port, "0.0.0.0");
   // eslint-disable-next-line no-console
-  console.log(`Kixu API listening on http://localhost:${port}`);
+  console.log(`Kixu API listening on http://0.0.0.0:${port}`);
 }
 
 bootstrap();

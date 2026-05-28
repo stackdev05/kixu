@@ -6,6 +6,7 @@ packages:
 # These packages download or compile native binaries needed at runtime.
 allowBuilds:
   '@nestjs/core': true
+  '@scarf/scarf': false
   esbuild: true
   sharp: true
   unrs-resolver: true

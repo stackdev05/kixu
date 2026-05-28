@@ -1,10 +1,4 @@
-import type { Game } from "@kixu/shared";
-
 export default function HomePage() {
-  // Touch the shared type so the import is type-checked end to end.
-  const _game: Game = {};
-  void _game;
-
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "(unset)";
 
   return (
