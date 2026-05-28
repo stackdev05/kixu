@@ -8,6 +8,26 @@ import type { INestApplication } from "@nestjs/common";
 
 import { AppModule } from "./app.module";
 
+const DEV_ORIGINS = ["http://localhost:3000", "http://localhost:5173"];
+
+function parseOrigins(): Set<string> {
+  const fromEnv =
+    process.env.CORS_ORIGINS?.split(",")
+      .map((s) => s.trim())
+      .filter(Boolean) ?? [];
+  return new Set([...DEV_ORIGINS, ...fromEnv]);
+}
+
+function parseOriginRegex(): RegExp | null {
+  const pattern = process.env.CORS_ORIGIN_REGEX?.trim();
+  return pattern ? new RegExp(pattern) : null;
+}
+
+function resolvePort(): number {
+  // Railway injects PORT; API_PORT is the local-dev override.
+  return Number(process.env.PORT) || Number(process.env.API_PORT) || 3001;
+}
+
 async function setupSwagger(app: INestApplication): Promise<void> {
   const { DocumentBuilder, SwaggerModule } = await import("@nestjs/swagger");
 
@@ -25,30 +45,32 @@ async function setupSwagger(app: INestApplication): Promise<void> {
   SwaggerModule.setup("docs", app, document);
 }
 
-const ALLOWED_ORIGINS = [
-  "http://localhost:3000",
-  "http://localhost:5173",
-  "https://kixu.com",
-  "https://www.kixu.com",
-  "https://admin.kixu.com",
-];
-
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 
+  const allowed = parseOrigins();
+  const originRegex = parseOriginRegex();
+
   app.enableCors({
-    origin: ALLOWED_ORIGINS,
+    origin(origin, callback) {
+      if (!origin || allowed.has(origin) || originRegex?.test(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`CORS: origin ${origin} not allowed`));
+    },
     credentials: true,
+    allowedHeaders: ["Authorization", "Content-Type"],
   });
 
   if (process.env.SWAGGER_ENABLED === "true") {
     await setupSwagger(app);
   }
 
-  const port = Number(process.env.API_PORT) || 3001;
-  await app.listen(port);
+  const port = resolvePort();
+  await app.listen(port, "0.0.0.0");
   // eslint-disable-next-line no-console
-  console.log(`Kixu API listening on http://localhost:${port}`);
+  console.log(`Kixu API listening on http://0.0.0.0:${port}`);
 }
 
 bootstrap();

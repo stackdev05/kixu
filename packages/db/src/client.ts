@@ -22,8 +22,9 @@ export function createServiceClient(
 }
 
 /**
- * Anon-key client for the Next.js portal and React admin in the browser.
+ * Anon-key client for the React admin in the browser.
  * Uses the standard Supabase Auth flow (session persisted in storage).
+ * Note: the Next.js portal uses `@supabase/ssr` instead for cookie-based SSR.
  */
 export function createBrowserClient(
   url: string,
@@ -35,25 +36,5 @@ export function createBrowserClient(
       autoRefreshToken: true,
       detectSessionInUrl: true,
     },
-  });
-}
-
-/**
- * Anon-key client for Next.js server components and route handlers.
- * Optionally forwards a user access token so RLS sees auth.uid().
- */
-export function createServerClient(
-  url: string,
-  anonKey: string,
-  accessToken?: string,
-): KixuSupabaseClient {
-  return createClient<Database>(url, anonKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-    global: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
   });
 }

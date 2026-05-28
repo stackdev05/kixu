@@ -18,6 +18,9 @@
       "dependsOn": ["^build"],
       "outputs": []
     },
+    "db:types": {
+      "cache": false
+    },
     "clean": {
       "cache": false
     }

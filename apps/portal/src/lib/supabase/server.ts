@@ -1,13 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Database } from "@kixu/db";
+import type { Database, KixuSupabaseClient } from "@kixu/db";
 
 const PLACEHOLDER_URL = "https://placeholder.supabase.invalid";
 const PLACEHOLDER_KEY = "placeholder-anon-key";
 
-export function createClient(): SupabaseClient<Database> {
+export function createClient(): KixuSupabaseClient {
   const cookieStore = cookies();
 
   return createServerClient<Database>(
