@@ -8,6 +8,7 @@ export class ApiError extends Error {
     message: string,
     public readonly code: string | null = null,
     public readonly details: unknown = null,
+    public readonly body: unknown = null,
   ) {
     super(message);
     this.name = "ApiError";
@@ -73,9 +74,9 @@ function parseError(res: Response, body: unknown): ApiError {
     const message = typeof obj.message === "string" ? obj.message : res.statusText;
     const code = typeof obj.code === "string" ? obj.code : null;
     const details = "details" in obj ? obj.details : null;
-    return new ApiError(res.status, message, code, details);
+    return new ApiError(res.status, message, code, details, body);
   }
-  return new ApiError(res.status, res.statusText || `Request failed (${res.status})`);
+  return new ApiError(res.status, res.statusText || `Request failed (${res.status})`, null, null, body);
 }
 
 function safeJson(text: string): unknown {

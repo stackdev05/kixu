@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { NestFactory } from "@nestjs/core";
-import type { INestApplication } from "@nestjs/common";
+import { ValidationPipe, type INestApplication } from "@nestjs/common";
 
 import { AppModule } from "./app.module";
 
@@ -47,6 +47,14 @@ async function setupSwagger(app: INestApplication): Promise<void> {
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   const allowed = parseOrigins();
   const originRegex = parseOriginRegex();
