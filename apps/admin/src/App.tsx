@@ -6,6 +6,7 @@ import { AuthProvider } from "@/auth/AuthContext";
 import { RequireAdmin } from "@/auth/RequireAdmin";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { AdminLayout } from "@/layout/AdminLayout";
 import { createQueryClient } from "@/lib/query-client";
 import { Login } from "@/pages/Login";
@@ -18,6 +19,7 @@ export function App() {
       <BrowserRouter>
         <AuthProvider>
           <QueryClientProvider client={queryClient}>
+            <TooltipProvider delayDuration={200}>
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route
@@ -30,6 +32,7 @@ export function App() {
               />
             </Routes>
             <Toaster />
+            </TooltipProvider>
           </QueryClientProvider>
         </AuthProvider>
       </BrowserRouter>

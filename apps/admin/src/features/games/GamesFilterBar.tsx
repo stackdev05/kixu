@@ -1,0 +1,152 @@
+import { useEffect, useRef, useState } from "react";
+import { Search, X } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+import { useCategoryOptions, useTagOptions } from "./hooks";
+import {
+  GAME_PROVIDERS,
+  GAME_STATUSES,
+  PROVIDER_LABEL,
+  STATUS_LABEL,
+  type GameProvider,
+  type GameStatus,
+} from "./types";
+import type { UseGamesFiltersResult } from "./useGamesFilters";
+
+const ALL_VALUE = "__all__";
+const SEARCH_DEBOUNCE_MS = 300;
+
+interface Props {
+  filters: UseGamesFiltersResult;
+}
+
+export function GamesFilterBar({ filters }: Props) {
+  const { params, set, hasActiveFilters, clearFilters } = filters;
+  const [searchInput, setSearchInput] = useState(params.search ?? "");
+  const lastApplied = useRef(params.search ?? "");
+
+  useEffect(() => {
+    const next = params.search ?? "";
+    if (next !== lastApplied.current) {
+      setSearchInput(next);
+      lastApplied.current = next;
+    }
+  }, [params.search]);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const trimmed = searchInput.trim();
+      if (trimmed === (lastApplied.current ?? "")) return;
+      lastApplied.current = trimmed;
+      set({ search: trimmed || undefined });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(id);
+  }, [searchInput, set]);
+
+  const categories = useCategoryOptions();
+  const tags = useTagOptions();
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          placeholder="Search title or slug…"
+          className="pl-9"
+        />
+      </div>
+
+      <Select
+        value={params.status ?? ALL_VALUE}
+        onValueChange={(v) =>
+          set({ status: v === ALL_VALUE ? undefined : (v as GameStatus) })
+        }
+      >
+        <SelectTrigger className="w-[140px]">
+          <SelectValue placeholder="Status" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_VALUE}>All statuses</SelectItem>
+          {GAME_STATUSES.map((s) => (
+            <SelectItem key={s} value={s}>
+              {STATUS_LABEL[s]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={params.provider ?? ALL_VALUE}
+        onValueChange={(v) =>
+          set({ provider: v === ALL_VALUE ? undefined : (v as GameProvider) })
+        }
+      >
+        <SelectTrigger className="w-[180px]">
+          <SelectValue placeholder="Provider" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_VALUE}>All providers</SelectItem>
+          {GAME_PROVIDERS.map((p) => (
+            <SelectItem key={p} value={p}>
+              {PROVIDER_LABEL[p]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={params.categoryId ?? ALL_VALUE}
+        onValueChange={(v) => set({ categoryId: v === ALL_VALUE ? undefined : v })}
+        disabled={categories.isLoading}
+      >
+        <SelectTrigger className="w-[180px]">
+          <SelectValue placeholder="Category" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_VALUE}>All categories</SelectItem>
+          {(categories.data ?? []).map((c) => (
+            <SelectItem key={c.id} value={c.id}>
+              {c.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={params.tagId ?? ALL_VALUE}
+        onValueChange={(v) => set({ tagId: v === ALL_VALUE ? undefined : v })}
+        disabled={tags.isLoading}
+      >
+        <SelectTrigger className="w-[160px]">
+          <SelectValue placeholder="Tag" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_VALUE}>All tags</SelectItem>
+          {(tags.data ?? []).map((t) => (
+            <SelectItem key={t.id} value={t.id}>
+              {t.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      {hasActiveFilters && (
+        <Button variant="ghost" size="sm" onClick={clearFilters}>
+          <X className="h-4 w-4" />
+          Clear filters
+        </Button>
+      )}
+    </div>
+  );
+}
