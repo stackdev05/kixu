@@ -1,0 +1,18 @@
+export interface Tag {
+  id: string;
+  slug: string;
+  name: string;
+  gamesCount: number;
+  createdAt: string;
+}
+
+export interface TagInput {
+  name: string;
+  slug: string;
+}
+
+export type TagUpdate = Partial<TagInput>;
+
+export interface TagDeleteResult {
+  gamesAffected: number;
+}
