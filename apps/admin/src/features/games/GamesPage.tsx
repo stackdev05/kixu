@@ -3,11 +3,6 @@ import { Link } from "react-router-dom";
 import { Plus, Sprout } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { EmptyState } from "@/components/state/EmptyState";
 import { ErrorState } from "@/components/state/ErrorState";
 
@@ -39,17 +34,12 @@ export function GamesPage() {
             Browse and review the catalog. Edit and status workflow ship in KIX-P2-05.
           </p>
         </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span tabIndex={0}>
-              <Button disabled>
-                <Plus className="h-4 w-4" />
-                Create game
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>Coming in KIX-P2-05</TooltipContent>
-        </Tooltip>
+        <Button asChild>
+          <Link to="/games/new">
+            <Plus className="h-4 w-4" />
+            Create game
+          </Link>
+        </Button>
       </div>
 
       <GamesFilterBar filters={filters} />

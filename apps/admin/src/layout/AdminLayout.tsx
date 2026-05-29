@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 
+import { GameFormPage } from "@/features/games/GameFormPage";
 import { Sidebar } from "@/layout/Sidebar";
 import { TopBar } from "@/layout/TopBar";
 import { Categories } from "@/pages/Categories";
@@ -18,6 +19,8 @@ export function AdminLayout() {
           <Routes>
             <Route index element={<Dashboard />} />
             <Route path="games" element={<Games />} />
+            <Route path="games/new" element={<GameFormPage mode="create" />} />
+            <Route path="games/:id" element={<GameFormPage mode="edit" />} />
             <Route path="categories" element={<Categories />} />
             <Route path="tags" element={<Tags />} />
             <Route path="ingest" element={<Ingest />} />
