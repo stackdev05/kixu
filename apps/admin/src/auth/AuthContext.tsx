@@ -2,8 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 
-import { ApiError, apiFetch } from "../lib/api";
-import { supabase } from "../lib/supabase";
+import { ApiError, apiFetch } from "@/lib/api";
+import { supabase } from "@/lib/supabase";
 
 import type { AuthMeResponse } from "./types";
 
