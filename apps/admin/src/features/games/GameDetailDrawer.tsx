@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
@@ -12,11 +13,6 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { GameThumbnail } from "@/components/GameThumbnail";
 import { ErrorState } from "@/components/state/ErrorState";
 import { cn } from "@/lib/utils";
@@ -74,16 +70,13 @@ export function GameDetailDrawer({ gameId, onOpenChange }: Props) {
         </div>
 
         <SheetFooter>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span tabIndex={0}>
-                <Button variant="outline" disabled>
-                  View full details
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>Coming in KIX-P2-05</TooltipContent>
-          </Tooltip>
+          {query.data && (
+            <Button asChild variant="outline">
+              <Link to={`/games/${query.data.id}`} onClick={() => onOpenChange(false)}>
+                View full details
+              </Link>
+            </Button>
+          )}
           <Button onClick={() => onOpenChange(false)}>Close</Button>
         </SheetFooter>
       </SheetContent>
@@ -140,7 +133,7 @@ function GameDetailBody({ game }: { game: GameDetail }) {
             {game.qualityScore !== null ? game.qualityScore.toFixed(2) : "—"}
           </Field>
           <Field label="Reviewed at">{formatDate(game.reviewedAt)}</Field>
-          <Field label="Reviewed by">{game.reviewedBy ?? "—"}</Field>
+          <Field label="Reviewed by">{game.reviewedBy?.email || "—"}</Field>
         </FieldGrid>
       </Section>
 

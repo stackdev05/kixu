@@ -11,6 +11,14 @@ export class GameTaxonomyRef {
   name!: string;
 }
 
+export class ReviewerRef {
+  @ApiProperty({ format: "uuid" })
+  id!: string;
+
+  @ApiProperty({ example: "admin@example.com" })
+  email!: string;
+}
+
 export class GameListItem {
   @ApiProperty({ format: "uuid" })
   id!: string;
@@ -115,8 +123,8 @@ export class GameDetail extends GameListItem {
   @ApiProperty({ type: String, nullable: true })
   reviewedAt!: string | null;
 
-  @ApiProperty({ type: String, nullable: true })
-  reviewedBy!: string | null;
+  @ApiProperty({ type: ReviewerRef, nullable: true })
+  reviewedBy!: ReviewerRef | null;
 }
 
 export class GameNotFoundResponse {

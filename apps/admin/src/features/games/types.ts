@@ -60,6 +60,11 @@ export interface ListGamesResponse {
   limit: number;
 }
 
+export interface ReviewerRef {
+  id: string;
+  email: string;
+}
+
 export interface GameDetail extends GameListItem {
   description: string | null;
   bannerUrl: string | null;
@@ -78,8 +83,28 @@ export interface GameDetail extends GameListItem {
   providerUpdatedAt: string | null;
   providerPayload: unknown;
   reviewedAt: string | null;
-  reviewedBy: string | null;
+  reviewedBy: ReviewerRef | null;
 }
+
+export interface CreateGameInput {
+  title: string;
+  slug?: string;
+  description?: string | null;
+  thumbnailUrl?: string | null;
+  bannerUrl?: string | null;
+  iconUrl?: string | null;
+  embedUrl: string;
+  embedType?: "iframe" | "redirect";
+  width?: number | null;
+  height?: number | null;
+  orientation?: "landscape" | "portrait" | "both" | null;
+  mobileCompatible?: boolean;
+  desktopCompatible?: boolean;
+  categoryIds?: string[];
+  tagIds?: string[];
+}
+
+export type UpdateGameInput = Partial<CreateGameInput>;
 
 export interface ListGamesParams {
   search?: string;
