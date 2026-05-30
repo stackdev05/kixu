@@ -55,18 +55,21 @@ export type Database = {
           id: string
           name: string
           slug: string
+          thumbnail_url: string | null
         }
         Insert: {
           created_at?: string
           id?: string
           name: string
           slug: string
+          thumbnail_url?: string | null
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
           slug?: string
+          thumbnail_url?: string | null
         }
         Relationships: []
       }
@@ -133,29 +136,23 @@ export type Database = {
       }
       games: {
         Row: {
-          banner_url: string | null
           created_at: string
           description: string | null
           desktop_compatible: boolean
-          embed_type: string
+          developer: string | null
           embed_url: string
           height: number | null
-          icon_url: string | null
           id: string
-          mobile_compatible: boolean
+          instructions: string | null
+          mobile_platforms: string[]
           orientation: string | null
           play_count: number
           provider: string
           provider_game_id: string | null
-          provider_namespace: string | null
           provider_payload: Json | null
-          provider_published_at: string | null
-          provider_updated_at: string | null
-          quality_score: number | null
           reviewed_at: string | null
           reviewed_by: string | null
           slug: string
-          source_url: string | null
           status: string
           thumbnail_url: string | null
           title: string
@@ -163,29 +160,23 @@ export type Database = {
           width: number | null
         }
         Insert: {
-          banner_url?: string | null
           created_at?: string
           description?: string | null
           desktop_compatible?: boolean
-          embed_type?: string
+          developer?: string | null
           embed_url: string
           height?: number | null
-          icon_url?: string | null
           id?: string
-          mobile_compatible?: boolean
+          instructions?: string | null
+          mobile_platforms?: string[]
           orientation?: string | null
           play_count?: number
           provider: string
           provider_game_id?: string | null
-          provider_namespace?: string | null
           provider_payload?: Json | null
-          provider_published_at?: string | null
-          provider_updated_at?: string | null
-          quality_score?: number | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           slug: string
-          source_url?: string | null
           status?: string
           thumbnail_url?: string | null
           title: string
@@ -193,29 +184,23 @@ export type Database = {
           width?: number | null
         }
         Update: {
-          banner_url?: string | null
           created_at?: string
           description?: string | null
           desktop_compatible?: boolean
-          embed_type?: string
+          developer?: string | null
           embed_url?: string
           height?: number | null
-          icon_url?: string | null
           id?: string
-          mobile_compatible?: boolean
+          instructions?: string | null
+          mobile_platforms?: string[]
           orientation?: string | null
           play_count?: number
           provider?: string
           provider_game_id?: string | null
-          provider_namespace?: string | null
           provider_payload?: Json | null
-          provider_published_at?: string | null
-          provider_updated_at?: string | null
-          quality_score?: number | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           slug?: string
-          source_url?: string | null
           status?: string
           thumbnail_url?: string | null
           title?: string

@@ -40,46 +40,35 @@ interface GameRow {
   provider: string;
   thumbnail_url: string | null;
   play_count: number;
-  quality_score: number | null;
+  provider_game_id: string | null;
+  developer: string | null;
+  reviewed_at: string | null;
+  width: number | null;
+  height: number | null;
   updated_at: string;
   created_at: string;
 }
 
 interface GameDetailRow extends GameRow {
   description: string | null;
-  banner_url: string | null;
-  icon_url: string | null;
-  embed_type: string;
+  instructions: string | null;
   embed_url: string;
-  width: number | null;
-  height: number | null;
   orientation: string | null;
   desktop_compatible: boolean;
-  mobile_compatible: boolean;
-  source_url: string | null;
-  provider_game_id: string | null;
-  provider_namespace: string | null;
-  provider_published_at: string | null;
-  provider_updated_at: string | null;
+  mobile_platforms: string[];
   provider_payload: unknown;
-  reviewed_at: string | null;
   reviewed_by: string | null;
 }
 
 const LIST_FIELDS =
-  "id, slug, title, status, provider, thumbnail_url, play_count, quality_score, updated_at, created_at";
+  "id, slug, title, status, provider, thumbnail_url, play_count, provider_game_id, developer, reviewed_at, width, height, updated_at, created_at";
 
-const DETAIL_FIELDS = `${LIST_FIELDS}, description, banner_url, icon_url, embed_type, embed_url, width, height, orientation, desktop_compatible, mobile_compatible, source_url, provider_game_id, provider_namespace, provider_published_at, provider_updated_at, provider_payload, reviewed_at, reviewed_by`;
+const DETAIL_FIELDS = `${LIST_FIELDS}, description, instructions, embed_url, orientation, desktop_compatible, mobile_platforms, provider_payload, reviewed_by`;
 
 const FORBIDDEN_UPDATE_FIELDS = [
   "provider",
   "providerGameId",
-  "providerNamespace",
   "providerPayload",
-  "providerPublishedAt",
-  "providerUpdatedAt",
-  "sourceUrl",
-  "qualityScore",
 ] as const;
 
 const ALLOWED_TRANSITIONS: Record<string, string[]> = {
@@ -305,22 +294,12 @@ export class GamesService implements OnModuleInit {
       categories: taxonomy.categories.get(row.id) ?? [],
       tags: taxonomy.tags.get(row.id) ?? [],
       description: row.description,
-      bannerUrl: row.banner_url,
-      iconUrl: row.icon_url,
-      embedType: row.embed_type,
+      instructions: row.instructions,
       embedUrl: row.embed_url,
-      width: row.width,
-      height: row.height,
       orientation: row.orientation,
       desktopCompatible: row.desktop_compatible,
-      mobileCompatible: row.mobile_compatible,
-      sourceUrl: row.source_url,
-      providerGameId: row.provider_game_id,
-      providerNamespace: row.provider_namespace,
-      providerPublishedAt: row.provider_published_at,
-      providerUpdatedAt: row.provider_updated_at,
+      mobilePlatforms: row.mobile_platforms,
       providerPayload: row.provider_payload,
-      reviewedAt: row.reviewed_at,
       reviewedBy,
     };
   }
@@ -344,7 +323,11 @@ export class GamesService implements OnModuleInit {
       provider: row.provider,
       thumbnailUrl: row.thumbnail_url,
       playCount: row.play_count,
-      qualityScore: row.quality_score,
+      providerGameId: row.provider_game_id,
+      developer: row.developer,
+      reviewedAt: row.reviewed_at,
+      width: row.width,
+      height: row.height,
       updatedAt: row.updated_at,
       createdAt: row.created_at,
     };
@@ -354,15 +337,14 @@ export class GamesService implements OnModuleInit {
     return {
       title: dto.title,
       description: dto.description ?? null,
+      instructions: dto.instructions ?? null,
+      developer: dto.developer ?? null,
       thumbnail_url: dto.thumbnailUrl ?? null,
-      banner_url: dto.bannerUrl ?? null,
-      icon_url: dto.iconUrl ?? null,
       embed_url: dto.embedUrl,
-      embed_type: dto.embedType ?? "iframe",
       width: dto.width ?? null,
       height: dto.height ?? null,
       orientation: dto.orientation ?? null,
-      mobile_compatible: dto.mobileCompatible ?? true,
+      mobile_platforms: dto.mobilePlatforms ? [...new Set(dto.mobilePlatforms)] : [],
       desktop_compatible: dto.desktopCompatible ?? true,
       status: "draft",
       provider: "manual",
@@ -376,15 +358,14 @@ export class GamesService implements OnModuleInit {
     if (dto.title !== undefined) patch.title = dto.title;
     if (dto.slug !== undefined) patch.slug = dto.slug;
     if (dto.description !== undefined) patch.description = dto.description || null;
+    if (dto.instructions !== undefined) patch.instructions = dto.instructions || null;
+    if (dto.developer !== undefined) patch.developer = dto.developer || null;
     if (dto.thumbnailUrl !== undefined) patch.thumbnail_url = dto.thumbnailUrl || null;
-    if (dto.bannerUrl !== undefined) patch.banner_url = dto.bannerUrl || null;
-    if (dto.iconUrl !== undefined) patch.icon_url = dto.iconUrl || null;
     if (dto.embedUrl !== undefined) patch.embed_url = dto.embedUrl;
-    if (dto.embedType !== undefined) patch.embed_type = dto.embedType;
     if (dto.width !== undefined) patch.width = dto.width ?? null;
     if (dto.height !== undefined) patch.height = dto.height ?? null;
     if (dto.orientation !== undefined) patch.orientation = dto.orientation || null;
-    if (dto.mobileCompatible !== undefined) patch.mobile_compatible = dto.mobileCompatible;
+    if (dto.mobilePlatforms !== undefined) patch.mobile_platforms = [...new Set(dto.mobilePlatforms)];
     if (dto.desktopCompatible !== undefined) patch.desktop_compatible = dto.desktopCompatible;
     return patch;
   }
@@ -481,7 +462,7 @@ export class GamesService implements OnModuleInit {
     const search = q.search?.trim();
     if (search) {
       const pattern = `%${search.replace(/[%_]/g, (m) => `\\${m}`)}%`;
-      query = query.or(`title.ilike.${pattern},slug.ilike.${pattern}`);
+      query = query.or(`title.ilike.${pattern},slug.ilike.${pattern},provider_game_id.ilike.${pattern}`);
     }
     if (q.status) query = query.eq("status", q.status);
     if (q.provider) query = query.eq("provider", q.provider);
@@ -578,6 +559,5 @@ export class GamesService implements OnModuleInit {
     return error.code === "23505";
   }
 
-  // Expose enum for use in the controller's Swagger metadata
   static readonly STATUSES = GAME_STATUSES;
 }

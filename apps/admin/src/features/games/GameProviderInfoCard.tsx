@@ -1,6 +1,3 @@
-import { format } from "date-fns";
-import { ExternalLink } from "lucide-react";
-
 import {
   Card,
   CardContent,
@@ -26,24 +23,6 @@ export function GameProviderInfoCard({ game }: Props) {
             {PROVIDER_LABEL[game.provider as GameProvider] ?? game.provider}
           </Field>
           <Field label="Provider game ID">{game.providerGameId ?? "—"}</Field>
-          <Field label="Namespace">{game.providerNamespace ?? "—"}</Field>
-          <Field label="Source URL">
-            {game.sourceUrl ? (
-              <a
-                href={game.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-primary hover:underline"
-              >
-                <span className="truncate">{game.sourceUrl}</span>
-                <ExternalLink className="h-3 w-3 shrink-0" />
-              </a>
-            ) : (
-              "—"
-            )}
-          </Field>
-          <Field label="Provider published">{formatDate(game.providerPublishedAt)}</Field>
-          <Field label="Provider updated">{formatDate(game.providerUpdatedAt)}</Field>
         </dl>
 
         <details className="group rounded-md border bg-muted/30">
@@ -69,13 +48,4 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <dd className="truncate text-foreground">{children}</dd>
     </div>
   );
-}
-
-function formatDate(iso: string | null): string {
-  if (!iso) return "—";
-  try {
-    return format(new Date(iso), "PPp");
-  } catch {
-    return "—";
-  }
 }

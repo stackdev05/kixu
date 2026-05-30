@@ -15,7 +15,6 @@ const SORT_KEYS: GameSortKey[] = [
   "created_at",
   "updated_at",
   "play_count",
-  "quality_score",
 ];
 const SORT_ORDERS: SortOrder[] = ["asc", "desc"];
 const DEFAULT_SORT: GameSortKey = "updated_at";

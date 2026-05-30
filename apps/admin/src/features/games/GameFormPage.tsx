@@ -29,7 +29,7 @@ import type {
   GameStatus,
   UpdateGameInput,
 } from "./types";
-import type { GameFormOutput } from "./form-schema";
+import { toMobilePlatforms, type GameFormOutput } from "./form-schema";
 
 interface Props {
   mode: "create" | "edit";
@@ -222,15 +222,14 @@ function toCreatePayload(values: GameFormOutput): CreateGameInput {
     title: values.title,
     slug: values.slug || undefined,
     description: values.description || undefined,
+    instructions: values.instructions || undefined,
+    developer: values.developer || undefined,
     thumbnailUrl: values.thumbnailUrl || undefined,
-    bannerUrl: values.bannerUrl || undefined,
-    iconUrl: values.iconUrl || undefined,
     embedUrl: values.embedUrl,
-    embedType: values.embedType,
     width: values.width,
     height: values.height,
     orientation: values.orientation || undefined,
-    mobileCompatible: values.mobileCompatible,
+    mobilePlatforms: toMobilePlatforms(values.iosCompatible, values.androidCompatible),
     desktopCompatible: values.desktopCompatible,
     categoryIds: values.categoryIds,
     tagIds: values.tagIds,
@@ -242,15 +241,14 @@ function toUpdatePayload(values: GameFormOutput): UpdateGameInput {
     title: values.title,
     slug: values.slug || undefined,
     description: values.description || null,
+    instructions: values.instructions || null,
+    developer: values.developer || null,
     thumbnailUrl: values.thumbnailUrl || null,
-    bannerUrl: values.bannerUrl || null,
-    iconUrl: values.iconUrl || null,
     embedUrl: values.embedUrl,
-    embedType: values.embedType,
     width: values.width ?? null,
     height: values.height ?? null,
     orientation: values.orientation || null,
-    mobileCompatible: values.mobileCompatible,
+    mobilePlatforms: toMobilePlatforms(values.iosCompatible, values.androidCompatible),
     desktopCompatible: values.desktopCompatible,
     categoryIds: values.categoryIds,
     tagIds: values.tagIds,

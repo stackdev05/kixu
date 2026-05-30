@@ -1,6 +1,6 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
-import { IsString, Length, Matches, MaxLength } from "class-validator";
+import { IsOptional, IsString, IsUrl, Length, Matches, MaxLength } from "class-validator";
 
 export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -20,4 +20,10 @@ export class CreateCategoryDto {
   @MaxLength(60)
   @Matches(SLUG_REGEX, { message: "slug must be lowercase kebab-case (a-z, 0-9, hyphens)" })
   slug!: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  @Transform(({ value }) => (value === "" ? null : value))
+  @IsOptional()
+  @IsUrl({ require_protocol: true })
+  thumbnailUrl?: string | null;
 }

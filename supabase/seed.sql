@@ -4,7 +4,7 @@
 --   * 4 categories: Action, Puzzle, Arcade, Strategy
 --   * 6 tags: 2-player, multiplayer, mobile, io, casual, retro
 --   * 6 sample games (status='published', provider='manual') with
---     category/tag links and varying quality scores.
+--     category/tag links, mobile_platforms, and optional developer/instructions.
 --
 -- Does NOT seed profiles or admin_users — those tie to real auth.users rows.
 -- To bootstrap an admin, sign up via Supabase Auth and then run:
@@ -36,22 +36,58 @@ on conflict (slug) do nothing;
 -- Games
 -- ---------------------------------------------------------------------------
 insert into public.games (
-  slug, title, description, embed_url, embed_type,
-  width, height, orientation, mobile_compatible, desktop_compatible,
-  provider, provider_game_id, quality_score, status
+  slug, title, description, instructions, developer,
+  embed_url, width, height, orientation,
+  mobile_platforms, desktop_compatible,
+  provider, provider_game_id, status
 ) values
-  ('neon-runner',     'Neon Runner',     'Endless cyberpunk runner with neon visuals.',
-   'https://example.com/games/neon-runner',     'iframe', 800, 600, 'landscape', true, true, 'manual', 'neon-runner',     0.92, 'published'),
-  ('block-puzzle',    'Block Puzzle',    'Classic block-matching puzzle game.',
-   'https://example.com/games/block-puzzle',    'iframe', 800, 600, 'landscape', true, true, 'manual', 'block-puzzle',    0.78, 'published'),
-  ('retro-invaders',  'Retro Invaders',  'Pixel-art arcade shooter homage.',
-   'https://example.com/games/retro-invaders',  'iframe', 800, 600, 'landscape', true, true, 'manual', 'retro-invaders',  0.85, 'published'),
-  ('castle-defense',  'Castle Defense',  'Tower-defense strategy across medieval maps.',
-   'https://example.com/games/castle-defense',  'iframe', 800, 600, 'landscape', true, true, 'manual', 'castle-defense',  0.88, 'published'),
-  ('snake-arena-io',  'Snake Arena IO',  'Massively multiplayer snake-style IO game.',
-   'https://example.com/games/snake-arena-io',  'iframe', 800, 600, 'landscape', true, true, 'manual', 'snake-arena-io',  0.71, 'published'),
-  ('pocket-solitaire','Pocket Solitaire','Mobile-first solitaire with daily challenges.',
-   'https://example.com/games/pocket-solitaire','iframe', 800, 600, 'landscape', true, true, 'manual', 'pocket-solitaire',0.55, 'published')
+  ('neon-runner',
+   'Neon Runner',
+   'Endless cyberpunk runner with neon visuals.',
+   'Tap or press Space to jump. Double-tap for double jump. Avoid obstacles to survive.',
+   'NeonStudios',
+   'https://example.com/games/neon-runner', 800, 600, 'landscape',
+   '{ios,android}', true, 'manual', 'neon-runner', 'published'),
+
+  ('block-puzzle',
+   'Block Puzzle',
+   'Classic block-matching puzzle game.',
+   'Drag blocks onto the grid. Clear full rows or columns to score.',
+   'PuzzleSoft',
+   'https://example.com/games/block-puzzle', 800, 600, 'landscape',
+   '{ios,android}', true, 'manual', 'block-puzzle', 'published'),
+
+  ('retro-invaders',
+   'Retro Invaders',
+   'Pixel-art arcade shooter homage.',
+   null,
+   null,
+   'https://example.com/games/retro-invaders', 800, 600, 'landscape',
+   '{ios,android}', true, 'manual', 'retro-invaders', 'published'),
+
+  ('castle-defense',
+   'Castle Defense',
+   'Tower-defense strategy across medieval maps.',
+   null,
+   'FortressGames',
+   'https://example.com/games/castle-defense', 800, 600, 'landscape',
+   '{ios,android}', true, 'manual', 'castle-defense', 'published'),
+
+  ('snake-arena-io',
+   'Snake Arena IO',
+   'Massively multiplayer snake-style IO game.',
+   null,
+   null,
+   'https://example.com/games/snake-arena-io', 800, 600, 'landscape',
+   '{ios,android}', true, 'manual', 'snake-arena-io', 'published'),
+
+  ('pocket-solitaire',
+   'Pocket Solitaire',
+   'Mobile-first solitaire with daily challenges.',
+   'Move cards to the foundation piles in ascending suit order. Tap a card to auto-move it.',
+   'CardCraft',
+   'https://example.com/games/pocket-solitaire', 800, 600, 'landscape',
+   '{ios,android}', true, 'manual', 'pocket-solitaire', 'published')
 on conflict (slug) do nothing;
 
 -- ---------------------------------------------------------------------------

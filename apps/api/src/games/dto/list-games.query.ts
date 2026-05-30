@@ -4,12 +4,12 @@ import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, Min } from "class-val
 
 export type GameStatus = "draft" | "published" | "rejected";
 export type GameProvider = "gamepix" | "gamedistribution" | "gamemonetize" | "manual";
-export type GameSortKey = "created_at" | "updated_at" | "play_count" | "quality_score";
+export type GameSortKey = "created_at" | "updated_at" | "play_count";
 export type SortOrder = "asc" | "desc";
 
 const GAME_STATUSES: GameStatus[] = ["draft", "published", "rejected"];
 const GAME_PROVIDERS: GameProvider[] = ["gamepix", "gamedistribution", "gamemonetize", "manual"];
-const SORT_KEYS: GameSortKey[] = ["created_at", "updated_at", "play_count", "quality_score"];
+const SORT_KEYS: GameSortKey[] = ["created_at", "updated_at", "play_count"];
 const SORT_ORDERS: SortOrder[] = ["asc", "desc"];
 
 export class ListGamesQueryDto {

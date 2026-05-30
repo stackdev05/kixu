@@ -28,15 +28,15 @@ export const gameFormSchema = z.object({
       message: "Must be lowercase kebab-case (a-z, 0-9, hyphens)",
     }),
   description: z.string().max(5000, "Max 5000 characters").optional(),
+  instructions: z.string().max(5000, "Max 5000 characters").optional(),
+  developer: z.string().max(200, "Max 200 characters").optional(),
   thumbnailUrl: optionalUrl,
-  bannerUrl: optionalUrl,
-  iconUrl: optionalUrl,
   embedUrl: z.string().url("Must be a valid URL").min(1, "Embed URL is required"),
-  embedType: z.enum(["iframe", "redirect"]),
   width: optionalPositiveInt,
   height: optionalPositiveInt,
   orientation: z.enum(["landscape", "portrait", "both", ""]).optional(),
-  mobileCompatible: z.boolean(),
+  iosCompatible: z.boolean(),
+  androidCompatible: z.boolean(),
   desktopCompatible: z.boolean(),
   categoryIds: z.array(z.string().uuid()),
   tagIds: z.array(z.string().uuid()),
@@ -46,15 +46,15 @@ export interface GameFormValues {
   title: string;
   slug: string;
   description?: string;
+  instructions?: string;
+  developer?: string;
   thumbnailUrl?: string;
-  bannerUrl?: string;
-  iconUrl?: string;
   embedUrl: string;
-  embedType: "iframe" | "redirect";
   width?: string | number;
   height?: string | number;
   orientation?: "landscape" | "portrait" | "both" | "";
-  mobileCompatible: boolean;
+  iosCompatible: boolean;
+  androidCompatible: boolean;
   desktopCompatible: boolean;
   categoryIds: string[];
   tagIds: string[];
@@ -62,20 +62,27 @@ export interface GameFormValues {
 
 export type GameFormOutput = z.output<typeof gameFormSchema>;
 
+export function toMobilePlatforms(ios: boolean, android: boolean): ("ios" | "android")[] {
+  const platforms: ("ios" | "android")[] = [];
+  if (ios) platforms.push("ios");
+  if (android) platforms.push("android");
+  return platforms;
+}
+
 export function emptyFormValues(): GameFormValues {
   return {
     title: "",
     slug: "",
     description: "",
+    instructions: "",
+    developer: "",
     thumbnailUrl: "",
-    bannerUrl: "",
-    iconUrl: "",
     embedUrl: "",
-    embedType: "iframe",
     width: "",
     height: "",
     orientation: "",
-    mobileCompatible: true,
+    iosCompatible: true,
+    androidCompatible: true,
     desktopCompatible: true,
     categoryIds: [],
     tagIds: [],

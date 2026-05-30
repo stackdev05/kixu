@@ -7,8 +7,7 @@ export type GameProvider =
 export type GameSortKey =
   | "created_at"
   | "updated_at"
-  | "play_count"
-  | "quality_score";
+  | "play_count";
 export type SortOrder = "asc" | "desc";
 
 export const GAME_STATUSES: GameStatus[] = ["draft", "published", "rejected"];
@@ -46,7 +45,11 @@ export interface GameListItem {
   provider: GameProvider | string;
   thumbnailUrl: string | null;
   playCount: number;
-  qualityScore: number | null;
+  providerGameId: string | null;
+  developer: string | null;
+  reviewedAt: string | null;
+  width: number | null;
+  height: number | null;
   updatedAt: string;
   createdAt: string;
   categories: GameTaxonomyRef[];
@@ -67,22 +70,12 @@ export interface ReviewerRef {
 
 export interface GameDetail extends GameListItem {
   description: string | null;
-  bannerUrl: string | null;
-  iconUrl: string | null;
-  embedType: string;
+  instructions: string | null;
   embedUrl: string;
-  width: number | null;
-  height: number | null;
   orientation: string | null;
   desktopCompatible: boolean;
-  mobileCompatible: boolean;
-  sourceUrl: string | null;
-  providerGameId: string | null;
-  providerNamespace: string | null;
-  providerPublishedAt: string | null;
-  providerUpdatedAt: string | null;
+  mobilePlatforms: string[];
   providerPayload: unknown;
-  reviewedAt: string | null;
   reviewedBy: ReviewerRef | null;
 }
 
@@ -90,16 +83,15 @@ export interface CreateGameInput {
   title: string;
   slug?: string;
   description?: string | null;
+  instructions?: string | null;
+  developer?: string | null;
   thumbnailUrl?: string | null;
-  bannerUrl?: string | null;
-  iconUrl?: string | null;
   embedUrl: string;
-  embedType?: "iframe" | "redirect";
   width?: number | null;
   height?: number | null;
   orientation?: "landscape" | "portrait" | "both" | null;
-  mobileCompatible?: boolean;
   desktopCompatible?: boolean;
+  mobilePlatforms?: string[];
   categoryIds?: string[];
   tagIds?: string[];
 }

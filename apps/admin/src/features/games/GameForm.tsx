@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 
 import {
   Card,
@@ -61,15 +61,15 @@ function detailToValues(game: GameDetail): GameFormValues {
     title: game.title,
     slug: game.slug,
     description: game.description ?? "",
+    instructions: game.instructions ?? "",
+    developer: game.developer ?? "",
     thumbnailUrl: game.thumbnailUrl ?? "",
-    bannerUrl: game.bannerUrl ?? "",
-    iconUrl: game.iconUrl ?? "",
     embedUrl: game.embedUrl,
-    embedType: (game.embedType as "iframe" | "redirect") ?? "iframe",
     width: game.width ?? "",
     height: game.height ?? "",
     orientation: (game.orientation as GameFormValues["orientation"]) ?? "",
-    mobileCompatible: game.mobileCompatible,
+    iosCompatible: game.mobilePlatforms.includes("ios"),
+    androidCompatible: game.mobilePlatforms.includes("android"),
     desktopCompatible: game.desktopCompatible,
     categoryIds: game.categories.map((c) => c.id),
     tagIds: game.tags.map((t) => t.id),
@@ -144,10 +144,13 @@ export function GameForm({
   }, [form, defaults, mode, onRegister]);
 
   const thumbnailUrl = form.watch("thumbnailUrl");
-  const bannerUrl = form.watch("bannerUrl");
-  const iconUrl = form.watch("iconUrl");
   const titleForPreview = form.watch("title") || "Game";
   const isPublished = status === "published";
+
+  const iosCompatible = form.watch("iosCompatible");
+  const androidCompatible = form.watch("androidCompatible");
+  const desktopCompatible = form.watch("desktopCompatible");
+  const noPlatformsSelected = !iosCompatible && !androidCompatible && !desktopCompatible;
 
   return (
     <Form {...form}>
@@ -223,6 +226,41 @@ export function GameForm({
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="instructions"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Instructions</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      rows={4}
+                      placeholder="How to play (optional)"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="developer"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Developer</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Game developer or studio (optional)"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </CardContent>
         </Card>
 
@@ -231,29 +269,35 @@ export function GameForm({
             <CardTitle>Assets</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <AssetField
+            <FormField
               control={form.control}
               name="thumbnailUrl"
-              label="Thumbnail URL"
-              previewUrl={thumbnailUrl}
-              previewTitle={titleForPreview}
-              onPreview={setPreviewSrc}
-            />
-            <AssetField
-              control={form.control}
-              name="bannerUrl"
-              label="Banner URL"
-              previewUrl={bannerUrl}
-              previewTitle={titleForPreview}
-              onPreview={setPreviewSrc}
-            />
-            <AssetField
-              control={form.control}
-              name="iconUrl"
-              label="Icon URL"
-              previewUrl={iconUrl}
-              previewTitle={titleForPreview}
-              onPreview={setPreviewSrc}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Thumbnail URL</FormLabel>
+                  <div className="flex items-start gap-3">
+                    <FormControl>
+                      <Input
+                        type="url"
+                        placeholder="https://…"
+                        {...field}
+                        value={field.value ?? ""}
+                      />
+                    </FormControl>
+                    {thumbnailUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewSrc(thumbnailUrl)}
+                        aria-label="Preview thumbnail"
+                        className="rounded-md ring-offset-background transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      >
+                        <GameThumbnail src={thumbnailUrl} title={titleForPreview} size="sm" />
+                      </button>
+                    ) : null}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
           </CardContent>
         </Card>
@@ -277,27 +321,6 @@ export function GameForm({
               )}
             />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="embedType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Embed type</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="iframe">iframe</SelectItem>
-                        <SelectItem value="redirect">redirect</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
               <FormField
                 control={form.control}
                 name="orientation"
@@ -363,7 +386,7 @@ export function GameForm({
                 )}
               />
             </div>
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center gap-6">
               <SwitchField
                 control={form.control}
                 name="desktopCompatible"
@@ -371,10 +394,21 @@ export function GameForm({
               />
               <SwitchField
                 control={form.control}
-                name="mobileCompatible"
-                label="Mobile compatible"
+                name="iosCompatible"
+                label="iOS compatible"
+              />
+              <SwitchField
+                control={form.control}
+                name="androidCompatible"
+                label="Android compatible"
               />
             </div>
+            {noPlatformsSelected && (
+              <div className="flex items-center gap-2 rounded-md border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800 dark:border-yellow-800 dark:bg-yellow-950 dark:text-yellow-200">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>No platforms selected — this game won&apos;t be accessible on any device.</span>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -436,54 +470,6 @@ interface FieldControl {
   control: ReturnType<typeof useForm<GameFormValues>>["control"];
 }
 
-function AssetField({
-  control,
-  name,
-  label,
-  previewUrl,
-  previewTitle,
-  onPreview,
-}: FieldControl & {
-  name: "thumbnailUrl" | "bannerUrl" | "iconUrl";
-  label: string;
-  previewUrl: string | undefined;
-  previewTitle: string;
-  onPreview: (src: string) => void;
-}) {
-  return (
-    <FormField
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{label}</FormLabel>
-          <div className="flex items-start gap-3">
-            <FormControl>
-              <Input
-                type="url"
-                placeholder="https://…"
-                {...field}
-                value={field.value ?? ""}
-              />
-            </FormControl>
-            {previewUrl ? (
-              <button
-                type="button"
-                onClick={() => onPreview(previewUrl)}
-                aria-label={`Preview ${label}`}
-                className="rounded-md ring-offset-background transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <GameThumbnail src={previewUrl} title={previewTitle} size="sm" />
-              </button>
-            ) : null}
-          </div>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
 function ImagePreviewDialog({
   src,
   onOpenChange,
@@ -523,7 +509,10 @@ function SwitchField({
   control,
   name,
   label,
-}: FieldControl & { name: "mobileCompatible" | "desktopCompatible"; label: string }) {
+}: FieldControl & {
+  name: "iosCompatible" | "androidCompatible" | "desktopCompatible";
+  label: string;
+}) {
   return (
     <FormField
       control={control}

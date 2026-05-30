@@ -5,6 +5,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -27,8 +28,8 @@ function toNullableInt({ value }: { value: unknown }): number | null | undefined
 }
 
 export const GAME_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const EMBED_TYPES = ["iframe", "redirect"] as const;
 export const ORIENTATIONS = ["landscape", "portrait", "both"] as const;
+export const MOBILE_PLATFORM_VALUES = ["ios", "android"] as const;
 
 export class CreateGameDto {
   @ApiProperty({ minLength: 1, maxLength: 200, example: "Block Puzzle" })
@@ -58,26 +59,9 @@ export class CreateGameDto {
   @IsUrl({ require_protocol: true })
   thumbnailUrl?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
-  @Transform(({ value }) => (value === "" ? null : value))
-  @IsOptional()
-  @IsUrl({ require_protocol: true })
-  bannerUrl?: string | null;
-
-  @ApiPropertyOptional({ nullable: true })
-  @Transform(({ value }) => (value === "" ? null : value))
-  @IsOptional()
-  @IsUrl({ require_protocol: true })
-  iconUrl?: string | null;
-
-  @ApiProperty({ example: "https://example.com/games/foo" })
+  @ApiPropertyOptional({ example: "https://example.com/games/foo" })
   @IsUrl({ require_protocol: true })
   embedUrl!: string;
-
-  @ApiPropertyOptional({ enum: EMBED_TYPES, default: "iframe" })
-  @IsOptional()
-  @IsEnum(EMBED_TYPES)
-  embedType?: (typeof EMBED_TYPES)[number];
 
   @ApiPropertyOptional({ minimum: 1, nullable: true })
   @Transform(toNullableInt)
@@ -101,12 +85,30 @@ export class CreateGameDto {
   @ApiPropertyOptional({ default: true })
   @IsOptional()
   @IsBoolean()
-  mobileCompatible?: boolean;
-
-  @ApiPropertyOptional({ default: true })
-  @IsOptional()
-  @IsBoolean()
   desktopCompatible?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    enum: MOBILE_PLATFORM_VALUES,
+    description: "Subset of ['ios', 'android']. Duplicates are stripped server-side.",
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsIn(MOBILE_PLATFORM_VALUES, { each: true })
+  mobilePlatforms?: string[];
+
+  @ApiPropertyOptional({ maxLength: 5000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000)
+  instructions?: string;
+
+  @ApiPropertyOptional({ maxLength: 200 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  developer?: string;
 
   @ApiPropertyOptional({ type: [String], format: "uuid" })
   @IsOptional()
