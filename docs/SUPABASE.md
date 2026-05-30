@@ -34,14 +34,15 @@ Files involved:
 
 ```
 supabase/
-├── config.toml                      # local stack config (Postgres 15)
-├── seed.sql                         # dev seed data (idempotent)
+├── config.toml                              # local stack config (Postgres 15)
+├── seed.sql                                 # dev seed data (idempotent)
 └── migrations/
-    ├── 0001_initial_schema.sql      # tables + indexes
-    ├── 0002_functions.sql           # is_admin / increment_play_count / set_updated_at
-    ├── 0003_rls_policies.sql        # RLS enable + policies (anon, authenticated)
-    ├── 0004_triggers.sql            # triggers wiring functions to tables
-    └── 0005_profile_trigger.sql     # auto-create profiles for new auth.users
+    ├── 0001_initial_schema.sql              # tables + indexes
+    ├── 0002_functions.sql                   # is_admin / increment_play_count / set_updated_at
+    ├── 0003_rls_policies.sql                # RLS enable + policies (anon, authenticated)
+    ├── 0004_triggers.sql                    # triggers wiring functions to tables
+    ├── 0005_profile_trigger.sql             # auto-create profiles for new auth.users
+    └── 0006_games_schema_refinement.sql     # games: add mobile_platforms/instructions/developer, drop legacy fields
 ```
 
 ---

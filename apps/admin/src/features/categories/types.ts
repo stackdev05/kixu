@@ -2,6 +2,7 @@ export interface Category {
   id: string;
   slug: string;
   name: string;
+  thumbnailUrl: string | null;
   gamesCount: number;
   createdAt: string;
 }
@@ -9,6 +10,7 @@ export interface Category {
 export interface CategoryInput {
   name: string;
   slug: string;
+  thumbnailUrl?: string | null;
 }
 
 export type CategoryUpdate = Partial<CategoryInput>;

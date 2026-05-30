@@ -22,6 +22,7 @@ import {
   type GameSortKey,
   type GameStatus,
 } from "./types";
+import { COLUMN_DEFS, type ColumnDef, type ColumnVisibility } from "./columns";
 import type { UseGamesFiltersResult } from "./useGamesFilters";
 
 const STATUS_VARIANT: Record<GameStatus, "default" | "secondary" | "destructive"> = {
@@ -30,15 +31,165 @@ const STATUS_VARIANT: Record<GameStatus, "default" | "secondary" | "destructive"
   rejected: "destructive",
 };
 
+const numberFmt = new Intl.NumberFormat("en-US");
+
 interface Props {
   rows: GameListItem[];
   isLoading: boolean;
   isFetching: boolean;
   filters: UseGamesFiltersResult;
+  columnVisibility: ColumnVisibility;
   onRowClick: (game: GameListItem) => void;
 }
 
-const numberFmt = new Intl.NumberFormat("en-US");
+export function GamesTable({
+  rows,
+  isLoading,
+  isFetching,
+  filters,
+  columnVisibility,
+  onRowClick,
+}: Props) {
+  const { params, toggleSort } = filters;
+  const { visibleColumns } = columnVisibility;
+
+  const visibleDefs = COLUMN_DEFS.filter((c) => visibleColumns.has(c.id));
+
+  return (
+    <div className={cn("rounded-md border bg-card", isFetching && "opacity-80 transition")}>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-14" />
+            <TableHead>Title</TableHead>
+            {visibleDefs.map((col) => (
+              <TableHead
+                key={col.id}
+                className={cn(col.width, col.align === "right" && "text-right")}
+              >
+                {col.sortKey ? (
+                  <SortableHeader
+                    label={col.label}
+                    sortKey={col.sortKey}
+                    active={params.sort}
+                    order={params.order}
+                    onToggle={toggleSort}
+                    align={col.align}
+                  />
+                ) : (
+                  col.label
+                )}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoading
+            ? Array.from({ length: 5 }).map((_, i) => (
+                <SkeletonRow key={i} colCount={visibleDefs.length} />
+              ))
+            : rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  className="cursor-pointer"
+                  onClick={() => onRowClick(row)}
+                >
+                  <TableCell>
+                    <GameThumbnail src={row.thumbnailUrl} title={row.title} size="sm" />
+                  </TableCell>
+                  <TableCell>
+                    <div className="font-medium text-foreground">{row.title}</div>
+                    <code className="text-xs text-muted-foreground">{row.slug}</code>
+                  </TableCell>
+                  {visibleDefs.map((col) => (
+                    <TableCell
+                      key={col.id}
+                      className={col.align === "right" ? "text-right" : undefined}
+                    >
+                      <CellValue col={col} row={row} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function CellValue({ col, row }: { col: ColumnDef; row: GameListItem }) {
+  switch (col.id) {
+    case "status":
+      return <StatusBadge status={row.status} />;
+
+    case "provider":
+      return (
+        <Badge variant="outline" className="font-normal">
+          {providerLabel(row.provider)}
+        </Badge>
+      );
+
+    case "providerGameId":
+      return row.providerGameId ? (
+        <code className="text-xs text-muted-foreground">{row.providerGameId}</code>
+      ) : (
+        <span className="text-muted-foreground">—</span>
+      );
+
+    case "developer":
+      return row.developer ? (
+        <span>{row.developer}</span>
+      ) : (
+        <span className="text-muted-foreground">—</span>
+      );
+
+    case "dimension":
+      return (
+        <span className="tabular-nums text-muted-foreground">
+          {row.width && row.height ? `${row.width} × ${row.height}` : "—"}
+        </span>
+      );
+
+    case "reviewedAt":
+      return (
+        <span className="text-muted-foreground">
+          {row.reviewedAt ? relative(row.reviewedAt) : "—"}
+        </span>
+      );
+
+    case "updatedAt":
+      return <span className="text-muted-foreground">{relative(row.updatedAt)}</span>;
+
+    case "createdAt":
+      return <span className="text-muted-foreground">{relative(row.createdAt)}</span>;
+
+    case "categories":
+      return <CategoryPills items={row.categories} />;
+
+    case "tags":
+      return (
+        <div className="flex flex-wrap gap-1">
+          {row.tags.length === 0 ? (
+            <span className="text-xs text-muted-foreground">—</span>
+          ) : (
+            row.tags.slice(0, 3).map((t) => (
+              <Badge key={t.id} variant="outline" className="font-normal">
+                {t.name}
+              </Badge>
+            ))
+          )}
+          {row.tags.length > 3 && (
+            <Badge variant="outline" className="font-normal">
+              +{row.tags.length - 3}
+            </Badge>
+          )}
+        </div>
+      );
+
+    case "plays":
+      return <span className="tabular-nums">{numberFmt.format(row.playCount)}</span>;
+  }
+}
 
 interface SortableHeaderProps {
   label: string;
@@ -46,17 +197,10 @@ interface SortableHeaderProps {
   active: GameSortKey;
   order: "asc" | "desc";
   onToggle: (key: GameSortKey) => void;
-  align?: "left" | "right";
+  align?: "right";
 }
 
-function SortableHeader({
-  label,
-  sortKey,
-  active,
-  order,
-  onToggle,
-  align = "left",
-}: SortableHeaderProps) {
+function SortableHeader({ label, sortKey, active, order, onToggle, align }: SortableHeaderProps) {
   const isActive = active === sortKey;
   const Icon = isActive ? (order === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
   return (
@@ -75,109 +219,7 @@ function SortableHeader({
   );
 }
 
-export function GamesTable({ rows, isLoading, isFetching, filters, onRowClick }: Props) {
-  const { params, toggleSort } = filters;
-
-  return (
-    <div className={cn("rounded-md border bg-card", isFetching && "opacity-80 transition")}>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-16"></TableHead>
-            <TableHead>Title</TableHead>
-            <TableHead className="w-24">Status</TableHead>
-            <TableHead className="w-36">Provider</TableHead>
-            <TableHead>Categories</TableHead>
-            <TableHead className="w-28 text-right">
-              <SortableHeader
-                label="Plays"
-                sortKey="play_count"
-                active={params.sort}
-                order={params.order}
-                onToggle={toggleSort}
-                align="right"
-              />
-            </TableHead>
-            <TableHead className="w-28 text-right">
-              <SortableHeader
-                label="Quality"
-                sortKey="quality_score"
-                active={params.sort}
-                order={params.order}
-                onToggle={toggleSort}
-                align="right"
-              />
-            </TableHead>
-            <TableHead className="w-36 text-right">
-              <SortableHeader
-                label="Updated"
-                sortKey="updated_at"
-                active={params.sort}
-                order={params.order}
-                onToggle={toggleSort}
-                align="right"
-              />
-            </TableHead>
-            <TableHead className="w-36 text-right">
-              <SortableHeader
-                label="Created"
-                sortKey="created_at"
-                active={params.sort}
-                order={params.order}
-                onToggle={toggleSort}
-                align="right"
-              />
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading
-            ? Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)
-            : rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  className="cursor-pointer"
-                  onClick={() => onRowClick(row)}
-                >
-                  <TableCell>
-                    <GameThumbnail src={row.thumbnailUrl} title={row.title} size="sm" />
-                  </TableCell>
-                  <TableCell>
-                    <div className="font-medium text-foreground">{row.title}</div>
-                    <code className="text-xs text-muted-foreground">{row.slug}</code>
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={row.status} />
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="font-normal">
-                      {providerLabel(row.provider)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <CategoryPills items={row.categories} />
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {numberFmt.format(row.playCount)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums text-muted-foreground">
-                    {row.qualityScore !== null ? row.qualityScore.toFixed(2) : "—"}
-                  </TableCell>
-                  <TableCell className="text-right text-muted-foreground">
-                    {relative(row.updatedAt)}
-                  </TableCell>
-                  <TableCell className="text-right text-muted-foreground">
-                    {relative(row.createdAt)}
-                  </TableCell>
-                </TableRow>
-              ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
-
-function SkeletonRow() {
+function SkeletonRow({ colCount }: { colCount: number }) {
   return (
     <TableRow>
       <TableCell>
@@ -187,36 +229,22 @@ function SkeletonRow() {
         <Skeleton className="mb-2 h-4 w-48" />
         <Skeleton className="h-3 w-24" />
       </TableCell>
-      <TableCell>
-        <Skeleton className="h-5 w-16" />
-      </TableCell>
-      <TableCell>
-        <Skeleton className="h-5 w-20" />
-      </TableCell>
-      <TableCell>
-        <Skeleton className="h-5 w-32" />
-      </TableCell>
-      <TableCell className="text-right">
-        <Skeleton className="ml-auto h-4 w-12" />
-      </TableCell>
-      <TableCell className="text-right">
-        <Skeleton className="ml-auto h-4 w-12" />
-      </TableCell>
-      <TableCell className="text-right">
-        <Skeleton className="ml-auto h-4 w-20" />
-      </TableCell>
-      <TableCell className="text-right">
-        <Skeleton className="ml-auto h-4 w-20" />
-      </TableCell>
+      {Array.from({ length: colCount }).map((_, i) => (
+        <TableCell key={i}>
+          <Skeleton className="h-4 w-20" />
+        </TableCell>
+      ))}
     </TableRow>
   );
 }
 
 function StatusBadge({ status }: { status: string }) {
   const key = status as GameStatus;
-  const variant = STATUS_VARIANT[key] ?? "outline";
-  const label = STATUS_LABEL[key] ?? status;
-  return <Badge variant={variant}>{label}</Badge>;
+  return (
+    <Badge variant={STATUS_VARIANT[key] ?? "outline"}>
+      {STATUS_LABEL[key] ?? status}
+    </Badge>
+  );
 }
 
 function providerLabel(provider: string): string {

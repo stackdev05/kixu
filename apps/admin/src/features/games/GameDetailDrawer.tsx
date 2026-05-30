@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { Copy, ExternalLink } from "lucide-react";
+import { Copy } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -92,6 +92,12 @@ function GameDetailBody({ game }: { game: GameDetail }) {
         <div className="min-w-0 flex-1 space-y-1">
           <div className="text-lg font-semibold leading-tight">{game.title}</div>
           <code className="block truncate text-xs text-muted-foreground">{game.slug}</code>
+          {game.developer && (
+            <p className="text-xs text-muted-foreground">By {game.developer}</p>
+          )}
+          <p className="text-xs text-muted-foreground">
+            {numberFmt.format(game.playCount)} plays
+          </p>
         </div>
       </section>
 
@@ -103,18 +109,26 @@ function GameDetailBody({ game }: { game: GameDetail }) {
         </Section>
       )}
 
+      {game.instructions && (
+        <Section title="How to play">
+          <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+            {game.instructions}
+          </p>
+        </Section>
+      )}
+
       <Section title="Embed">
         <FieldGrid>
-          <Field label="URL">
+          <Field label="URL" span="full">
             <CopyableUrl url={game.embedUrl} />
           </Field>
-          <Field label="Type">{game.embedType}</Field>
           <Field label="Dimensions">
             {game.width && game.height ? `${game.width} × ${game.height}` : "—"}
           </Field>
           <Field label="Orientation">{game.orientation ?? "—"}</Field>
-          <Field label="Desktop">{game.desktopCompatible ? "Yes" : "No"}</Field>
-          <Field label="Mobile">{game.mobileCompatible ? "Yes" : "No"}</Field>
+          <Field label="Platforms">
+            <PlatformBadges game={game} />
+          </Field>
         </FieldGrid>
       </Section>
 
@@ -128,12 +142,10 @@ function GameDetailBody({ game }: { game: GameDetail }) {
 
       <Section title="Stats">
         <FieldGrid>
-          <Field label="Plays">{numberFmt.format(game.playCount)}</Field>
-          <Field label="Quality">
-            {game.qualityScore !== null ? game.qualityScore.toFixed(2) : "—"}
-          </Field>
           <Field label="Reviewed at">{formatDate(game.reviewedAt)}</Field>
           <Field label="Reviewed by">{game.reviewedBy?.email || "—"}</Field>
+          <Field label="Created">{formatDate(game.createdAt)}</Field>
+          <Field label="Updated">{formatDate(game.updatedAt)}</Field>
         </FieldGrid>
       </Section>
 
@@ -143,12 +155,6 @@ function GameDetailBody({ game }: { game: GameDetail }) {
             {PROVIDER_LABEL[game.provider as GameProvider] ?? game.provider}
           </Field>
           <Field label="Game ID">{game.providerGameId ?? "—"}</Field>
-          <Field label="Namespace">{game.providerNamespace ?? "—"}</Field>
-          <Field label="Source URL">
-            {game.sourceUrl ? <ExternalUrl url={game.sourceUrl} /> : "—"}
-          </Field>
-          <Field label="Provider published">{formatDate(game.providerPublishedAt)}</Field>
-          <Field label="Provider updated">{formatDate(game.providerUpdatedAt)}</Field>
         </FieldGrid>
       </Section>
 
@@ -171,6 +177,30 @@ function GameDetailBody({ game }: { game: GameDetail }) {
   );
 }
 
+function PlatformBadges({ game }: { game: GameDetail }) {
+  const platforms: { label: string; show: boolean }[] = [
+    { label: "Desktop", show: game.desktopCompatible },
+    { label: "iOS", show: game.mobilePlatforms.includes("ios") },
+    { label: "Android", show: game.mobilePlatforms.includes("android") },
+  ];
+
+  const visible = platforms.filter((p) => p.show);
+
+  if (visible.length === 0) {
+    return <span className="text-muted-foreground">No platforms specified</span>;
+  }
+
+  return (
+    <div className="flex flex-wrap gap-1">
+      {visible.map((p) => (
+        <Badge key={p.label} variant="secondary" className="font-normal">
+          {p.label}
+        </Badge>
+      ))}
+    </div>
+  );
+}
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
@@ -186,9 +216,17 @@ function FieldGrid({ children }: { children: React.ReactNode }) {
   return <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">{children}</dl>;
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  children,
+  span,
+}: {
+  label: string;
+  children: React.ReactNode;
+  span?: "full";
+}) {
   return (
-    <div className="min-w-0">
+    <div className={cn("min-w-0", span === "full" && "col-span-2")}>
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="truncate text-foreground">{children}</dd>
     </div>
@@ -241,20 +279,6 @@ function CopyableUrl({ url }: { url: string }) {
         <Copy className="h-3 w-3" />
       </Button>
     </div>
-  );
-}
-
-function ExternalUrl({ url }: { url: string }) {
-  return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 truncate text-primary hover:underline"
-    >
-      <span className="truncate">{url}</span>
-      <ExternalLink className="h-3 w-3 shrink-0" />
-    </a>
   );
 }
 

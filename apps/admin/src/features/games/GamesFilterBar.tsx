@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Columns3, Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -20,6 +28,7 @@ import {
   type GameProvider,
   type GameStatus,
 } from "./types";
+import { COLUMN_DEFS, type ColumnVisibility } from "./columns";
 import type { UseGamesFiltersResult } from "./useGamesFilters";
 
 const ALL_VALUE = "__all__";
@@ -27,10 +36,13 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 interface Props {
   filters: UseGamesFiltersResult;
+  columnVisibility: ColumnVisibility;
 }
 
-export function GamesFilterBar({ filters }: Props) {
+export function GamesFilterBar({ filters, columnVisibility }: Props) {
   const { params, set, hasActiveFilters, clearFilters } = filters;
+  const { visibleColumns, toggleColumn } = columnVisibility;
+
   const [searchInput, setSearchInput] = useState(params.search ?? "");
   const lastApplied = useRef(params.search ?? "");
 
@@ -62,7 +74,7 @@ export function GamesFilterBar({ filters }: Props) {
         <Input
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search title or slug…"
+          placeholder="Search title, slug, or game ID…"
           className="pl-9"
         />
       </div>
@@ -140,6 +152,30 @@ export function GamesFilterBar({ filters }: Props) {
           ))}
         </SelectContent>
       </Select>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="sm" className="h-9 gap-1.5">
+            <Columns3 className="h-4 w-4" />
+            Columns
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
+            Toggle columns
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {COLUMN_DEFS.map((col) => (
+            <DropdownMenuCheckboxItem
+              key={col.id}
+              checked={visibleColumns.has(col.id)}
+              onCheckedChange={(checked) => toggleColumn(col.id, checked)}
+            >
+              {col.label}
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       {hasActiveFilters && (
         <Button variant="ghost" size="sm" onClick={clearFilters}>

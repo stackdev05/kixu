@@ -7,11 +7,12 @@ supabase/
 ├── config.toml                 # local stack config (Postgres 15)
 ├── seed.sql                    # dev seed data (idempotent)
 └── migrations/
-    ├── 0001_initial_schema.sql   # tables + indexes
-    ├── 0002_functions.sql        # is_admin / increment_play_count / set_updated_at
-    ├── 0003_rls_policies.sql     # RLS enable + policies (anon, authenticated)
-    ├── 0004_triggers.sql         # triggers wiring the functions to tables
-    └── 0005_profile_trigger.sql  # auto-create profiles for new auth.users
+    ├── 0001_initial_schema.sql           # tables + indexes
+    ├── 0002_functions.sql                # is_admin / increment_play_count / set_updated_at
+    ├── 0003_rls_policies.sql             # RLS enable + policies (anon, authenticated)
+    ├── 0004_triggers.sql                 # triggers wiring the functions to tables
+    ├── 0005_profile_trigger.sql          # auto-create profiles for new auth.users
+    └── 0006_games_schema_refinement.sql  # games table: add mobile_platforms/instructions/developer, drop legacy fields
 ```
 
 Generated TypeScript types and Supabase client factories live in [`packages/db`](../packages/db) (workspace name: `@kixu/db`).
@@ -103,14 +104,16 @@ To bootstrap:
 
 From that moment, `is_admin(auth.uid())` returns true for that user and they have full CRUD on games/categories/tags/profiles via the admin policies.
 
-## Re-ingest semantics (for the future provider ingest pipeline)
+## Re-ingest semantics (for the provider ingest pipeline — KIX-P2-06)
 
 When the ingest pipeline re-imports games from `gamepix`, `gamedistribution`, etc., it must UPSERT on `(provider, provider_game_id)` and **only** update display + embed + provider fields:
 
-- ✅ allowed to update: `title`, `description`, `thumbnail_url`, `banner_url`, `icon_url`, `embed_url`, `embed_type`, `width`, `height`, `orientation`, `mobile_compatible`, `desktop_compatible`, `provider_payload`, `provider_published_at`, `provider_updated_at`, `source_url`.
+- ✅ allowed to update: `title`, `description`, `instructions`, `developer`, `thumbnail_url`, `embed_url`, `width`, `height`, `orientation`, `mobile_platforms`, `desktop_compatible`, `provider_payload`.
 - 🚫 must **never** be overwritten by re-ingest: `status`, `reviewed_at`, `reviewed_by`.
 
 Why: if re-ingest touched `status`, a rejected game would silently resurrect as `draft` on the next sync; if it touched `reviewed_*`, every admin edit would be undone. The status workflow is the admin's domain — the ingest pipeline only owns provider-shaped fields.
+
+Note: `embed_type`, `banner_url`, `icon_url`, `mobile_compatible`, `quality_score`, `provider_namespace`, `source_url`, `provider_published_at`, and `provider_updated_at` were removed in migration `0006` — do not reference these columns in the ingest pipeline.
 
 ## Supabase dashboard configuration
 

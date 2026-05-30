@@ -12,9 +12,11 @@ import { GamesPagination } from "./GamesPagination";
 import { GamesTable } from "./GamesTable";
 import { useGames } from "./hooks";
 import { useGamesFilters } from "./useGamesFilters";
+import { useColumnVisibility } from "./columns";
 
 export function GamesPage() {
   const filters = useGamesFilters();
+  const columnVisibility = useColumnVisibility();
   const query = useGames(filters.params);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -42,7 +44,7 @@ export function GamesPage() {
         </Button>
       </div>
 
-      <GamesFilterBar filters={filters} />
+      <GamesFilterBar filters={filters} columnVisibility={columnVisibility} />
 
       {showError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
@@ -53,6 +55,7 @@ export function GamesPage() {
             isLoading={showInitialLoading}
             isFetching={query.isFetching}
             filters={filters}
+            columnVisibility={columnVisibility}
             onRowClick={(g) => setSelectedId(g.id)}
           />
           <GamesPagination

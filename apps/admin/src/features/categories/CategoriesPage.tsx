@@ -13,6 +13,7 @@ import { DataTable, type DataTableColumn } from "@/components/data-table/DataTab
 import { EmptyState } from "@/components/state/EmptyState";
 import { ErrorState } from "@/components/state/ErrorState";
 import { LoadingState } from "@/components/state/LoadingState";
+import { GameThumbnail } from "@/components/GameThumbnail";
 
 import { CategoryFormDialog } from "./CategoryFormDialog";
 import { DeleteCategoryDialog } from "./DeleteCategoryDialog";
@@ -37,6 +38,13 @@ export function CategoriesPage() {
 
   const columns = useMemo<DataTableColumn<Category>[]>(
     () => [
+      {
+        key: "thumbnail",
+        header: "",
+        headerClassName: "w-12",
+        className: "w-12",
+        cell: (row) => <GameThumbnail src={row.thumbnailUrl} title={row.name} size="sm" />,
+      },
       {
         key: "name",
         header: "Name",

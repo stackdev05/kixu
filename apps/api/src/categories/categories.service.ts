@@ -18,6 +18,7 @@ interface CategoryRow {
   id: string;
   slug: string;
   name: string;
+  thumbnail_url: string | null;
   created_at: string;
 }
 
@@ -41,7 +42,7 @@ export class CategoriesService implements OnModuleInit {
   async list(search?: string): Promise<CategoryResponse[]> {
     let query = this.supabase
       .from("categories")
-      .select("id, slug, name, created_at")
+      .select("id, slug, name, thumbnail_url, created_at")
       .order("name", { ascending: true });
 
     const trimmed = search?.trim();
@@ -66,8 +67,8 @@ export class CategoriesService implements OnModuleInit {
   async create(dto: CreateCategoryDto): Promise<CategoryResponse> {
     const { data, error } = await this.supabase
       .from("categories")
-      .insert({ name: dto.name, slug: dto.slug })
-      .select("id, slug, name, created_at")
+      .insert({ name: dto.name, slug: dto.slug, thumbnail_url: dto.thumbnailUrl ?? null })
+      .select("id, slug, name, thumbnail_url, created_at")
       .single();
 
     if (error) {
@@ -82,9 +83,10 @@ export class CategoriesService implements OnModuleInit {
   }
 
   async update(id: string, dto: UpdateCategoryDto): Promise<CategoryResponse> {
-    const patch: Partial<Pick<CategoryRow, "name" | "slug">> = {};
+    const patch: Partial<Pick<CategoryRow, "name" | "slug" | "thumbnail_url">> = {};
     if (dto.name !== undefined) patch.name = dto.name;
     if (dto.slug !== undefined) patch.slug = dto.slug;
+    if (dto.thumbnailUrl !== undefined) patch.thumbnail_url = dto.thumbnailUrl ?? null;
 
     if (Object.keys(patch).length === 0) {
       const existing = await this.findById(id);
@@ -96,7 +98,7 @@ export class CategoriesService implements OnModuleInit {
       .from("categories")
       .update(patch)
       .eq("id", id)
-      .select("id, slug, name, created_at")
+      .select("id, slug, name, thumbnail_url, created_at")
       .maybeSingle();
 
     if (error) {
@@ -139,7 +141,7 @@ export class CategoriesService implements OnModuleInit {
   private async findById(id: string): Promise<CategoryRow> {
     const { data, error } = await this.supabase
       .from("categories")
-      .select("id, slug, name, created_at")
+      .select("id, slug, name, thumbnail_url, created_at")
       .eq("id", id)
       .maybeSingle();
 
@@ -176,6 +178,7 @@ export class CategoriesService implements OnModuleInit {
       id: row.id,
       slug: row.slug,
       name: row.name,
+      thumbnailUrl: row.thumbnail_url,
       gamesCount,
       createdAt: row.created_at,
     };

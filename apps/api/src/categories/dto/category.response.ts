@@ -10,6 +10,9 @@ export class CategoryResponse {
   @ApiProperty({ example: "Puzzle" })
   name!: string;
 
+  @ApiProperty({ type: String, nullable: true })
+  thumbnailUrl!: string | null;
+
   @ApiProperty({ example: 0 })
   gamesCount!: number;
 

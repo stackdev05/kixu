@@ -41,8 +41,20 @@ export class GameListItem {
   @ApiProperty({ example: 0 })
   playCount!: number;
 
+  @ApiProperty({ type: String, nullable: true })
+  providerGameId!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  developer!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  reviewedAt!: string | null;
+
   @ApiProperty({ type: Number, nullable: true })
-  qualityScore!: number | null;
+  width!: number | null;
+
+  @ApiProperty({ type: Number, nullable: true })
+  height!: number | null;
 
   @ApiProperty({ example: "2026-01-15T12:00:00.000Z" })
   updatedAt!: string;
@@ -76,22 +88,10 @@ export class GameDetail extends GameListItem {
   description!: string | null;
 
   @ApiProperty({ type: String, nullable: true })
-  bannerUrl!: string | null;
-
-  @ApiProperty({ type: String, nullable: true })
-  iconUrl!: string | null;
-
-  @ApiProperty({ example: "iframe" })
-  embedType!: string;
+  instructions!: string | null;
 
   @ApiProperty({ example: "https://example.com/games/foo" })
   embedUrl!: string;
-
-  @ApiProperty({ type: Number, nullable: true })
-  width!: number | null;
-
-  @ApiProperty({ type: Number, nullable: true })
-  height!: number | null;
 
   @ApiProperty({ type: String, nullable: true })
   orientation!: string | null;
@@ -99,29 +99,11 @@ export class GameDetail extends GameListItem {
   @ApiProperty()
   desktopCompatible!: boolean;
 
-  @ApiProperty()
-  mobileCompatible!: boolean;
-
-  @ApiProperty({ type: String, nullable: true })
-  sourceUrl!: string | null;
-
-  @ApiProperty({ type: String, nullable: true })
-  providerGameId!: string | null;
-
-  @ApiProperty({ type: String, nullable: true })
-  providerNamespace!: string | null;
-
-  @ApiProperty({ type: String, nullable: true })
-  providerPublishedAt!: string | null;
-
-  @ApiProperty({ type: String, nullable: true })
-  providerUpdatedAt!: string | null;
+  @ApiProperty({ type: [String], enum: ["ios", "android"] })
+  mobilePlatforms!: string[];
 
   @ApiPropertyOptional({ type: Object, nullable: true })
   providerPayload!: unknown;
-
-  @ApiProperty({ type: String, nullable: true })
-  reviewedAt!: string | null;
 
   @ApiProperty({ type: ReviewerRef, nullable: true })
   reviewedBy!: ReviewerRef | null;
