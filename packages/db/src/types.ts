@@ -275,6 +275,48 @@ export type Database = {
           },
         ]
       }
+      ingest_runs: {
+        Row: {
+          error_message: string | null
+          finished_at: string | null
+          games_inserted: number
+          games_skipped: number
+          games_updated: number
+          id: string
+          provider: string
+          started_at: string
+          status: string
+          trigger: string
+          triggered_by: string | null
+        }
+        Insert: {
+          error_message?: string | null
+          finished_at?: string | null
+          games_inserted?: number
+          games_skipped?: number
+          games_updated?: number
+          id?: string
+          provider: string
+          started_at?: string
+          status?: string
+          trigger: string
+          triggered_by?: string | null
+        }
+        Update: {
+          error_message?: string | null
+          finished_at?: string | null
+          games_inserted?: number
+          games_skipped?: number
+          games_updated?: number
+          id?: string
+          provider?: string
+          started_at?: string
+          status?: string
+          trigger?: string
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
