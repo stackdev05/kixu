@@ -1,12 +1,127 @@
-import { Injectable } from '@nestjs/common';
-import type { IngestProvider } from '../provider.token';
+import { Injectable, Logger } from '@nestjs/common';
+import { HttpService } from '../../core/http.service';
 import { RunRecorderService } from '../../core/run-recorder.service';
+import { UpsertService } from '../../core/upsert.service';
+import type { NormalizedGame } from '../../types/normalized-game';
+import type { IngestProvider } from '../provider.token';
+import { GAMEPIX_CONFIG } from './gamepix.config';
+import type { GamePixFeedResponse, GamePixItem } from './gamepix.types';
+
+function withWidth(url: string, w: number): string {
+  try {
+    const u = new URL(url);
+    u.searchParams.set('w', String(w));
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+function normalize(item: GamePixItem): NormalizedGame {
+  return {
+    provider: 'gamepix',
+    providerGameId: item.id,
+    title: item.title,
+    description: item.description || null,
+    instructions: null,
+    developer: null,
+    thumbnailUrl: item.image ? withWidth(item.image, 320) : null,
+    embedUrl: item.url,
+    width: item.width ?? null,
+    height: item.height ?? null,
+    orientation: item.orientation === 'landscape' || item.orientation === 'portrait'
+      ? item.orientation
+      : null,
+    mobilePlatforms: ['ios', 'android'],
+    desktopCompatible: true,
+    providerPayload: item,
+    categoryNames: item.category ? [item.category] : [],
+    tagNames: [],
+  };
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
 
 @Injectable()
 export class GamePixProvider implements IngestProvider {
-  constructor(private readonly runRecorder: RunRecorderService) {}
+  private readonly logger = new Logger(GamePixProvider.name);
+
+  constructor(
+    private readonly http: HttpService,
+    private readonly upsert: UpsertService,
+    private readonly runRecorder: RunRecorderService,
+  ) {}
 
   async run(runId: string): Promise<void> {
-    await this.runRecorder.finishFailed(runId, 'Not implemented');
+    const firstUrl =
+      `${GAMEPIX_CONFIG.baseUrl}` +
+      `?sid=${GAMEPIX_CONFIG.sid}` +
+      `&pagination=${GAMEPIX_CONFIG.pageSize}` +
+      `&page=1`;
+
+    this.logger.log(`GamePix run ${runId} started`);
+
+    let inserted = 0;
+    let updated = 0;
+    let skipped = 0;
+
+    try {
+      let currentUrl: string | undefined = firstUrl;
+
+      while (currentUrl) {
+        const response: GamePixFeedResponse = await this.http.getJson<GamePixFeedResponse>(currentUrl);
+
+        let pageInserted = 0;
+        let pageUpdated = 0;
+        let pageSkipped = 0;
+
+        for (const item of response.items) {
+          if (!item.id || !item.url) {
+            this.logger.warn(`Skipping malformed item (missing id or url)`);
+            pageSkipped++;
+            continue;
+          }
+
+          try {
+            const result = await this.upsert.upsert(normalize(item));
+            if (result.action === 'inserted') {
+              pageInserted++;
+            } else {
+              pageUpdated++;
+            }
+          } catch (err) {
+            this.logger.warn(
+              `Skipping item ${item.id}: ${err instanceof Error ? err.message : String(err)}`,
+            );
+            pageSkipped++;
+          }
+        }
+
+        // Flush counters once per page — avoids 2 DB roundtrips per item (read+write) × 25k items
+        if (pageInserted > 0) await this.runRecorder.incrementInserted(runId, pageInserted);
+        if (pageUpdated > 0) await this.runRecorder.incrementUpdated(runId, pageUpdated);
+        if (pageSkipped > 0) await this.runRecorder.incrementSkipped(runId, pageSkipped);
+
+        inserted += pageInserted;
+        updated += pageUpdated;
+        skipped += pageSkipped;
+
+        currentUrl = response.next_url;
+        if (currentUrl) {
+          await sleep(GAMEPIX_CONFIG.delayBetweenPagesMs);
+        }
+      }
+
+      this.logger.log(
+        `GamePix run ${runId} finished: ${inserted} inserted, ${updated} updated, ${skipped} skipped`,
+      );
+      await this.runRecorder.finishSuccess(runId);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.logger.error(`GamePix run ${runId} failed: ${message}`);
+      await this.runRecorder.finishFailed(runId, message);
+    }
   }
 }

@@ -1,5 +1,6 @@
-// Placeholder — real values come from environment in KIX-P2-07
-export interface GamePixConfig {
-  apiUrl: string;
-  apiKey?: string;
-}
+export const GAMEPIX_CONFIG = {
+  sid: '77576',
+  baseUrl: 'https://feeds.gamepix.com/v2/json',
+  pageSize: 96,
+  delayBetweenPagesMs: 200,
+} as const;
