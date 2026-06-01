@@ -50,15 +50,19 @@ export function GameThumbnail({ src, title, size = "sm", className }: GameThumbn
   }
 
   return (
-    <img
-      src={src}
-      alt={title}
-      onError={() => setErrored(true)}
+    <div
       className={cn(
-        "shrink-0 rounded-md border object-cover",
+        "shrink-0 overflow-hidden rounded-md border",
         sizeClass,
         className,
       )}
-    />
+    >
+      <img
+        src={src}
+        alt={title}
+        onError={() => setErrored(true)}
+        className="h-full w-full object-cover"
+      />
+    </div>
   );
 }

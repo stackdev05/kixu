@@ -5,6 +5,7 @@ export interface Category {
   thumbnailUrl: string | null;
   gamesCount: number;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface CategoryInput {

@@ -56,6 +56,7 @@ export type Database = {
           name: string
           slug: string
           thumbnail_url: string | null
+          updated_at: string
         }
         Insert: {
           created_at?: string
@@ -63,6 +64,7 @@ export type Database = {
           name: string
           slug: string
           thumbnail_url?: string | null
+          updated_at?: string
         }
         Update: {
           created_at?: string
@@ -70,6 +72,7 @@ export type Database = {
           name?: string
           slug?: string
           thumbnail_url?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -347,18 +350,21 @@ export type Database = {
           id: string
           name: string
           slug: string
+          updated_at: string
         }
         Insert: {
           created_at?: string
           id?: string
           name: string
           slug: string
+          updated_at?: string
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
           slug?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -367,6 +373,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      count_games_by_category_ids: {
+        Args: { p_category_ids: string[] }
+        Returns: {
+          category_id: string
+          game_count: number
+        }[]
+      }
+      count_games_by_tag_ids: {
+        Args: { p_tag_ids: string[] }
+        Returns: {
+          game_count: number
+          tag_id: string
+        }[]
+      }
+      increment_ingest_counter: {
+        Args: { p_amount: number; p_col: string; p_run_id: string }
+        Returns: undefined
+      }
       is_admin: { Args: { uid: string }; Returns: boolean }
     }
     Enums: {

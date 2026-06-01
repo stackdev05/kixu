@@ -15,6 +15,9 @@ export class TagResponse {
 
   @ApiProperty({ example: "2026-01-15T12:00:00.000Z" })
   createdAt!: string;
+
+  @ApiProperty({ example: "2026-01-15T12:00:00.000Z" })
+  updatedAt!: string;
 }
 
 export class TagDeleteResponse {
@@ -42,4 +45,18 @@ export class TagNotFoundResponse {
 
   @ApiProperty({ example: "Not Found" })
   error!: string;
+}
+
+export class ListTagsResponse {
+  @ApiProperty({ type: [TagResponse] })
+  data!: TagResponse[];
+
+  @ApiProperty({ example: 100, description: "Total number of tags matching the query." })
+  total!: number;
+
+  @ApiProperty({ example: 1 })
+  page!: number;
+
+  @ApiProperty({ example: 25 })
+  limit!: number;
 }

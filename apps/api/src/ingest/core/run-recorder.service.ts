@@ -100,30 +100,14 @@ export class RunRecorderService implements OnModuleInit {
     return count;
   }
 
-  // Safe because only one process writes to a given run's counters at a time.
   private async addToCounter(runId: string, column: CounterColumn, n: number): Promise<void> {
-    const { data, error: fetchError } = await this.supabase
-      .from('ingest_runs')
-      .select('games_inserted, games_updated, games_skipped')
-      .eq('id', runId)
-      .single();
-
-    if (fetchError) throw fetchError;
-
-    const newValue = (data[column] ?? 0) + n;
-
-    const updatePayload =
-      column === 'games_inserted'
-        ? { games_inserted: newValue }
-        : column === 'games_updated'
-          ? { games_updated: newValue }
-          : { games_skipped: newValue };
-
-    const { error } = await this.supabase
-      .from('ingest_runs')
-      .update(updatePayload)
-      .eq('id', runId);
-
+    // Temporary cast until Supabase types are regenerated after migration 0009 runs.
+    type IncrRpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: null; error: { message: string } | null }>;
+    const { error } = await (this.supabase.rpc as unknown as IncrRpc)('increment_ingest_counter', {
+      p_run_id: runId,
+      p_col: column,
+      p_amount: n,
+    });
     if (error) throw error;
   }
 }

@@ -38,7 +38,10 @@ export function useGameDetail(id: string | null) {
 export function useCategoryOptions() {
   return useQuery({
     queryKey: ["categories", "options"],
-    queryFn: () => listCategories(),
+    queryFn: async () => {
+      const res = await listCategories({ limit: 200 });
+      return res.data;
+    },
     staleTime: 5 * 60 * 1000,
   });
 }
@@ -46,7 +49,10 @@ export function useCategoryOptions() {
 export function useTagOptions() {
   return useQuery({
     queryKey: ["tags", "options"],
-    queryFn: () => listTags(),
+    queryFn: async () => {
+      const res = await listTags({ limit: 200 });
+      return res.data;
+    },
     staleTime: 5 * 60 * 1000,
   });
 }

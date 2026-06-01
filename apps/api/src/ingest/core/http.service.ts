@@ -47,31 +47,38 @@ export class HttpService {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-      let res: Response;
       try {
-        res = await fetch(url, { signal: controller.signal });
+        const res = await fetch(url, { signal: controller.signal });
+
+        if (res.ok) {
+          const data = await res.json() as T;
+          clearTimeout(timer);
+          return data;
+        }
+
+        clearTimeout(timer);
+
+        // 4xx: bug in caller, never retry
+        if (res.status >= 400 && res.status < 500) {
+          throw new HttpStatusError(url, res.status);
+        }
+
+        // 5xx: retry
+        lastError = new HttpStatusError(url, res.status);
       } catch (err) {
         clearTimeout(timer);
+        if (err instanceof HttpStatusError && err.status >= 400 && err.status < 500) {
+          throw err;
+        }
         if (controller.signal.aborted) {
           lastError = new HttpTimeoutError(url, timeoutMs);
+        } else if (err instanceof HttpStatusError) {
+          lastError = err;
         } else {
           lastError = new HttpNetworkError(url, err);
         }
         continue;
       }
-      clearTimeout(timer);
-
-      if (res.ok) {
-        return res.json() as Promise<T>;
-      }
-
-      // 4xx: bug in caller, never retry
-      if (res.status >= 400 && res.status < 500) {
-        throw new HttpStatusError(url, res.status);
-      }
-
-      // 5xx: retry
-      lastError = new HttpStatusError(url, res.status);
     }
 
     throw lastError;

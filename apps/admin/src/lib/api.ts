@@ -15,6 +15,13 @@ export class ApiError extends Error {
   }
 }
 
+export interface PagedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 type QueryValue = string | number | boolean | null | undefined;
 
 export interface ApiFetchOptions extends RequestInit {

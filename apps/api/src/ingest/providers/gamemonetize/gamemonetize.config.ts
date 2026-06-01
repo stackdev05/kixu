@@ -1,5 +1,4 @@
-// Placeholder — real values come from environment in KIX-P2-09
-export interface GameMonetizeConfig {
-  apiUrl: string;
-  apiKey?: string;
-}
+export const GAMEMONETIZE_CONFIG = {
+  feedUrl: 'https://gamemonetize.com/feed.php?format=0',
+  timeoutMs: 120_000,
+} as const;

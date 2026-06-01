@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { formatDistanceToNow } from "date-fns";
 import { MoreHorizontal, Plus, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -14,27 +15,44 @@ import { EmptyState } from "@/components/state/EmptyState";
 import { ErrorState } from "@/components/state/ErrorState";
 import { LoadingState } from "@/components/state/LoadingState";
 import { GameThumbnail } from "@/components/GameThumbnail";
+import { Pagination } from "@/components/Pagination";
+import { SortableHeader } from "@/components/SortableHeader";
 
 import { CategoryFormDialog } from "./CategoryFormDialog";
 import { DeleteCategoryDialog } from "./DeleteCategoryDialog";
 import { useCategories } from "./hooks";
+import { useCategoriesFilters } from "./useCategoriesFilters";
 import type { Category } from "./types";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function CategoriesPage() {
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
+  const filters = useCategoriesFilters();
+  const [searchInput, setSearchInput] = useState(filters.params.search ?? "");
+  const lastApplied = useRef(filters.params.search ?? "");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
   const [deleting, setDeleting] = useState<Category | null>(null);
 
   useEffect(() => {
-    const id = setTimeout(() => setSearch(searchInput), SEARCH_DEBOUNCE_MS);
+    const next = filters.params.search ?? "";
+    if (next !== lastApplied.current) {
+      setSearchInput(next);
+      lastApplied.current = next;
+    }
+  }, [filters.params.search]);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const trimmed = searchInput.trim();
+      if (trimmed === (lastApplied.current ?? "")) return;
+      lastApplied.current = trimmed;
+      filters.set({ search: trimmed || undefined });
+    }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(id);
   }, [searchInput]);
 
-  const query = useCategories(search);
+  const query = useCategories(filters.params);
 
   const columns = useMemo<DataTableColumn<Category>[]>(
     () => [
@@ -47,7 +65,15 @@ export function CategoriesPage() {
       },
       {
         key: "name",
-        header: "Name",
+        header: (
+          <SortableHeader
+            label="Name"
+            sortKey="name"
+            activeSort={filters.params.sort}
+            order={filters.params.order}
+            onToggle={filters.toggleSort}
+          />
+        ),
         cell: (row) => <span className="font-medium text-foreground">{row.name}</span>,
       },
       {
@@ -65,6 +91,38 @@ export function CategoriesPage() {
         headerClassName: "w-24",
         className: "w-24 tabular-nums text-muted-foreground",
         cell: (row) => row.gamesCount,
+      },
+      {
+        key: "updatedAt",
+        header: (
+          <SortableHeader
+            label="Updated"
+            sortKey="updated_at"
+            activeSort={filters.params.sort}
+            order={filters.params.order}
+            onToggle={filters.toggleSort}
+            align="right"
+          />
+        ),
+        headerClassName: "w-36 text-right",
+        className: "w-36 text-right text-muted-foreground",
+        cell: (row) => relative(row.updatedAt),
+      },
+      {
+        key: "createdAt",
+        header: (
+          <SortableHeader
+            label="Created"
+            sortKey="created_at"
+            activeSort={filters.params.sort}
+            order={filters.params.order}
+            onToggle={filters.toggleSort}
+            align="right"
+          />
+        ),
+        headerClassName: "w-36 text-right",
+        className: "w-36 text-right text-muted-foreground",
+        cell: (row) => relative(row.createdAt),
       },
       {
         key: "actions",
@@ -98,7 +156,7 @@ export function CategoriesPage() {
         ),
       },
     ],
-    [],
+    [filters.params.sort, filters.params.order, filters.toggleSort],
   );
 
   const openCreate = () => {
@@ -115,11 +173,19 @@ export function CategoriesPage() {
     if (!open) setDeleting(null);
   };
 
-  const rows = query.data ?? [];
-  const hasSearch = search.trim().length > 0;
+  const rows = query.data?.data ?? [];
+  const total = query.data?.total ?? 0;
+
+  useEffect(() => {
+    if (!query.isLoading && !query.isFetching && rows.length === 0 && total === 0 && filters.params.page > 1) {
+      filters.set({ page: 1 });
+    }
+  }, [rows.length, total, query.isLoading, query.isFetching, filters.params.page]);
+
   const showInitialLoading = query.isLoading;
   const showError = query.isError;
-  const showEmpty = !showInitialLoading && !showError && rows.length === 0;
+  const showResults = !showError && (showInitialLoading || rows.length > 0);
+  const showEmpty = !showError && !showInitialLoading && rows.length === 0;
 
   return (
     <div className="space-y-6">
@@ -146,15 +212,28 @@ export function CategoriesPage() {
         />
       </div>
 
-      {showInitialLoading ? (
-        <LoadingState />
-      ) : showError ? (
+      {showError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+      ) : showResults ? (
+        <>
+          {showInitialLoading ? (
+            <LoadingState />
+          ) : (
+            <DataTable rows={rows} columns={columns} getRowKey={(row) => row.id} />
+          )}
+          <Pagination
+            total={total}
+            page={filters.params.page}
+            limit={filters.params.limit}
+            onPageChange={(page) => filters.set({ page })}
+            onPageSizeChange={(limit) => filters.set({ limit, page: 1 })}
+          />
+        </>
       ) : showEmpty ? (
-        hasSearch ? (
+        filters.params.search ? (
           <EmptyState
             title="No matches"
-            description={`No categories match "${search}". Try a different search.`}
+            description={`No categories match "${filters.params.search}". Try a different search.`}
           />
         ) : (
           <EmptyState
@@ -168,13 +247,7 @@ export function CategoriesPage() {
             }
           />
         )
-      ) : (
-        <DataTable
-          rows={rows}
-          columns={columns}
-          getRowKey={(row) => row.id}
-        />
-      )}
+      ) : null}
 
       <CategoryFormDialog
         open={formOpen}
@@ -188,4 +261,12 @@ export function CategoriesPage() {
       />
     </div>
   );
+}
+
+function relative(iso: string): string {
+  try {
+    return formatDistanceToNow(new Date(iso), { addSuffix: true });
+  } catch {
+    return "—";
+  }
 }
