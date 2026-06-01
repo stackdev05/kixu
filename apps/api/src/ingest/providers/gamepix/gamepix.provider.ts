@@ -54,7 +54,7 @@ export class GamePixProvider implements IngestProvider {
     private readonly runRecorder: RunRecorderService,
   ) {}
 
-  async run(runId: string): Promise<void> {
+  async run(runId: string, _input?: unknown): Promise<void> {
     const firstUrl =
       `${GAMEPIX_CONFIG.baseUrl}` +
       `?sid=${GAMEPIX_CONFIG.sid}` +

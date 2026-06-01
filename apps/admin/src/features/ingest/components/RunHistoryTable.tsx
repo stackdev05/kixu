@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from "date-fns";
 import { Sprout } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +14,7 @@ import {
 import { Pagination } from "@/components/Pagination";
 import { EmptyState } from "@/components/state/EmptyState";
 import { ErrorState } from "@/components/state/ErrorState";
-import { formatDuration } from "@/lib/format";
+import { formatDuration, relative } from "@/lib/format";
 
 import { useRuns } from "../hooks";
 import { PROVIDER_CLASS, PROVIDER_LABEL, STATUS_LABEL, STATUS_VARIANT } from "../types";
@@ -61,7 +60,7 @@ export function RunHistoryTable({ filters, hasActiveFilters, onSetFilters, onNew
         title="No matches"
         description="No runs match these filters."
         action={
-          <Button variant="outline" onClick={() => onSetFilters({ provider: undefined, status: undefined })}>
+          <Button variant="outline" onClick={() => onSetFilters({ provider: undefined, status: undefined, page: 1 })}>
             Clear filters
           </Button>
         }
@@ -173,12 +172,4 @@ function SkeletonRow() {
       ))}
     </TableRow>
   );
-}
-
-function relative(iso: string): string {
-  try {
-    return formatDistanceToNow(new Date(iso), { addSuffix: true });
-  } catch {
-    return "—";
-  }
 }

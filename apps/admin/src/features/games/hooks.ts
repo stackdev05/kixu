@@ -39,7 +39,7 @@ export function useCategoryOptions() {
   return useQuery({
     queryKey: ["categories", "options"],
     queryFn: async () => {
-      const res = await listCategories({ limit: 200 });
+      const res = await listCategories({ limit: 2000 });
       return res.data;
     },
     staleTime: 5 * 60 * 1000,
@@ -50,7 +50,7 @@ export function useTagOptions() {
   return useQuery({
     queryKey: ["tags", "options"],
     queryFn: async () => {
-      const res = await listTags({ limit: 200 });
+      const res = await listTags({ limit: 2000 });
       return res.data;
     },
     staleTime: 5 * 60 * 1000,
