@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
 interface Props<K extends string = string> {
   label: string;
   sortKey: K;
-  activeSort: string;
+  active: string;
   order: "asc" | "desc";
   onToggle: (key: K) => void;
   align?: "right";
 }
 
-export function SortableHeader<K extends string = string>({ label, sortKey, activeSort, order, onToggle, align }: Props<K>) {
-  const isActive = activeSort === sortKey;
+export function SortableHeader<K extends string = string>({ label, sortKey, active, order, onToggle, align }: Props<K>) {
+  const isActive = active === sortKey;
   const Icon = isActive ? (order === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
   return (
     <button

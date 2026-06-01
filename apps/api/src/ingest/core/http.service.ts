@@ -33,7 +33,6 @@ function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-// Plain class — no NestJS coupling, easy to test in isolation.
 export class HttpService {
   async getJson<T>(url: string, opts: GetJsonOptions = {}): Promise<T> {
     const { timeoutMs = 30_000, retries = 2 } = opts;

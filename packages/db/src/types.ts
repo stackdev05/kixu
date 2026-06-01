@@ -289,7 +289,6 @@ export type Database = {
           provider: string
           started_at: string
           status: string
-          trigger: string
           triggered_by: string | null
         }
         Insert: {
@@ -302,7 +301,6 @@ export type Database = {
           provider: string
           started_at?: string
           status?: string
-          trigger: string
           triggered_by?: string | null
         }
         Update: {
@@ -315,7 +313,6 @@ export type Database = {
           provider?: string
           started_at?: string
           status?: string
-          trigger?: string
           triggered_by?: string | null
         }
         Relationships: []

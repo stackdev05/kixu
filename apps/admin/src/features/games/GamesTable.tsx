@@ -1,5 +1,4 @@
 import { formatDistanceToNow } from "date-fns";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,6 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { GameThumbnail } from "@/components/GameThumbnail";
+import { SortableHeader } from "@/components/SortableHeader";
 import { cn } from "@/lib/utils";
 
 import {
@@ -19,7 +19,6 @@ import {
   STATUS_LABEL,
   type GameListItem,
   type GameProvider,
-  type GameSortKey,
   type GameStatus,
 } from "./types";
 import { COLUMN_DEFS, type ColumnDef, type ColumnVisibility } from "./columns";
@@ -191,33 +190,6 @@ function CellValue({ col, row }: { col: ColumnDef; row: GameListItem }) {
   }
 }
 
-interface SortableHeaderProps {
-  label: string;
-  sortKey: GameSortKey;
-  active: GameSortKey;
-  order: "asc" | "desc";
-  onToggle: (key: GameSortKey) => void;
-  align?: "right";
-}
-
-function SortableHeader({ label, sortKey, active, order, onToggle, align }: SortableHeaderProps) {
-  const isActive = active === sortKey;
-  const Icon = isActive ? (order === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
-  return (
-    <button
-      type="button"
-      onClick={() => onToggle(sortKey)}
-      className={cn(
-        "inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground",
-        isActive && "text-foreground",
-        align === "right" && "ml-auto",
-      )}
-    >
-      {label}
-      <Icon className="h-3 w-3" />
-    </button>
-  );
-}
 
 function SkeletonRow({ colCount }: { colCount: number }) {
   return (

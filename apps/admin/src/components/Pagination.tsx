@@ -14,7 +14,14 @@ interface Props {
 const numberFmt = new Intl.NumberFormat("en-US");
 
 export function Pagination({ total, page, limit, onPageChange, onPageSizeChange }: Props) {
-  if (total === 0) return null;
+  if (total === 0) {
+    if (!onPageSizeChange) return null;
+    return (
+      <div className="flex items-center justify-end text-sm text-muted-foreground">
+        <PageSizeSelect value={limit} onChange={onPageSizeChange} />
+      </div>
+    );
+  }
 
   const pageCount = Math.max(1, Math.ceil(total / limit));
   const from = Math.min((page - 1) * limit + 1, total);

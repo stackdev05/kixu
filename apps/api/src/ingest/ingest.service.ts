@@ -64,16 +64,15 @@ export class IngestService implements OnModuleInit, OnApplicationBootstrap {
       });
     }
 
-    const runId = await this.runRecorder.createRun(provider, 'manual', userId);
+    const runId = await this.runRecorder.createRun(provider, userId);
     const providerInstance = this.resolveProvider(provider);
 
-    // Fire-and-forget: POST returns immediately; work runs in background.
     Promise.resolve()
       .then(() => providerInstance.run(runId))
       .catch((err: unknown) =>
         this.runRecorder.finishFailed(
           runId,
-          err instanceof Error ? (err.message ?? String(err)) : String(err),
+          err instanceof Error ? err.message : String(err),
         ),
       );
 
@@ -136,7 +135,6 @@ export class IngestService implements OnModuleInit, OnApplicationBootstrap {
     id: string;
     provider: string;
     status: string;
-    trigger: string;
     triggered_by: string | null;
     started_at: string;
     finished_at: string | null;
@@ -153,7 +151,6 @@ export class IngestService implements OnModuleInit, OnApplicationBootstrap {
       id: row.id,
       provider: row.provider as ProviderName,
       status: row.status as IngestRunResponse['status'],
-      trigger: row.trigger,
       triggeredBy: row.triggered_by,
       startedAt: row.started_at,
       finishedAt: row.finished_at,

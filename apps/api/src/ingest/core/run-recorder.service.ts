@@ -20,12 +20,11 @@ export class RunRecorderService implements OnModuleInit {
 
   async createRun(
     provider: string,
-    trigger: 'manual' | 'cron',
     triggeredBy: string | null,
   ): Promise<string> {
     const { data, error } = await this.supabase
       .from('ingest_runs')
-      .insert({ provider, trigger, triggered_by: triggeredBy })
+      .insert({ provider, triggered_by: triggeredBy })
       .select('id')
       .single();
 
@@ -101,9 +100,7 @@ export class RunRecorderService implements OnModuleInit {
   }
 
   private async addToCounter(runId: string, column: CounterColumn, n: number): Promise<void> {
-    // Temporary cast until Supabase types are regenerated after migration 0009 runs.
-    type IncrRpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: null; error: { message: string } | null }>;
-    const { error } = await (this.supabase.rpc as unknown as IncrRpc)('increment_ingest_counter', {
+    const { error } = await this.supabase.rpc('increment_ingest_counter', {
       p_run_id: runId,
       p_col: column,
       p_amount: n,

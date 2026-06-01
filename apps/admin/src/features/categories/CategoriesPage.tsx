@@ -69,7 +69,7 @@ export function CategoriesPage() {
           <SortableHeader
             label="Name"
             sortKey="name"
-            activeSort={filters.params.sort}
+            active={filters.params.sort}
             order={filters.params.order}
             onToggle={filters.toggleSort}
           />
@@ -98,7 +98,7 @@ export function CategoriesPage() {
           <SortableHeader
             label="Updated"
             sortKey="updated_at"
-            activeSort={filters.params.sort}
+            active={filters.params.sort}
             order={filters.params.order}
             onToggle={filters.toggleSort}
             align="right"
@@ -114,7 +114,7 @@ export function CategoriesPage() {
           <SortableHeader
             label="Created"
             sortKey="created_at"
-            activeSort={filters.params.sort}
+            active={filters.params.sort}
             order={filters.params.order}
             onToggle={filters.toggleSort}
             align="right"

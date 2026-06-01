@@ -73,7 +73,7 @@ export class GameMonetizeProvider implements IngestProvider {
         }
       }
 
-      await flushBatch(); // flush final partial batch
+      await flushBatch(); // flush remaining items (no-op if last batch was already flushed)
     } catch (err) {
       feedError = err instanceof Error ? err.message : String(err);
       this.logger.error(`GameMonetize run ${runId} failed: ${feedError}`);
