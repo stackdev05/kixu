@@ -20,7 +20,7 @@ export class GameMonetizeProvider implements IngestProvider {
     private readonly runRecorder: RunRecorderService,
   ) {}
 
-  async run(runId: string): Promise<void> {
+  async run(runId: string, _input?: unknown): Promise<void> {
     this.logger.log(`GameMonetize run ${runId} started`);
 
     let inserted = 0, updated = 0, skipped = 0;

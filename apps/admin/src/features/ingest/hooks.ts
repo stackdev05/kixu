@@ -27,10 +27,15 @@ export function useRun(id: string | null) {
   });
 }
 
+export interface StartRunArgs {
+  provider: ProviderName;
+  file?: File;
+}
+
 export function useStartRun() {
   const qc = useQueryClient();
-  return useMutation<IngestRun, Error, ProviderName>({
-    mutationFn: startRun,
+  return useMutation<IngestRun, Error, StartRunArgs>({
+    mutationFn: ({ provider, file }) => startRun(provider, file),
     onSuccess: (run) => {
       void qc.invalidateQueries({ queryKey: ["ingest", "runs"] });
       toast.success(`${PROVIDER_LABEL[run.provider]} run started`);

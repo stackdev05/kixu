@@ -57,6 +57,26 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   return parsed as T;
 }
 
+export async function apiFetchMultipart<T>(path: string, formData: FormData): Promise<T> {
+  const { data } = await supabase.auth.getSession();
+  const headers = new Headers();
+  headers.set("Accept", "application/json");
+  if (data.session?.access_token) {
+    headers.set("Authorization", `Bearer ${data.session.access_token}`);
+  }
+
+  const url = `${baseUrl}${path}`;
+  const res = await fetch(url, { method: "POST", headers, body: formData });
+  const text = await res.text();
+  const parsed = text ? safeJson(text) : null;
+
+  if (!res.ok) {
+    throw parseError(res, parsed);
+  }
+
+  return parsed as T;
+}
+
 function buildQuery(query?: Record<string, QueryValue | QueryValue[]>): string {
   if (!query) return "";
   const params = new URLSearchParams();

@@ -47,7 +47,7 @@ export class IngestService implements OnModuleInit, OnApplicationBootstrap {
     await this.cleanupOrphans();
   }
 
-  async startRun(provider: ProviderName, userId: string): Promise<string> {
+  async startRun(provider: ProviderName, userId: string, input?: unknown): Promise<string> {
     const { data: existing, error: checkError } = await this.supabase
       .from('ingest_runs')
       .select('id')
@@ -68,7 +68,7 @@ export class IngestService implements OnModuleInit, OnApplicationBootstrap {
     const providerInstance = this.resolveProvider(provider);
 
     Promise.resolve()
-      .then(() => providerInstance.run(runId))
+      .then(() => providerInstance.run(runId, input))
       .catch((err: unknown) =>
         this.runRecorder.finishFailed(
           runId,

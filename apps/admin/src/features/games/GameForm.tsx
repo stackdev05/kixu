@@ -97,14 +97,23 @@ export function GameForm({
   const categoriesQuery = useCategoryOptions();
   const tagsQuery = useTagOptions();
 
-  const categoryOptions = useMemo<MultiSelectOption[]>(
-    () => (categoriesQuery.data ?? []).map((c) => ({ value: c.id, label: c.name })),
-    [categoriesQuery.data],
-  );
-  const tagOptions = useMemo<MultiSelectOption[]>(
-    () => (tagsQuery.data ?? []).map((t) => ({ value: t.id, label: t.name })),
-    [tagsQuery.data],
-  );
+  const categoryOptions = useMemo<MultiSelectOption[]>(() => {
+    const fromQuery = (categoriesQuery.data ?? []).map((c) => ({ value: c.id, label: c.name }));
+    const existingIds = new Set(fromQuery.map((o) => o.value));
+    const fromGame = (initial?.categories ?? [])
+      .filter((c) => !existingIds.has(c.id))
+      .map((c) => ({ value: c.id, label: c.name }));
+    return [...fromQuery, ...fromGame];
+  }, [categoriesQuery.data, initial?.categories]);
+
+  const tagOptions = useMemo<MultiSelectOption[]>(() => {
+    const fromQuery = (tagsQuery.data ?? []).map((t) => ({ value: t.id, label: t.name }));
+    const existingIds = new Set(fromQuery.map((o) => o.value));
+    const fromGame = (initial?.tags ?? [])
+      .filter((t) => !existingIds.has(t.id))
+      .map((t) => ({ value: t.id, label: t.name }));
+    return [...fromQuery, ...fromGame];
+  }, [tagsQuery.data, initial?.tags]);
 
   const [slugManual, setSlugManual] = useState(mode === "edit");
   const [slugUnlocked, setSlugUnlocked] = useState(mode === "edit");

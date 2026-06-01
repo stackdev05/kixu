@@ -14,12 +14,12 @@ export class ListTagsQueryDto {
   @Min(1)
   page: number = 1;
 
-  @ApiPropertyOptional({ minimum: 1, maximum: 200, default: 25 })
+  @ApiPropertyOptional({ minimum: 1, maximum: 2000, default: 25 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(200)
+  @Max(2000)
   limit: number = 25;
 
   @ApiPropertyOptional({ description: "Match name or slug (case-insensitive)." })
