@@ -1,14 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { createTag, deleteTag, listTags, updateTag } from "./api";
+import { createTag, deleteTag, listTags, updateTag, type PagedResponse } from "./api";
+import type { TagsFilterParams } from "./useTagsFilters";
 import type { Tag, TagDeleteResult, TagInput, TagUpdate } from "./types";
 
-export const tagsKey = (search: string) => ["tags", { search }] as const;
-
-export function useTags(search: string) {
-  return useQuery<Tag[]>({
-    queryKey: tagsKey(search),
-    queryFn: () => listTags(search),
+export function useTags(params: TagsFilterParams) {
+  return useQuery<PagedResponse<Tag>>({
+    queryKey: ["tags", params],
+    queryFn: () => listTags(params),
+    placeholderData: keepPreviousData,
   });
 }
 

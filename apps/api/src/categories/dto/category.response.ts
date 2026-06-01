@@ -18,6 +18,9 @@ export class CategoryResponse {
 
   @ApiProperty({ example: "2026-01-15T12:00:00.000Z" })
   createdAt!: string;
+
+  @ApiProperty({ example: "2026-01-15T12:00:00.000Z" })
+  updatedAt!: string;
 }
 
 export class CategoryInUseResponse {
@@ -27,7 +30,10 @@ export class CategoryInUseResponse {
   @ApiProperty({ example: "CATEGORY_IN_USE" })
   code!: "CATEGORY_IN_USE";
 
-  @ApiProperty({ example: 3 })
+  @ApiProperty({
+    example: 3,
+    description: "Number of games using this category. -1 if indeterminate (concurrent request race).",
+  })
   gamesCount!: number;
 
   @ApiProperty({ example: "Cannot delete category in use" })
@@ -54,4 +60,18 @@ export class CategoryNotFoundResponse {
 
   @ApiProperty({ example: "Not Found" })
   error!: string;
+}
+
+export class ListCategoriesResponse {
+  @ApiProperty({ type: [CategoryResponse] })
+  data!: CategoryResponse[];
+
+  @ApiProperty({ example: 20, description: "Total number of categories matching the query." })
+  total!: number;
+
+  @ApiProperty({ example: 1 })
+  page!: number;
+
+  @ApiProperty({ example: 25 })
+  limit!: number;
 }

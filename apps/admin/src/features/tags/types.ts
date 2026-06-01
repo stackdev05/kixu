@@ -4,6 +4,7 @@ export interface Tag {
   name: string;
   gamesCount: number;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface TagInput {

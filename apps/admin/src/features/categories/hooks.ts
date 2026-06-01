@@ -1,19 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   createCategory,
   deleteCategory,
   listCategories,
   updateCategory,
+  type PagedResponse,
 } from "./api";
+import type { CategoriesFilterParams } from "./useCategoriesFilters";
 import type { Category, CategoryInput, CategoryUpdate } from "./types";
 
-export const categoriesKey = (search: string) => ["categories", { search }] as const;
-
-export function useCategories(search: string) {
-  return useQuery<Category[]>({
-    queryKey: categoriesKey(search),
-    queryFn: () => listCategories(search),
+export function useCategories(params: CategoriesFilterParams) {
+  return useQuery<PagedResponse<Category>>({
+    queryKey: ["categories", params],
+    queryFn: () => listCategories(params),
+    placeholderData: keepPreviousData,
   });
 }
 

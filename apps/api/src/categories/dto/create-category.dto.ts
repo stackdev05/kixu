@@ -16,6 +16,7 @@ export class CreateCategoryDto {
     example: "puzzle",
     description: "Lowercase kebab-case slug (a-z, 0-9, hyphens).",
   })
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
   @IsString()
   @MaxLength(60)
   @Matches(SLUG_REGEX, { message: "slug must be lowercase kebab-case (a-z, 0-9, hyphens)" })

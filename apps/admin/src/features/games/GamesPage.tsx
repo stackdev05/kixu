@@ -63,6 +63,7 @@ export function GamesPage() {
             page={filters.params.page}
             limit={filters.params.limit}
             onPageChange={(page) => filters.set({ page })}
+            onPageSizeChange={(limit) => filters.set({ limit, page: 1 })}
           />
         </>
       ) : showEmpty ? (

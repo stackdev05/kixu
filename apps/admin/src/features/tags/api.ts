@@ -1,10 +1,18 @@
-import { apiFetch } from "@/lib/api";
+import { apiFetch, type PagedResponse } from "@/lib/api";
 
 import type { Tag, TagDeleteResult, TagInput, TagUpdate } from "./types";
 
-export function listTags(search?: string): Promise<Tag[]> {
-  return apiFetch<Tag[]>("/admin/tags", {
-    query: { search: search?.trim() || undefined },
+export type { PagedResponse };
+
+export function listTags(params: { search?: string; page?: number; limit?: number; sort?: string; order?: string } = {}): Promise<PagedResponse<Tag>> {
+  return apiFetch<PagedResponse<Tag>>("/admin/tags", {
+    query: {
+      search: params.search?.trim() || undefined,
+      page: params.page,
+      limit: params.limit,
+      sort: params.sort,
+      order: params.order,
+    },
   });
 }
 

@@ -17,7 +17,6 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
-  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 
@@ -26,6 +25,7 @@ import { JwtAuthGuard } from "../auth/auth.guard";
 
 import { TagsService } from "./tags.service";
 import {
+  ListTagsResponse,
   TagConflictResponse,
   TagDeleteResponse,
   TagNotFoundResponse,
@@ -33,6 +33,7 @@ import {
 } from "./dto/tag.response";
 import { CreateTagDto } from "./dto/create-tag.dto";
 import { UpdateTagDto } from "./dto/update-tag.dto";
+import { ListTagsQueryDto } from "./dto/list-tags.query";
 
 @ApiTags("admin/tags")
 @ApiBearerAuth()
@@ -43,10 +44,9 @@ export class TagsController {
 
   @Get()
   @ApiOperation({ summary: "List tags with games count, optionally filtered by search." })
-  @ApiQuery({ name: "search", required: false, description: "Match name or slug (case-insensitive)." })
-  @ApiOkResponse({ type: TagResponse, isArray: true })
-  list(@Query("search") search?: string): Promise<TagResponse[]> {
-    return this.tags.list(search);
+  @ApiOkResponse({ type: ListTagsResponse })
+  list(@Query() query: ListTagsQueryDto): Promise<ListTagsResponse> {
+    return this.tags.list(query);
   }
 
   @Post()

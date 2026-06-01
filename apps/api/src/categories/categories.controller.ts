@@ -20,7 +20,6 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
-  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 
@@ -33,9 +32,11 @@ import {
   CategoryInUseResponse,
   CategoryNotFoundResponse,
   CategoryResponse,
+  ListCategoriesResponse,
 } from "./dto/category.response";
 import { CreateCategoryDto } from "./dto/create-category.dto";
 import { UpdateCategoryDto } from "./dto/update-category.dto";
+import { ListCategoriesQueryDto } from "./dto/list-categories.query";
 
 @ApiTags("admin/categories")
 @ApiBearerAuth()
@@ -46,10 +47,9 @@ export class CategoriesController {
 
   @Get()
   @ApiOperation({ summary: "List categories with games count, optionally filtered by search." })
-  @ApiQuery({ name: "search", required: false, description: "Match name or slug (case-insensitive)." })
-  @ApiOkResponse({ type: CategoryResponse, isArray: true })
-  list(@Query("search") search?: string): Promise<CategoryResponse[]> {
-    return this.categories.list(search);
+  @ApiOkResponse({ type: ListCategoriesResponse })
+  list(@Query() query: ListCategoriesQueryDto): Promise<ListCategoriesResponse> {
+    return this.categories.list(query);
   }
 
   @Post()

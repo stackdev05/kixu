@@ -1,10 +1,18 @@
-import { apiFetch } from "@/lib/api";
+import { apiFetch, type PagedResponse } from "@/lib/api";
 
 import type { Category, CategoryInput, CategoryUpdate } from "./types";
 
-export function listCategories(search?: string): Promise<Category[]> {
-  return apiFetch<Category[]>("/admin/categories", {
-    query: { search: search?.trim() || undefined },
+export type { PagedResponse };
+
+export function listCategories(params: { search?: string; page?: number; limit?: number; sort?: string; order?: string } = {}): Promise<PagedResponse<Category>> {
+  return apiFetch<PagedResponse<Category>>("/admin/categories", {
+    query: {
+      search: params.search?.trim() || undefined,
+      page: params.page,
+      limit: params.limit,
+      sort: params.sort,
+      order: params.order,
+    },
   });
 }
 
