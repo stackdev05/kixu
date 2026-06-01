@@ -33,7 +33,7 @@ export function GamesPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Games</h1>
           <p className="text-sm text-muted-foreground">
-            Browse and review the catalog. Edit and status workflow ship in KIX-P2-05.
+            Browse and review the catalog.
           </p>
         </div>
         <Button asChild>

@@ -13,8 +13,8 @@ export type SortOrder = "asc" | "desc";
 export const GAME_STATUSES: GameStatus[] = ["draft", "published", "rejected"];
 export const GAME_PROVIDERS: GameProvider[] = [
   "gamepix",
-  "gamedistribution",
   "gamemonetize",
+  "gamedistribution",
   "manual",
 ];
 

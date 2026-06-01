@@ -42,8 +42,7 @@ export class TagsService implements OnModuleInit {
     const { page, limit, search } = query;
     const offset = (page - 1) * limit;
 
-    const validSortKeys = ["name", "created_at", "updated_at"] as const;
-    const sortKey = validSortKeys.includes(query.sort as typeof validSortKeys[number]) ? query.sort : "name";
+    const sortKey = query.sort;
     const ascending = query.order !== "desc";
 
     let q = this.supabase

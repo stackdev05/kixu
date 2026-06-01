@@ -61,7 +61,7 @@ export function TagsPage() {
           <SortableHeader
             label="Name"
             sortKey="name"
-            activeSort={filters.params.sort}
+            active={filters.params.sort}
             order={filters.params.order}
             onToggle={filters.toggleSort}
           />
@@ -90,7 +90,7 @@ export function TagsPage() {
           <SortableHeader
             label="Updated"
             sortKey="updated_at"
-            activeSort={filters.params.sort}
+            active={filters.params.sort}
             order={filters.params.order}
             onToggle={filters.toggleSort}
             align="right"
@@ -106,7 +106,7 @@ export function TagsPage() {
           <SortableHeader
             label="Created"
             sortKey="created_at"
-            activeSort={filters.params.sort}
+            active={filters.params.sort}
             order={filters.params.order}
             onToggle={filters.toggleSort}
             align="right"

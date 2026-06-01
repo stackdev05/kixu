@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { PAGE_SIZE_OPTIONS } from "@/components/PageSizeSelect";
+import { parseAllowedInt, parseEnum, parsePositiveInt } from "@/lib/filterParams";
 
 export const DEFAULT_TAGS_LIMIT = 25;
 
@@ -97,7 +98,7 @@ export function useTagsFilters(): UseTagsFiltersResult {
       if (params.sort === key) {
         set({ order: params.order === "asc" ? "desc" : "asc" });
       } else {
-        set({ sort: key, order: "desc" });
+        set({ sort: key, order: "asc" });
       }
     },
     [params.sort, params.order, set],
@@ -106,17 +107,3 @@ export function useTagsFilters(): UseTagsFiltersResult {
   return { params, set, toggleSort };
 }
 
-function parsePositiveInt(value: string | null, fallback: number): number {
-  if (!value) return fallback;
-  const n = Number.parseInt(value, 10);
-  return Number.isFinite(n) && n >= 1 ? n : fallback;
-}
-
-function parseAllowedInt(value: string | null, fallback: number, allowed: readonly number[]): number {
-  const n = parsePositiveInt(value, fallback);
-  return (allowed as number[]).includes(n) ? n : fallback;
-}
-
-function parseEnum<T extends string>(value: string | null, allowed: readonly T[]): T | undefined {
-  return value && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
-}

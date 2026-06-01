@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -70,6 +72,7 @@ export class TagsController {
   }
 
   @Delete(":id")
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Delete a tag. games_tags rows cascade-delete; returns affected count.",
   })

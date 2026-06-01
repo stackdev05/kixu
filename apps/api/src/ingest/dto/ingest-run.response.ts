@@ -3,7 +3,7 @@ import { PROVIDER_NAMES, type ProviderName } from './start-run.dto';
 import { RUN_STATUSES, type RunStatus } from './list-runs.query';
 
 export class IngestRunResponse {
-  @ApiProperty()
+  @ApiProperty({ description: 'UUID of the ingest run', example: '3fa85f64-5717-4562-b3fc-2c963f66afa6' })
   id!: string;
 
   @ApiProperty({ enum: PROVIDER_NAMES })
@@ -12,25 +12,22 @@ export class IngestRunResponse {
   @ApiProperty({ enum: RUN_STATUSES })
   status!: RunStatus;
 
-  @ApiProperty({ enum: ['manual', 'cron'] })
-  trigger!: string;
-
   @ApiPropertyOptional({ nullable: true })
   triggeredBy!: string | null;
 
-  @ApiProperty()
+  @ApiProperty({ format: 'date-time', example: '2025-01-15T12:00:00.000Z' })
   startedAt!: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, format: 'date-time', example: '2025-01-15T12:00:00.000Z' })
   finishedAt!: string | null;
 
-  @ApiProperty()
+  @ApiProperty({ example: 42 })
   gamesInserted!: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: 42 })
   gamesUpdated!: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: 42 })
   gamesSkipped!: number;
 
   @ApiPropertyOptional({ nullable: true })
@@ -44,13 +41,13 @@ export class ListRunsResponse {
   @ApiProperty({ type: [IngestRunResponse] })
   data!: IngestRunResponse[];
 
-  @ApiProperty()
+  @ApiProperty({ example: 100 })
   total!: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: 1 })
   page!: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: 50 })
   limit!: number;
 }
 

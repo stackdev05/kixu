@@ -1,0 +1,184 @@
+import { formatDistanceToNow } from "date-fns";
+import { Sprout } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Pagination } from "@/components/Pagination";
+import { EmptyState } from "@/components/state/EmptyState";
+import { ErrorState } from "@/components/state/ErrorState";
+import { formatDuration } from "@/lib/format";
+
+import { useRuns } from "../hooks";
+import { PROVIDER_CLASS, PROVIDER_LABEL, STATUS_LABEL, STATUS_VARIANT } from "../types";
+import type { IngestFilterParams } from "../useIngestFilters";
+
+const numberFmt = new Intl.NumberFormat("en-US");
+
+interface Props {
+  filters: IngestFilterParams;
+  hasActiveFilters: boolean;
+  onSetFilters: (patch: Partial<IngestFilterParams>) => void;
+  onNewRun: () => void;
+  onRowClick: (id: string) => void;
+}
+
+export function RunHistoryTable({ filters, hasActiveFilters, onSetFilters, onNewRun, onRowClick }: Props) {
+  const query = useRuns(filters);
+  const rows = query.data?.data ?? [];
+  const total = query.data?.total ?? 0;
+
+  if (query.isError) {
+    return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+  }
+
+  if (query.isLoading) {
+    return (
+      <div className="rounded-md border bg-card">
+        <Table>
+          <TableHeader>
+            <RunTableHeader />
+          </TableHeader>
+          <TableBody>
+            {Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)}
+          </TableBody>
+        </Table>
+      </div>
+    );
+  }
+
+  if (rows.length === 0) {
+    return hasActiveFilters ? (
+      <EmptyState
+        title="No matches"
+        description="No runs match these filters."
+        action={
+          <Button variant="outline" onClick={() => onSetFilters({ provider: undefined, status: undefined })}>
+            Clear filters
+          </Button>
+        }
+      />
+    ) : (
+      <EmptyState
+        icon={<Sprout className="h-8 w-8" />}
+        title="No ingest runs yet"
+        description="Start a new run to pull games from a provider."
+        action={
+          <Button onClick={onNewRun}>
+            New ingest run
+          </Button>
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-md border bg-card">
+        <Table>
+          <TableHeader>
+            <RunTableHeader />
+          </TableHeader>
+          <TableBody>
+            {rows.map((run) => (
+              <TableRow
+                key={run.id}
+                className="cursor-pointer"
+                onClick={() => onRowClick(run.id)}
+              >
+                <TableCell>
+                  <Badge variant="outline" className={PROVIDER_CLASS[run.provider]}>
+                    {PROVIDER_LABEL[run.provider]}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge variant={STATUS_VARIANT[run.status]}>
+                    {run.status === "running" ? (
+                      <span className="flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+                        {STATUS_LABEL[run.status]}
+                      </span>
+                    ) : (
+                      STATUS_LABEL[run.status]
+                    )}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {run.triggeredBy ?? "—"}
+                </TableCell>
+                <TableCell
+                  className="text-muted-foreground"
+                  title={new Date(run.startedAt).toLocaleString()}
+                >
+                  {relative(run.startedAt)}
+                </TableCell>
+                <TableCell className="tabular-nums text-muted-foreground">
+                  {run.finishedAt ? formatDuration(run.durationMs) : (
+                    <span className="flex items-center gap-1.5 text-muted-foreground">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground" />
+                      ongoing
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">{numberFmt.format(run.gamesInserted)}</TableCell>
+                <TableCell className="text-right tabular-nums">{numberFmt.format(run.gamesUpdated)}</TableCell>
+                <TableCell className={run.gamesSkipped > 0 ? "text-right tabular-nums text-amber-600 dark:text-amber-400" : "text-right tabular-nums text-muted-foreground"}>
+                  {numberFmt.format(run.gamesSkipped)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      <Pagination
+        total={total}
+        page={filters.page}
+        limit={filters.limit}
+        onPageChange={(page) => onSetFilters({ page })}
+        onPageSizeChange={(limit) => onSetFilters({ limit, page: 1 })}
+      />
+    </div>
+  );
+}
+
+function RunTableHeader() {
+  return (
+    <TableRow>
+      <TableHead className="w-40">Provider</TableHead>
+      <TableHead className="w-28">Status</TableHead>
+      <TableHead>Triggered by</TableHead>
+      <TableHead className="w-36">Started</TableHead>
+      <TableHead className="w-28">Duration</TableHead>
+      <TableHead className="w-24 text-right">Inserted</TableHead>
+      <TableHead className="w-24 text-right">Updated</TableHead>
+      <TableHead className="w-24 text-right">Skipped</TableHead>
+    </TableRow>
+  );
+}
+
+function SkeletonRow() {
+  return (
+    <TableRow>
+      {Array.from({ length: 8 }).map((_, i) => (
+        <TableCell key={i}><Skeleton className="h-4 w-20" /></TableCell>
+      ))}
+    </TableRow>
+  );
+}
+
+function relative(iso: string): string {
+  try {
+    return formatDistanceToNow(new Date(iso), { addSuffix: true });
+  } catch {
+    return "—";
+  }
+}
