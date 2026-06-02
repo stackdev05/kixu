@@ -1,5 +1,11 @@
 import { formatDistanceToNow } from "date-fns";
 
+const numberFmt = new Intl.NumberFormat("en-US");
+
+export function formatNumber(n: number): string {
+  return numberFmt.format(n);
+}
+
 export function relative(iso: string): string {
   try {
     return formatDistanceToNow(new Date(iso), { addSuffix: true });

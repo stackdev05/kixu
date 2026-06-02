@@ -18,6 +18,7 @@ export function AdminLayout() {
         <main className="flex-1 overflow-y-auto p-6 md:p-8">
           <Routes>
             <Route index element={<Dashboard />} />
+            <Route path="dashboard" element={<Dashboard />} />
             <Route path="games" element={<Games />} />
             <Route path="games/new" element={<GameFormPage mode="create" />} />
             <Route path="games/:id" element={<GameFormPage mode="edit" />} />

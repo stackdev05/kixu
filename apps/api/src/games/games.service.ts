@@ -93,25 +93,20 @@ export class GamesService implements OnModuleInit {
   }
 
   async list(q: ListGamesQueryDto): Promise<ListGamesResponse> {
-    const candidateIds = await this.resolveCandidateIds(q);
-    if (candidateIds && candidateIds.length === 0) {
-      return { data: [], total: 0, page: q.page, limit: q.limit };
-    }
-
     const from = (q.page - 1) * q.limit;
     const to = from + q.limit - 1;
 
     let dataQuery = this.supabase
       .from("games")
-      .select(LIST_FIELDS)
+      .select(this.buildSelect(LIST_FIELDS, q))
       .order(q.sort, { ascending: q.order === "asc" })
       .range(from, to);
     dataQuery = this.applyScalarFilters(dataQuery, q);
-    if (candidateIds) dataQuery = dataQuery.in("id", candidateIds);
 
-    let countQuery = this.supabase.from("games").select("id", { count: "exact", head: true });
+    let countQuery = this.supabase
+      .from("games")
+      .select(this.buildSelect("id", q), { count: "exact", head: true });
     countQuery = this.applyScalarFilters(countQuery, q);
-    if (candidateIds) countQuery = countQuery.in("id", candidateIds);
 
     const [{ data, error }, { count, error: countError }] = await Promise.all([
       dataQuery,
@@ -127,7 +122,7 @@ export class GamesService implements OnModuleInit {
       throw new InternalServerErrorException("Failed to count games");
     }
 
-    const rows = (data ?? []) as GameRow[];
+    const rows = (data ?? []) as unknown as GameRow[];
     const taxonomy = await this.loadTaxonomy(rows.map((r) => r.id));
 
     const items: GameListItem[] = rows.map((row) => ({
@@ -455,6 +450,13 @@ export class GamesService implements OnModuleInit {
     return Math.random().toString(36).slice(2, 8);
   }
 
+  private buildSelect(base: string, q: ListGamesQueryDto): string {
+    const joins: string[] = [];
+    if (q.categoryId) joins.push("games_categories!inner(category_id)");
+    if (q.tagId) joins.push("games_tags!inner(tag_id)");
+    return joins.length > 0 ? `${base}, ${joins.join(", ")}` : base;
+  }
+
   private applyScalarFilters<T extends { ilike: (col: string, val: string) => T; or: (filter: string) => T; eq: (col: string, val: string) => T }>(
     query: T,
     q: ListGamesQueryDto,
@@ -466,42 +468,9 @@ export class GamesService implements OnModuleInit {
     }
     if (q.status) query = query.eq("status", q.status);
     if (q.provider) query = query.eq("provider", q.provider);
+    if (q.categoryId) query = query.eq("games_categories.category_id", q.categoryId);
+    if (q.tagId) query = query.eq("games_tags.tag_id", q.tagId);
     return query;
-  }
-
-  private async resolveCandidateIds(q: ListGamesQueryDto): Promise<string[] | null> {
-    if (!q.categoryId && !q.tagId) return null;
-
-    const sets: Set<string>[] = [];
-
-    if (q.categoryId) {
-      const { data, error } = await this.supabase
-        .from("games_categories")
-        .select("game_id")
-        .eq("category_id", q.categoryId);
-      if (error) {
-        this.logger.error(`category filter failed: ${error.message}`);
-        throw new InternalServerErrorException("Failed to apply category filter");
-      }
-      sets.push(new Set((data ?? []).map((r) => r.game_id)));
-    }
-
-    if (q.tagId) {
-      const { data, error } = await this.supabase
-        .from("games_tags")
-        .select("game_id")
-        .eq("tag_id", q.tagId);
-      if (error) {
-        this.logger.error(`tag filter failed: ${error.message}`);
-        throw new InternalServerErrorException("Failed to apply tag filter");
-      }
-      sets.push(new Set((data ?? []).map((r) => r.game_id)));
-    }
-
-    return sets.reduce<string[] | null>((acc, set) => {
-      if (acc === null) return [...set];
-      return acc.filter((id) => set.has(id));
-    }, null);
   }
 
   private async loadTaxonomy(gameIds: string[]): Promise<{
