@@ -62,7 +62,6 @@ function detailToValues(game: GameDetail): GameFormValues {
     slug: game.slug,
     description: game.description ?? "",
     instructions: game.instructions ?? "",
-    developer: game.developer ?? "",
     thumbnailUrl: game.thumbnailUrl ?? "",
     embedUrl: game.embedUrl,
     width: game.width ?? "",
@@ -245,23 +244,6 @@ export function GameForm({
                     <Textarea
                       rows={4}
                       placeholder="How to play (optional)"
-                      {...field}
-                      value={field.value ?? ""}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="developer"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Developer</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Game developer or studio (optional)"
                       {...field}
                       value={field.value ?? ""}
                     />

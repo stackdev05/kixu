@@ -6,7 +6,7 @@ export type NormalizedGame = {
   title: string;
   description: string | null;
   instructions: string | null;
-  developer: string | null;
+  companyId: string | null;
   thumbnailUrl: string | null;
   embedUrl: string;
   width: number | null;

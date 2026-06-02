@@ -6,7 +6,7 @@ export type ColumnId =
   | "status"
   | "provider"
   | "providerGameId"
-  | "developer"
+  | "company"
   | "dimension"
   | "reviewedAt"
   | "updatedAt"
@@ -28,7 +28,7 @@ export const COLUMN_DEFS: ColumnDef[] = [
   { id: "status",         label: "Status",     defaultVisible: true,  width: "w-24" },
   { id: "provider",       label: "Provider",   defaultVisible: true,  width: "w-36" },
   { id: "providerGameId", label: "Game ID",    defaultVisible: true,  width: "w-36" },
-  { id: "developer",      label: "Developer",  defaultVisible: true,  width: "w-36" },
+  { id: "company",        label: "Company",    defaultVisible: true,  width: "w-36" },
   { id: "dimension",      label: "Dimension",  defaultVisible: true,  width: "w-28", align: "right" },
   { id: "categories",     label: "Categories", defaultVisible: true },
   { id: "tags",           label: "Tags",       defaultVisible: false },

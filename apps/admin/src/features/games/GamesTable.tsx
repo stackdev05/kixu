@@ -135,9 +135,9 @@ function CellValue({ col, row }: { col: ColumnDef; row: GameListItem }) {
         <span className="text-muted-foreground">—</span>
       );
 
-    case "developer":
-      return row.developer ? (
-        <span>{row.developer}</span>
+    case "company":
+      return row.company ? (
+        <span>{row.company.name}</span>
       ) : (
         <span className="text-muted-foreground">—</span>
       );

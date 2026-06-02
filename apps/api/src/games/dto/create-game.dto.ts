@@ -104,12 +104,6 @@ export class CreateGameDto {
   @MaxLength(5000)
   instructions?: string;
 
-  @ApiPropertyOptional({ maxLength: 200 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(200)
-  developer?: string;
-
   @ApiPropertyOptional({ type: [String], format: "uuid" })
   @IsOptional()
   @IsArray()

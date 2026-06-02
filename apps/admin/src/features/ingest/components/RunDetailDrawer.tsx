@@ -61,6 +61,9 @@ export function RunDetailDrawer({ runId, onOpenChange }: Props) {
                   value={run.finishedAt ? fmtTimestamp(run.finishedAt) : "Still running…"}
                 />
                 <Row label="Duration" value={formatDuration(run.durationMs)} />
+                {(run.status === "running" || run.status === "failed") && (
+                  <Row label="Progress" value={`${run.progress}%`} />
+                )}
                 <Row label="Triggered by" value={run.triggeredBy ?? "—"} />
               </Section>
 

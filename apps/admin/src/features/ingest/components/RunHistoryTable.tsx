@@ -110,8 +110,8 @@ export function RunHistoryTable({ filters, hasActiveFilters, onSetFilters, onNew
                     )}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {run.triggeredBy ?? "—"}
+                <TableCell>
+                  <ProgressBar status={run.status} progress={run.progress} />
                 </TableCell>
                 <TableCell
                   className="text-muted-foreground"
@@ -131,6 +131,9 @@ export function RunHistoryTable({ filters, hasActiveFilters, onSetFilters, onNew
                 <TableCell className="text-right tabular-nums">{numberFmt.format(run.gamesUpdated)}</TableCell>
                 <TableCell className={run.gamesSkipped > 0 ? "text-right tabular-nums text-amber-600 dark:text-amber-400" : "text-right tabular-nums text-muted-foreground"}>
                   {numberFmt.format(run.gamesSkipped)}
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {run.triggeredBy ?? "—"}
                 </TableCell>
               </TableRow>
             ))}
@@ -154,12 +157,13 @@ function RunTableHeader() {
     <TableRow>
       <TableHead className="w-40">Provider</TableHead>
       <TableHead className="w-28">Status</TableHead>
-      <TableHead>Triggered by</TableHead>
+      <TableHead >Progress</TableHead>
       <TableHead className="w-36">Started</TableHead>
       <TableHead className="w-28">Duration</TableHead>
       <TableHead className="w-24 text-right">Inserted</TableHead>
       <TableHead className="w-24 text-right">Updated</TableHead>
       <TableHead className="w-24 text-right">Skipped</TableHead>
+      <TableHead className="w-40">Triggered by</TableHead> 
     </TableRow>
   );
 }
@@ -167,9 +171,33 @@ function RunTableHeader() {
 function SkeletonRow() {
   return (
     <TableRow>
-      {Array.from({ length: 8 }).map((_, i) => (
+      {Array.from({ length: 9 }).map((_, i) => (
         <TableCell key={i}><Skeleton className="h-4 w-20" /></TableCell>
       ))}
     </TableRow>
+  );
+}
+
+function ProgressBar({ status, progress }: { status: string; progress: number }) {
+  const pct = status === "success" || status === "partial" ? 100 : Math.min(100, Math.max(0, progress));
+  const show = status === "running" || status === "failed" || status === "success" || status === "partial";
+  if (!show || (pct === 0 && status !== "running")) return <span className="text-muted-foreground">—</span>;
+
+  return (
+    <div className="flex items-center gap-2">
+      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-muted">
+        <div
+          className={
+            status === "running"
+              ? "h-full rounded-full bg-blue-500 transition-all duration-500"
+              : status === "failed"
+                ? "h-full rounded-full bg-destructive"
+                : "h-full rounded-full bg-green-500"
+          }
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <span className="tabular-nums text-xs text-muted-foreground">{pct}%</span>
+    </div>
   );
 }

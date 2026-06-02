@@ -33,6 +33,9 @@ export class IngestRunResponse {
   @ApiPropertyOptional({ nullable: true })
   errorMessage!: string | null;
 
+  @ApiProperty({ description: 'Completion percentage (0-100). Updates during the run.', example: 42 })
+  progress!: number;
+
   @ApiProperty({ description: 'Elapsed milliseconds. Uses now() if run is still in progress.' })
   durationMs!: number;
 }

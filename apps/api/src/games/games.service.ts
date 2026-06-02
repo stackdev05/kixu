@@ -21,6 +21,7 @@ type GameCategoryInsert = Database["public"]["Tables"]["games_categories"]["Inse
 type GameTagInsert = Database["public"]["Tables"]["games_tags"]["Insert"];
 
 import type {
+  CompanyRef,
   GameDetail,
   GameListItem,
   GameTaxonomyRef,
@@ -41,7 +42,7 @@ interface GameRow {
   thumbnail_url: string | null;
   play_count: number;
   provider_game_id: string | null;
-  developer: string | null;
+  company: CompanyRef | null;
   reviewed_at: string | null;
   width: number | null;
   height: number | null;
@@ -61,7 +62,7 @@ interface GameDetailRow extends GameRow {
 }
 
 const LIST_FIELDS =
-  "id, slug, title, status, provider, thumbnail_url, play_count, provider_game_id, developer, reviewed_at, width, height, updated_at, created_at";
+  "id, slug, title, status, provider, thumbnail_url, play_count, provider_game_id, company:companies(id, name, slug), reviewed_at, width, height, updated_at, created_at";
 
 const DETAIL_FIELDS = `${LIST_FIELDS}, description, instructions, embed_url, orientation, desktop_compatible, mobile_platforms, provider_payload, reviewed_by`;
 
@@ -165,6 +166,18 @@ export class GamesService implements OnModuleInit {
       );
     }
 
+    if ("developer" in body) {
+      throw new HttpException(
+        {
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: "FIELD_REMOVED",
+          field: "developer",
+          message: 'Field "developer" has been replaced by structured company references',
+        },
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     for (const field of FORBIDDEN_UPDATE_FIELDS) {
       if (field in body) {
         throw new HttpException(
@@ -261,7 +274,7 @@ export class GamesService implements OnModuleInit {
       throw new InternalServerErrorException("Failed to load game");
     }
     if (!data) throw new NotFoundException("Game not found");
-    return data as GameDetailRow;
+    return data as unknown as GameDetailRow;
   }
 
   private async findBySlug(slug: string): Promise<GameDetailRow> {
@@ -275,7 +288,7 @@ export class GamesService implements OnModuleInit {
       throw new InternalServerErrorException("Failed to load created game");
     }
     if (!data) throw new InternalServerErrorException("Created game not found");
-    return data as GameDetailRow;
+    return data as unknown as GameDetailRow;
   }
 
   private async toDetail(row: GameDetailRow): Promise<GameDetail> {
@@ -319,7 +332,7 @@ export class GamesService implements OnModuleInit {
       thumbnailUrl: row.thumbnail_url,
       playCount: row.play_count,
       providerGameId: row.provider_game_id,
-      developer: row.developer,
+      company: row.company,
       reviewedAt: row.reviewed_at,
       width: row.width,
       height: row.height,
@@ -333,7 +346,6 @@ export class GamesService implements OnModuleInit {
       title: dto.title,
       description: dto.description ?? null,
       instructions: dto.instructions ?? null,
-      developer: dto.developer ?? null,
       thumbnail_url: dto.thumbnailUrl ?? null,
       embed_url: dto.embedUrl,
       width: dto.width ?? null,
@@ -354,7 +366,6 @@ export class GamesService implements OnModuleInit {
     if (dto.slug !== undefined) patch.slug = dto.slug;
     if (dto.description !== undefined) patch.description = dto.description || null;
     if (dto.instructions !== undefined) patch.instructions = dto.instructions || null;
-    if (dto.developer !== undefined) patch.developer = dto.developer || null;
     if (dto.thumbnailUrl !== undefined) patch.thumbnail_url = dto.thumbnailUrl || null;
     if (dto.embedUrl !== undefined) patch.embed_url = dto.embedUrl;
     if (dto.width !== undefined) patch.width = dto.width ?? null;

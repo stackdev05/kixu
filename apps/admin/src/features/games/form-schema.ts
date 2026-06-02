@@ -29,7 +29,6 @@ export const gameFormSchema = z.object({
     }),
   description: z.string().max(5000, "Max 5000 characters").optional(),
   instructions: z.string().max(5000, "Max 5000 characters").optional(),
-  developer: z.string().max(200, "Max 200 characters").optional(),
   thumbnailUrl: optionalUrl,
   embedUrl: z.string().url("Must be a valid URL").min(1, "Embed URL is required"),
   width: optionalPositiveInt,
@@ -47,7 +46,6 @@ export interface GameFormValues {
   slug: string;
   description?: string;
   instructions?: string;
-  developer?: string;
   thumbnailUrl?: string;
   embedUrl: string;
   width?: string | number;
@@ -75,7 +73,6 @@ export function emptyFormValues(): GameFormValues {
     slug: "",
     description: "",
     instructions: "",
-    developer: "",
     thumbnailUrl: "",
     embedUrl: "",
     width: "",

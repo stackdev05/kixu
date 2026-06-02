@@ -50,7 +50,7 @@ export class UpsertService implements OnModuleInit {
         title: normalized.title,
         description: normalized.description,
         instructions: normalized.instructions,
-        developer: normalized.developer,
+        company_id: normalized.companyId,
         thumbnail_url: normalized.thumbnailUrl,
         embed_url: normalized.embedUrl,
         width: normalized.width,
@@ -83,7 +83,6 @@ export class UpsertService implements OnModuleInit {
         title: normalized.title,
         description: normalized.description,
         instructions: normalized.instructions,
-        developer: normalized.developer,
         thumbnail_url: normalized.thumbnailUrl,
         embed_url: normalized.embedUrl,
         width: normalized.width,
@@ -93,11 +92,13 @@ export class UpsertService implements OnModuleInit {
         desktop_compatible: normalized.desktopCompatible,
         provider_payload: normalized.providerPayload as unknown as Json,
         updated_at: new Date().toISOString(),
-        // Intentionally not touched: status, reviewed_at, reviewed_by, slug, play_count, created_at
+        // Intentionally not touched: company_id, status, reviewed_at, reviewed_by, slug, play_count, created_at
       })
       .eq('id', gameId);
 
     if (error) throw error;
+
+    await this.taxonomy.linkGameToTaxonomy(gameId, normalized.categoryNames, normalized.tagNames);
 
     return { action: 'updated', gameId };
   }

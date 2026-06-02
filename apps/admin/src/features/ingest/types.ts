@@ -12,6 +12,7 @@ export interface IngestRun {
   gamesUpdated: number;
   gamesSkipped: number;
   errorMessage: string | null;
+  progress: number;
   durationMs: number;
 }
 
