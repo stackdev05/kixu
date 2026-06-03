@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api";
 
 import { getRun, listRuns, startRun, type ListRunsParams } from "./api";
-import { PROVIDER_LABEL, type IngestRun, type ProviderName } from "./types";
+import { PROVIDER_LABEL, type ProviderName, type StartRunResult } from "./types";
 
 export function useRuns(params: ListRunsParams) {
   return useQuery({
@@ -34,7 +34,7 @@ export interface StartRunArgs {
 
 export function useStartRun() {
   const qc = useQueryClient();
-  return useMutation<IngestRun, Error, StartRunArgs>({
+  return useMutation<StartRunResult, Error, StartRunArgs>({
     mutationFn: ({ provider, file }) => startRun(provider, file),
     onSuccess: (run) => {
       void qc.invalidateQueries({ queryKey: ["ingest", "runs"] });

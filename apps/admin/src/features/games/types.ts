@@ -103,6 +103,12 @@ export interface CreateGameInput {
 
 export type UpdateGameInput = Partial<CreateGameInput>;
 
+export interface BulkStatusResult {
+  updated: number;
+  unchanged: number;
+  notFound: number;
+}
+
 export interface ListGamesParams {
   search?: string;
   status?: GameStatus;
@@ -113,4 +119,13 @@ export interface ListGamesParams {
   order: SortOrder;
   page: number;
   limit: number;
+}
+
+export interface BulkApplyResult {
+  applied: number;
+}
+
+export interface BulkDeleteGamesResult {
+  deleted: number;
+  notFound: number;
 }

@@ -1,7 +1,6 @@
 import {
+  BadRequestException,
   ConflictException,
-  HttpException,
-  HttpStatus,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -14,6 +13,12 @@ import { CreateCategoryDto } from "./dto/create-category.dto";
 import { UpdateCategoryDto } from "./dto/update-category.dto";
 import { ListCategoriesQueryDto } from "./dto/list-categories.query";
 import type { CategoryResponse, ListCategoriesResponse } from "./dto/category.response";
+import type {
+  BulkDeleteResponseDto,
+  CategoryDeleteResponse,
+  MergeCategoriesDto,
+  MergeResponseDto,
+} from "./dto/bulk-category.dto";
 
 interface CategoryRow {
   id: string;
@@ -51,6 +56,7 @@ export class CategoriesService implements OnModuleInit {
       .from("categories")
       .select("id, slug, name, thumbnail_url, created_at, updated_at", { count: "exact" })
       .order(query.sort, { ascending })
+      .order("id", { ascending: true })
       .range(offset, offset + limit - 1);
 
     const trimmed = search?.trim();
@@ -132,38 +138,100 @@ export class CategoriesService implements OnModuleInit {
     return this.toResponse(data as unknown as CategoryRow, count);
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: string): Promise<CategoryDeleteResponse> {
     await this.findById(id);
+    const gamesAffected = (await this.gamesCountByCategory([id])).get(id) ?? 0;
 
-    const gamesCount = (await this.gamesCountByCategory([id])).get(id) ?? 0;
-    if (gamesCount > 0) {
-      throw new HttpException(
-        {
-          statusCode: HttpStatus.CONFLICT,
-          code: "CATEGORY_IN_USE",
-          gamesCount,
-          message: "Cannot delete category in use",
-        },
-        HttpStatus.CONFLICT,
-      );
+    if (gamesAffected > 0) {
+      const { error: unlinkError } = await this.supabase
+        .from("games_categories").delete().eq("category_id", id);
+      if (unlinkError) {
+        this.logger.error(`categories unlink failed: ${unlinkError.message}`);
+        throw new InternalServerErrorException("Failed to unlink category from games");
+      }
     }
 
     const { error } = await this.supabase.from("categories").delete().eq("id", id);
     if (error) {
-      if (error.code === "23503") {
-        throw new HttpException(
-          {
-            statusCode: HttpStatus.CONFLICT,
-            code: "CATEGORY_IN_USE",
-            gamesCount: -1,
-            message: "Cannot delete category in use",
-          },
-          HttpStatus.CONFLICT,
-        );
-      }
       this.logger.error(`categories delete failed: ${error.message}`);
       throw new InternalServerErrorException("Failed to delete category");
     }
+    return { gamesAffected };
+  }
+
+  async bulkDelete(ids: string[]): Promise<BulkDeleteResponseDto> {
+    const deduped = [...new Set(ids)];
+
+    const { data: existing, error: existingError } = await this.supabase
+      .from("categories").select("id").in("id", deduped);
+    if (existingError) throw existingError;
+    const existingIds = (existing ?? []).map((r) => r.id);
+
+    if (existingIds.length === 0) {
+      return { deleted: 0, notFound: deduped.length, gamesAffected: 0 };
+    }
+
+    const { data: links, error: linksError } = await this.supabase
+      .from("games_categories").select("game_id").in("category_id", existingIds);
+    if (linksError) throw linksError;
+    const gamesAffected = new Set((links ?? []).map((r) => r.game_id)).size;
+
+    const { error: unlinkError } = await this.supabase
+      .from("games_categories").delete().in("category_id", existingIds);
+    if (unlinkError) throw unlinkError;
+
+    const { error } = await this.supabase.from("categories").delete().in("id", existingIds);
+    if (error) throw error;
+
+    return { deleted: existingIds.length, notFound: deduped.length - existingIds.length, gamesAffected };
+  }
+
+  async merge(dto: MergeCategoriesDto): Promise<MergeResponseDto> {
+    let targetId: string;
+
+    if (dto.target.mode === "existing") {
+      if (!dto.target.id) throw new BadRequestException("target.id required for mode=existing");
+      const { data } = await this.supabase.from("categories").select("id").eq("id", dto.target.id).maybeSingle();
+      if (!data) throw new NotFoundException("Target category not found");
+      targetId = dto.target.id;
+    } else {
+      if (!dto.target.name || !dto.target.slug) throw new BadRequestException("target.name and target.slug required for mode=new");
+      const { data: existing } = await this.supabase.from("categories").select("id").eq("slug", dto.target.slug).maybeSingle();
+      if (existing) {
+        if (dto.sourceIds.includes(existing.id)) {
+          targetId = existing.id;
+        } else {
+          throw new ConflictException({
+            code: "SLUG_COLLISION",
+            slug: dto.target.slug,
+            message: `A category with slug '${dto.target.slug}' already exists. Add it to your selection to merge into it, or choose a different name.`,
+          });
+        }
+      } else {
+        const { data: created, error } = await this.supabase
+          .from("categories")
+          .insert({ name: dto.target.name, slug: dto.target.slug, thumbnail_url: null })
+          .select("id")
+          .single();
+        if (error) {
+          if (error.code === "23505") throw new ConflictException({ code: "SLUG_COLLISION", slug: dto.target.slug, message: `A category with slug '${dto.target.slug}' already exists.` });
+          throw error;
+        }
+        targetId = created.id;
+      }
+    }
+
+    type MergeRpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: { gamesAffected: number; deletedIds: string[] } | null; error: { message: string } | null }>;
+    const { data: result, error: mergeError } = await (this.supabase.rpc as unknown as MergeRpc)("merge_categories", { p_source_ids: dto.sourceIds, p_target_id: targetId });
+    if (mergeError) throw new InternalServerErrorException(mergeError.message);
+
+    const { data: target } = await this.supabase.from("categories").select("id, name, slug").eq("id", targetId).single();
+
+    return {
+      gamesAffected: result?.gamesAffected ?? 0,
+      deletedIds: result?.deletedIds ?? [],
+      target: target as { id: string; name: string; slug: string },
+    };
   }
 
   private async findById(id: string): Promise<CategoryRow> {

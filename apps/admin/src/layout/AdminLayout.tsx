@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 
 import { GameFormPage } from "@/features/games/GameFormPage";
+import { TopLoadingBar } from "@/components/TopLoadingBar";
 import { Sidebar } from "@/layout/Sidebar";
 import { TopBar } from "@/layout/TopBar";
 import { Categories } from "@/pages/Categories";
@@ -12,6 +13,7 @@ import { Tags } from "@/pages/Tags";
 export function AdminLayout() {
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
+      <TopLoadingBar />
       <TopBar />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar />

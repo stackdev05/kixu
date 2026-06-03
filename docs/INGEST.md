@@ -64,6 +64,7 @@ Tracks one execution of a provider ingest.
 | `games_inserted` | `integer` | New rows written |
 | `games_updated` | `integer` | Existing rows updated |
 | `games_skipped` | `integer` | Items skipped (validation failure / upsert error) |
+| `progress` | `integer` | Completion percentage 0–100; updated in real time during the run |
 | `error_message` | `text` | Populated only when `status = 'failed'` |
 
 **Status semantics**
@@ -77,15 +78,16 @@ Tracks one execution of a provider ingest.
 
 RLS is enabled; only `service_role` can read/write this table. The admin API uses the service role key for all ingest operations.
 
-### Postgres RPC functions (migration `0009`)
+### Postgres RPC functions
 
-Three functions support the ingest pipeline:
-
-| Function | Purpose |
-|----------|---------|
-| `increment_ingest_counter(run_id, col, amount)` | Atomic single-UPDATE counter increment (no read-modify-write race) |
-| `count_games_by_tag_ids(tag_ids[])` | Grouped `COUNT(*) GROUP BY tag_id` — replaces N parallel HEAD requests per page view |
-| `count_games_by_category_ids(category_ids[])` | Same for categories |
+| Function | Migration | Purpose |
+|----------|-----------|---------|
+| `increment_ingest_counter(run_id, col, amount)` | `0009` | Atomic single-UPDATE counter increment (no read-modify-write race) |
+| `count_games_by_tag_ids(tag_ids[])` | `0009` | Grouped `COUNT(*) GROUP BY tag_id` — replaces N parallel HEAD requests per page view |
+| `count_games_by_category_ids(category_ids[])` | `0009` | Same for categories |
+| `flush_ingest_counters(run_id, inserted, updated, skipped, progress)` | `0014` | Single-UPDATE that atomically writes all three counters plus `progress` — replaces 3–4 separate RPC calls per batch flush |
+| `merge_categories(source_ids[], target_id)` | `0015` | Rewires game links, deletes source categories — runs atomically in one implicit transaction |
+| `merge_tags(source_ids[], target_id)` | `0015` | Same for tags |
 
 ---
 
@@ -249,9 +251,9 @@ If the file exceeds 100 MB, multer throws `LIMIT_FILE_SIZE` which is caught by `
 Determines insert vs update via `SELECT … WHERE provider = ? AND provider_game_id = ?`.
 
 - **Insert path**: generates a unique slug via `SlugService`, inserts the game row, then calls `TaxonomyService.linkGameToTaxonomy()`
-- **Update path**: updates all mutable fields; intentionally preserves `status`, `slug`, `play_count`, `reviewed_at`, `reviewed_by`, `created_at`
+- **Update path**: updates all mutable fields, preserves `status`, `slug`, `play_count`, `reviewed_at`, `reviewed_by`, `created_at`, and `company_id`; then calls `TaxonomyService.linkGameToTaxonomy()` to add any new categories/tags
 
-Taxonomy linking is only performed on insert. Re-runs do not update tags or categories for existing games.
+Taxonomy linking is **additive on both paths**: existing links are preserved; only new ones are added. Links are never removed by re-ingest.
 
 ### `TaxonomyService`
 
@@ -327,9 +329,11 @@ The ingest UI lives at `/ingest` in the admin app.
 ### Run history table
 
 - Polls every 10 s (always on, no manual refresh needed)
-- Columns: Provider · Status · Triggered by · Started · Duration · Inserted · Updated · Skipped
+- Columns: Provider · Status · Progress · Started · Duration · Inserted · Updated · Skipped · Triggered by
+- **Progress** column shows a live progress bar: blue while running, green on success/partial, red on failure
+- Progress is reported per provider: GamePix tracks `currentPage / lastPage`; GameMonetize tracks `completedCompanies / totalCompanies`; GameDistribution tracks `processedItems / totalItems`
 - Skipped count shown in amber when > 0
-- Running rows show an animated dot and "ongoing" duration
+- Running rows show an animated dot in the status badge and "ongoing" in the duration cell
 - Click any row to open the run detail drawer
 
 ### Run detail drawer
@@ -390,12 +394,19 @@ The ingest UI lives at `/ingest` in the admin app.
 
 ### Required migrations (apply in order)
 
+All migrations run automatically via `supabase db push` or `pnpm db:reset`. The ingest-specific ones:
+
 | File | What it does |
 |------|-------------|
 | `0008_ingest_runs.sql` | Creates `ingest_runs` table |
 | `0009_rpc_functions.sql` | Adds `increment_ingest_counter`, `count_games_by_tag_ids`, `count_games_by_category_ids` |
 | `0010_schema_improvements.sql` | Adds indexes, `updated_at` on tags/categories, FK RESTRICT on `games_categories` |
-| `0011_ingest_runs_drop_trigger.sql` | Drops the `trigger` column (manual-only ingestion) |
+| `0011_ingest_runs_drop_trigger.sql` | Drops `trigger` column (manual-only ingestion) |
+| `0012_companies.sql` | Adds `companies` table for structured developer/publisher references |
+| `0013_ingest_runs_progress.sql` | Adds `progress integer NOT NULL DEFAULT 0` to `ingest_runs` |
+| `0014_flush_ingest_counters.sql` | Adds `flush_ingest_counters` RPC (all counters + progress in one call) |
+| `0015_merge_functions.sql` | Adds `merge_categories` and `merge_tags` Postgres functions |
+| `0012_companies.sql` (updated) | Companies RLS policies + `set_updated_at` hardening — folded in from 0016 |
 
 ```bash
 supabase db push

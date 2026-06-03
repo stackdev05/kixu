@@ -437,6 +437,14 @@ export type Database = {
         Returns: undefined
       }
       is_admin: { Args: { uid: string }; Returns: boolean }
+      merge_categories: {
+        Args: { p_source_ids: string[]; p_target_id: string }
+        Returns: Json
+      }
+      merge_tags: {
+        Args: { p_source_ids: string[]; p_target_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

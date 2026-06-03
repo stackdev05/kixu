@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Sprout } from "lucide-react";
 
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/state/EmptyState";
 import { ErrorState } from "@/components/state/ErrorState";
 
+import { BulkActionBar } from "./components/BulkActionBar";
 import { GameDetailDrawer } from "./GameDetailDrawer";
 import { GamesFilterBar } from "./GamesFilterBar";
 import { GamesPagination } from "./GamesPagination";
@@ -19,6 +20,26 @@ export function GamesPage() {
   const columnVisibility = useColumnVisibility();
   const query = useGames(filters.params);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const toggleSelected = useCallback((id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const toggleSelectedMany = useCallback((ids: string[], shouldSelect: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (shouldSelect) ids.forEach((id) => next.add(id));
+      else ids.forEach((id) => next.delete(id));
+      return next;
+    });
+  }, []);
+
+  const clearSelection = useCallback(() => setSelectedIds(new Set()), []);
 
   const total = query.data?.total ?? 0;
   const rows = query.data?.data ?? [];
@@ -28,7 +49,7 @@ export function GamesPage() {
   const showEmpty = !showError && !showInitialLoading && rows.length === 0;
 
   return (
-    <div className="space-y-6">
+    <div className={selectedIds.size > 0 ? "space-y-6 pb-20" : "space-y-6"}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Games</h1>
@@ -57,6 +78,9 @@ export function GamesPage() {
             filters={filters}
             columnVisibility={columnVisibility}
             onRowClick={(g) => setSelectedId(g.id)}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelected}
+            onToggleAll={(s) => toggleSelectedMany(rows.map((r) => r.id), s)}
           />
           <GamesPagination
             total={total}
@@ -90,6 +114,8 @@ export function GamesPage() {
           />
         )
       ) : null}
+
+      <BulkActionBar selectedIds={selectedIds} onClearSelection={clearSelection} />
 
       <GameDetailDrawer
         gameId={selectedId}

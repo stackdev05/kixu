@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { FolderKanban, Gamepad2, Inbox, LayoutDashboard, Sprout, Tags } from "lucide-react";
+import { CheckCircle, FolderKanban, Gamepad2, Inbox, LayoutDashboard, Sprout, Tags, XCircle } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -27,7 +27,9 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 const GAMES_SUB_ITEMS: NavSubItem[] = [
-  { to: "/games?status=draft", label: "Review queue", icon: Inbox, matchSearch: "status=draft" },
+  { to: "/games?status=draft",     label: "Review queue", icon: Inbox,        matchSearch: "status=draft" },
+  { to: "/games?status=published", label: "Published",    icon: CheckCircle,  matchSearch: "status=published" },
+  { to: "/games?status=rejected",  label: "Rejected",     icon: XCircle,      matchSearch: "status=rejected" },
 ];
 
 export function Sidebar() {

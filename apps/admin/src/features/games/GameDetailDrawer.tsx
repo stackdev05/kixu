@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { Copy } from "lucide-react";
@@ -17,7 +18,8 @@ import { GameThumbnail } from "@/components/GameThumbnail";
 import { ErrorState } from "@/components/state/ErrorState";
 import { cn } from "@/lib/utils";
 
-import { useGameDetail } from "./hooks";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useGameDetail, useDeleteGame } from "./hooks";
 import {
   PROVIDER_LABEL,
   STATUS_LABEL,
@@ -41,6 +43,20 @@ interface Props {
 
 export function GameDetailDrawer({ gameId, onOpenChange }: Props) {
   const query = useGameDetail(gameId);
+  const deleteMutation = useDeleteGame();
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+
+  async function handleDelete() {
+    if (!gameId) return;
+    try {
+      await deleteMutation.mutateAsync(gameId);
+      toast.success("Game deleted");
+      onOpenChange(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete game");
+    }
+    setConfirmDeleteOpen(false);
+  }
 
   return (
     <Sheet open={gameId !== null} onOpenChange={onOpenChange}>
@@ -69,17 +85,39 @@ export function GameDetailDrawer({ gameId, onOpenChange }: Props) {
           ) : null}
         </div>
 
-        <SheetFooter>
+        <SheetFooter className="flex-row justify-between">
           {query.data && (
-            <Button asChild variant="outline">
-              <Link to={`/games/${query.data.id}`} onClick={() => onOpenChange(false)}>
-                View full details
-              </Link>
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={deleteMutation.isPending}
+              onClick={() => setConfirmDeleteOpen(true)}
+            >
+              Delete
             </Button>
           )}
-          <Button onClick={() => onOpenChange(false)}>Close</Button>
+          <div className="flex gap-2">
+            {query.data && (
+              <Button asChild variant="outline">
+                <Link to={`/games/${query.data.id}`} onClick={() => onOpenChange(false)}>
+                  View full details
+                </Link>
+              </Button>
+            )}
+            <Button onClick={() => onOpenChange(false)}>Close</Button>
+          </div>
         </SheetFooter>
       </SheetContent>
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        onOpenChange={(o) => { if (!o) setConfirmDeleteOpen(false); }}
+        title={`Delete "${query.data?.title}"?`}
+        description="This permanently removes the game and all its taxonomy links. This cannot be undone."
+        confirmLabel="Delete"
+        variant="destructive"
+        loading={deleteMutation.isPending}
+        onConfirm={handleDelete}
+      />
     </Sheet>
   );
 }

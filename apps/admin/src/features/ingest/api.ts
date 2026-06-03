@@ -1,5 +1,5 @@
 import { apiFetch, apiFetchMultipart, type PagedResponse } from "@/lib/api";
-import type { IngestRun, ProviderName, RunStatus } from "./types";
+import type { IngestRun, ProviderName, RunStatus, StartRunResult } from "./types";
 
 export interface ListRunsParams {
   page?: number;
@@ -8,14 +8,14 @@ export interface ListRunsParams {
   status?: RunStatus;
 }
 
-export function startRun(provider: ProviderName, file?: File): Promise<IngestRun> {
+export function startRun(provider: ProviderName, file?: File): Promise<StartRunResult> {
   if (file) {
     const formData = new FormData();
     formData.append("provider", provider);
     formData.append("file", file);
-    return apiFetchMultipart<IngestRun>("/admin/ingest/runs", formData);
+    return apiFetchMultipart<StartRunResult>("/admin/ingest/runs", formData);
   }
-  return apiFetch<IngestRun>("/admin/ingest/runs", { method: "POST", json: { provider } });
+  return apiFetch<StartRunResult>("/admin/ingest/runs", { method: "POST", json: { provider } });
 }
 
 export function listRuns(params: ListRunsParams = {}): Promise<PagedResponse<IngestRun>> {

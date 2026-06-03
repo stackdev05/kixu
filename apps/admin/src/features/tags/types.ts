@@ -17,3 +17,5 @@ export type TagUpdate = Partial<TagInput>;
 export interface TagDeleteResult {
   gamesAffected: number;
 }
+
+export type { BulkDeleteResult, MergeResult, MergeTarget } from "../categories/types";

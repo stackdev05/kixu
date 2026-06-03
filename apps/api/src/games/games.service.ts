@@ -32,6 +32,8 @@ import type { ListGamesQueryDto } from "./dto/list-games.query";
 import type { CreateGameDto } from "./dto/create-game.dto";
 import type { UpdateGameDto } from "./dto/update-game.dto";
 import { GAME_STATUSES, type UpdateGameStatusDto } from "./dto/update-game-status.dto";
+import type { BulkStatusResponseDto } from './dto/bulk-status.dto';
+import type { BulkApplyResponseDto, BulkApplyTagsDto, BulkApplyCategoriesDto } from './dto/bulk-taxonomy.dto';
 
 interface GameRow {
   id: string;
@@ -101,6 +103,7 @@ export class GamesService implements OnModuleInit {
       .from("games")
       .select(this.buildSelect(LIST_FIELDS, q))
       .order(q.sort, { ascending: q.order === "asc" })
+      .order("id", { ascending: true })
       .range(from, to);
     dataQuery = this.applyScalarFilters(dataQuery, q);
 
@@ -537,6 +540,82 @@ export class GamesService implements OnModuleInit {
 
   private isUniqueViolation(error: { code?: string | null }): boolean {
     return error.code === "23505";
+  }
+
+  async bulkSetStatus(
+    gameIds: string[],
+    status: 'draft' | 'published' | 'rejected',
+    userId: string,
+  ): Promise<BulkStatusResponseDto> {
+    const deduped = [...new Set(gameIds)];
+
+    const { count: existingCount, error: countError } = await this.supabase
+      .from('games')
+      .select('id', { count: 'exact', head: true })
+      .in('id', deduped);
+    if (countError) throw countError;
+
+    const existing = existingCount ?? 0;
+    const now = new Date().toISOString();
+
+    const { data: updatedRows, error: updateError } = await this.supabase
+      .from('games')
+      .update({ status, reviewed_at: now, reviewed_by: userId } as GameUpdate)
+      .in('id', deduped)
+      .neq('status', status)
+      .select('id');
+    if (updateError) throw updateError;
+
+    const updated = updatedRows?.length ?? 0;
+    return { updated, unchanged: existing - updated, notFound: deduped.length - existing };
+  }
+
+  async bulkApplyTags(dto: BulkApplyTagsDto): Promise<BulkApplyResponseDto> {
+    const pairs = dto.gameIds.flatMap((gameId) =>
+      dto.tagIds.map((tagId) => ({ game_id: gameId, tag_id: tagId })),
+    );
+    const { data, error } = await this.supabase
+      .from('games_tags')
+      .upsert(pairs, { ignoreDuplicates: true })
+      .select('game_id');
+    if (error) throw error;
+    return { applied: data?.length ?? 0 };
+  }
+
+  async bulkApplyCategories(dto: BulkApplyCategoriesDto): Promise<BulkApplyResponseDto> {
+    const pairs = dto.gameIds.flatMap((gameId) =>
+      dto.categoryIds.map((categoryId) => ({ game_id: gameId, category_id: categoryId })),
+    );
+    const { data, error } = await this.supabase
+      .from('games_categories')
+      .upsert(pairs, { ignoreDuplicates: true })
+      .select('game_id');
+    if (error) throw error;
+    return { applied: data?.length ?? 0 };
+  }
+
+  async deleteGame(id: string): Promise<void> {
+    await this.loadDetailRow(id);
+    const { error } = await this.supabase.from('games').delete().eq('id', id);
+    if (error) {
+      this.logger.error(`game delete failed: ${error.message}`);
+      throw new InternalServerErrorException('Failed to delete game');
+    }
+  }
+
+  async bulkDeleteGames(gameIds: string[]): Promise<{ deleted: number; notFound: number }> {
+    const deduped = [...new Set(gameIds)];
+    const { data: existing, error: existingError } = await this.supabase
+      .from('games').select('id').in('id', deduped);
+    if (existingError) throw existingError;
+    const existingIds = (existing ?? []).map((r) => r.id);
+
+    if (existingIds.length > 0) {
+      const { error } = await this.supabase.from('games').delete().in('id', existingIds);
+      if (error) throw error;
+    }
+
+    return { deleted: existingIds.length, notFound: deduped.length - existingIds.length };
   }
 
   static readonly STATUSES = GAME_STATUSES;

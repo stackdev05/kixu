@@ -171,9 +171,27 @@ function RunTableHeader() {
 function SkeletonRow() {
   return (
     <TableRow>
-      {Array.from({ length: 9 }).map((_, i) => (
-        <TableCell key={i}><Skeleton className="h-4 w-20" /></TableCell>
-      ))}
+      {/* Provider badge */}
+      <TableCell><Skeleton className="h-5 w-28 rounded-full" /></TableCell>
+      {/* Status badge */}
+      <TableCell><Skeleton className="h-5 w-20 rounded-full" /></TableCell>
+      {/* Progress bar */}
+      <TableCell>
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-1.5 w-24 rounded-full" />
+          <Skeleton className="h-3 w-6" />
+        </div>
+      </TableCell>
+      {/* Started */}
+      <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+      {/* Duration */}
+      <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+      {/* Inserted / Updated / Skipped */}
+      <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-10" /></TableCell>
+      <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-10" /></TableCell>
+      <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-10" /></TableCell>
+      {/* Triggered by */}
+      <TableCell><Skeleton className="h-4 w-32" /></TableCell>
     </TableRow>
   );
 }

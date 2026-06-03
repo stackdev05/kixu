@@ -1,6 +1,8 @@
 import {
+  BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -18,6 +20,7 @@ import {
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -40,6 +43,14 @@ import { ListGamesQueryDto } from "./dto/list-games.query";
 import { CreateGameDto } from "./dto/create-game.dto";
 import { UpdateGameDto } from "./dto/update-game.dto";
 import { UpdateGameStatusDto } from "./dto/update-game-status.dto";
+import { BulkStatusDto, BulkStatusResponseDto } from './dto/bulk-status.dto';
+import {
+  BulkApplyCategoriesDto,
+  BulkApplyTagsDto,
+  BulkApplyResponseDto,
+  BulkDeleteGamesDto,
+  BulkDeleteGamesResponseDto,
+} from './dto/bulk-taxonomy.dto';
 
 @ApiTags("admin/games")
 @ApiBearerAuth()
@@ -60,8 +71,61 @@ export class GamesController {
     summary: "Create a manual game. status is forced to draft and provider to manual.",
   })
   @ApiCreatedResponse({ type: GameDetail })
+  @ApiConflictResponse({ description: "Slug already in use." })
+  @ApiBadRequestResponse({ description: "Invalid slug or missing required fields." })
   create(@Body() dto: CreateGameDto): Promise<GameDetail> {
     return this.games.create(dto);
+  }
+
+  @Post('bulk-status')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Bulk-update status of up to 500 games.' })
+  @ApiOkResponse({ type: BulkStatusResponseDto })
+  @ApiBadRequestResponse({ description: '>500 IDs or validation error.' })
+  async bulkSetStatus(
+    @Body() dto: BulkStatusDto,
+    @CurrentUser() user: JwtUser,
+  ): Promise<BulkStatusResponseDto> {
+    if (dto.gameIds.length > 500) {
+      throw new BadRequestException({ code: 'BULK_LIMIT_EXCEEDED', max: 500 });
+    }
+    return this.games.bulkSetStatus(dto.gameIds, dto.status, user.id);
+  }
+
+  @Post('bulk-apply-tags')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Apply tags to multiple games (additive — existing links preserved).' })
+  @ApiOkResponse({ type: BulkApplyResponseDto })
+  @ApiBadRequestResponse({ description: 'Validation error or invalid UUIDs.' })
+  bulkApplyTags(@Body() dto: BulkApplyTagsDto): Promise<BulkApplyResponseDto> {
+    return this.games.bulkApplyTags(dto);
+  }
+
+  @Post('bulk-apply-categories')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Apply categories to multiple games (additive — existing links preserved).' })
+  @ApiOkResponse({ type: BulkApplyResponseDto })
+  @ApiBadRequestResponse({ description: 'Validation error or invalid UUIDs.' })
+  bulkApplyCategories(@Body() dto: BulkApplyCategoriesDto): Promise<BulkApplyResponseDto> {
+    return this.games.bulkApplyCategories(dto);
+  }
+
+  @Post('bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Permanently delete multiple games.' })
+  @ApiOkResponse({ type: BulkDeleteGamesResponseDto })
+  @ApiBadRequestResponse({ description: 'Validation error or invalid UUIDs.' })
+  bulkDeleteGames(@Body() dto: BulkDeleteGamesDto): Promise<BulkDeleteGamesResponseDto> {
+    return this.games.bulkDeleteGames(dto.gameIds);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Permanently delete a single game.' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ type: GameNotFoundResponse })
+  async deleteGame(@Param('id', new ParseUUIDPipe()) id: string): Promise<void> {
+    return this.games.deleteGame(id);
   }
 
   @Get(":id")
