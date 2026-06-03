@@ -37,6 +37,12 @@ export interface GameTaxonomyRef {
   name: string;
 }
 
+export interface CompanyRef {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 export interface GameListItem {
   id: string;
   slug: string;
@@ -46,7 +52,7 @@ export interface GameListItem {
   thumbnailUrl: string | null;
   playCount: number;
   providerGameId: string | null;
-  developer: string | null;
+  company: CompanyRef | null;
   reviewedAt: string | null;
   width: number | null;
   height: number | null;
@@ -84,7 +90,6 @@ export interface CreateGameInput {
   slug?: string;
   description?: string | null;
   instructions?: string | null;
-  developer?: string | null;
   thumbnailUrl?: string | null;
   embedUrl: string;
   width?: number | null;
@@ -98,6 +103,12 @@ export interface CreateGameInput {
 
 export type UpdateGameInput = Partial<CreateGameInput>;
 
+export interface BulkStatusResult {
+  updated: number;
+  unchanged: number;
+  notFound: number;
+}
+
 export interface ListGamesParams {
   search?: string;
   status?: GameStatus;
@@ -108,4 +119,13 @@ export interface ListGamesParams {
   order: SortOrder;
   page: number;
   limit: number;
+}
+
+export interface BulkApplyResult {
+  applied: number;
+}
+
+export interface BulkDeleteGamesResult {
+  deleted: number;
+  notFound: number;
 }

@@ -95,8 +95,11 @@ export class IngestService implements OnModuleInit, OnApplicationBootstrap {
     const { data, count, error } = await q;
     if (error) throw error;
 
+    const rows = data ?? [];
+    const names = await this.fetchDisplayNames(rows.map(r => r.triggered_by).filter((id): id is string => id !== null));
+
     return {
-      data: (data ?? []).map(row => this.toResponse(row)),
+      data: rows.map(row => this.toResponse(row, names)),
       total: count ?? 0,
       page,
       limit,
@@ -113,7 +116,20 @@ export class IngestService implements OnModuleInit, OnApplicationBootstrap {
     if (error) throw error;
     if (!data) throw new NotFoundException(`Ingest run ${runId} not found`);
 
-    return this.toResponse(data);
+    const names = data.triggered_by
+      ? await this.fetchDisplayNames([data.triggered_by])
+      : new Map<string, string>();
+
+    return this.toResponse(data, names);
+  }
+
+  private async fetchDisplayNames(userIds: string[]): Promise<Map<string, string>> {
+    if (userIds.length === 0) return new Map();
+    const { data } = await this.supabase
+      .from('profiles')
+      .select('id, display_name')
+      .in('id', userIds);
+    return new Map((data ?? []).map(p => [p.id, p.display_name]));
   }
 
   async cleanupOrphans(): Promise<void> {
@@ -142,7 +158,8 @@ export class IngestService implements OnModuleInit, OnApplicationBootstrap {
     games_updated: number;
     games_skipped: number;
     error_message: string | null;
-  }): IngestRunResponse {
+    progress: number;
+  }, displayNames: Map<string, string> = new Map()): IngestRunResponse {
     const startedAt = new Date(row.started_at).getTime();
     const finishedAt = row.finished_at ? new Date(row.finished_at).getTime() : Date.now();
     const durationMs = finishedAt - startedAt;
@@ -151,13 +168,14 @@ export class IngestService implements OnModuleInit, OnApplicationBootstrap {
       id: row.id,
       provider: row.provider as ProviderName,
       status: row.status as IngestRunResponse['status'],
-      triggeredBy: row.triggered_by,
+      triggeredBy: row.triggered_by ? (displayNames.get(row.triggered_by) ?? row.triggered_by) : null,
       startedAt: row.started_at,
       finishedAt: row.finished_at,
       gamesInserted: row.games_inserted,
       gamesUpdated: row.games_updated,
       gamesSkipped: row.games_skipped,
       errorMessage: row.error_message,
+      progress: row.progress,
       durationMs,
     };
   }

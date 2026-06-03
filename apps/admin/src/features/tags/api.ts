@@ -1,6 +1,6 @@
 import { apiFetch, type PagedResponse } from "@/lib/api";
 
-import type { Tag, TagDeleteResult, TagInput, TagUpdate } from "./types";
+import type { BulkDeleteResult, MergeResult, MergeTarget, Tag, TagDeleteResult, TagInput, TagUpdate } from "./types";
 
 export type { PagedResponse };
 
@@ -31,7 +31,13 @@ export function updateTag(id: string, input: TagUpdate): Promise<Tag> {
 }
 
 export function deleteTag(id: string): Promise<TagDeleteResult> {
-  return apiFetch<TagDeleteResult>(`/admin/tags/${id}`, {
-    method: "DELETE",
-  });
+  return apiFetch<TagDeleteResult>(`/admin/tags/${id}`, { method: "DELETE" });
+}
+
+export function mergeTags(sourceIds: string[], target: MergeTarget): Promise<MergeResult> {
+  return apiFetch<MergeResult>("/admin/tags/merge", { method: "POST", json: { sourceIds, target } });
+}
+
+export function bulkDeleteTags(ids: string[]): Promise<BulkDeleteResult> {
+  return apiFetch<BulkDeleteResult>("/admin/tags/bulk-delete", { method: "POST", json: { ids } });
 }

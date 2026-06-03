@@ -24,7 +24,7 @@ function normalize(item: GamePixItem): NormalizedGame {
     title: item.title,
     description: item.description || null,
     instructions: null,
-    developer: null,
+    companyId: null,
     thumbnailUrl: item.image ? withWidth(item.image, 320) : null,
     embedUrl: item.url,
     width: item.width ?? null,
@@ -70,9 +70,17 @@ export class GamePixProvider implements IngestProvider {
 
     try {
       let currentUrl: string | undefined = firstUrl;
+      let pageNum = 0;
+      let lastPage = 0;
 
       while (currentUrl) {
         const response: GamePixFeedResponse = await this.http.getJson<GamePixFeedResponse>(currentUrl);
+
+        pageNum++;
+        if (pageNum === 1 && response.last_page_url) {
+          const m = /[?&]page=(\d+)/.exec(response.last_page_url);
+          if (m?.[1]) lastPage = parseInt(m[1], 10);
+        }
 
         let pageInserted = 0;
         let pageUpdated = 0;
@@ -102,18 +110,15 @@ export class GamePixProvider implements IngestProvider {
           }
         }
 
-        // NON-FATAL flush — warn and continue on error
-        try {
-          if (pageInserted > 0) await this.runRecorder.incrementInserted(runId, pageInserted);
-          if (pageUpdated > 0) await this.runRecorder.incrementUpdated(runId, pageUpdated);
-          if (pageSkipped > 0) await this.runRecorder.incrementSkipped(runId, pageSkipped);
-        } catch (flushErr) {
-          this.logger.warn(`Counter flush failed (page): ${flushErr instanceof Error ? flushErr.message : String(flushErr)}`);
-        }
-
         inserted += pageInserted;
         updated += pageUpdated;
         skipped += pageSkipped;
+        const progress = lastPage > 0 ? Math.round((pageNum / lastPage) * 100) : 0;
+        try {
+          await this.runRecorder.flushCounters(runId, pageInserted, pageUpdated, pageSkipped, progress);
+        } catch (flushErr) {
+          this.logger.warn(`Counter flush failed (page): ${flushErr instanceof Error ? flushErr.message : String(flushErr)}`);
+        }
 
         currentUrl = response.next_url;
         if (currentUrl) await sleep(GAMEPIX_CONFIG.delayBetweenPagesMs);

@@ -1,14 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { decode as heDecode } from 'he';
-import { GAMEMONETIZE_CONFIG } from './gamemonetize.config';
-import type { GameMonetizeFeed, GameMonetizeItem } from './gamemonetize.types';
+import { GAMEMONETIZE_CONFIG, GAMEMONETIZE_COMPANIES } from './gamemonetize.config';
+import type { GameMonetizeItem } from './gamemonetize.types';
 import type { IngestProvider } from '../provider.token';
-import { HttpService } from '../../core/http.service';
+import { HttpService, HttpStatusError } from '../../core/http.service';
 import { UpsertService } from '../../core/upsert.service';
 import { RunRecorderService } from '../../core/run-recorder.service';
+import { CompaniesService } from '../../core/companies.service';
 import type { NormalizedGame } from '../../types/normalized-game';
 
-const FLUSH_EVERY = 500;
+interface CompanyEntry {
+  slug: string;
+  name: string;
+  companyId: string;
+}
 
 @Injectable()
 export class GameMonetizeProvider implements IngestProvider {
@@ -18,83 +23,122 @@ export class GameMonetizeProvider implements IngestProvider {
     private readonly http: HttpService,
     private readonly upsert: UpsertService,
     private readonly runRecorder: RunRecorderService,
+    private readonly companies: CompaniesService,
   ) {}
 
-  async run(runId: string, _input?: unknown): Promise<void> {
-    this.logger.log(`GameMonetize run ${runId} started`);
-
-    let inserted = 0, updated = 0, skipped = 0;
-    let feedError: string | null = null;
+  async run(runId: string): Promise<void> {
+    const cache = this.companies.createRunCache();
 
     try {
-      const feed = await this.http.getJson<GameMonetizeFeed>(GAMEMONETIZE_CONFIG.feedUrl, {
-        timeoutMs: GAMEMONETIZE_CONFIG.timeoutMs,
-      });
+      const entries = await this.upsertAllCompanies(cache);
+      const { parallelism, requestDelayMs, timeoutMs } = GAMEMONETIZE_CONFIG;
+      this.logger.log(
+        `GameMonetize run ${runId} started — ${entries.length} companies, parallelism ${parallelism}, delay ${requestDelayMs}ms, timeout ${timeoutMs}ms`,
+      );
 
-      let batchInserted = 0, batchUpdated = 0, batchSkipped = 0;
-      let batchCount = 0;
-
-      const flushBatch = async (): Promise<void> => {
-        try {
-          if (batchInserted > 0) await this.runRecorder.incrementInserted(runId, batchInserted);
-          if (batchUpdated > 0) await this.runRecorder.incrementUpdated(runId, batchUpdated);
-          if (batchSkipped > 0) await this.runRecorder.incrementSkipped(runId, batchSkipped);
-        } catch (flushErr) {
-          this.logger.warn(`Counter flush failed (batch): ${flushErr instanceof Error ? flushErr.message : String(flushErr)}`);
-        }
-        inserted += batchInserted; updated += batchUpdated; skipped += batchSkipped;
-        batchInserted = 0; batchUpdated = 0; batchSkipped = 0; batchCount = 0;
-      };
-
-      for (const item of feed) {
-        if (!item.id || !item.url || !item.title) {
-          this.logger.warn(
-            `Skipping item (missing required field): id=${item.id ?? ''} url=${item.url ?? ''} title=${item.title ?? ''}`,
-          );
-          batchSkipped++;
-          batchCount++;
-        } else {
+      // The feed rate-limits (429) under load; tune parallelism/delay via env to taste.
+      const queue = [...entries];
+      const totalCompanies = entries.length;
+      let processedCompanies = 0;
+      const worker = async (): Promise<void> => {
+        for (let entry = queue.shift(); entry !== undefined; entry = queue.shift()) {
+          const counts = await this.processCompany(entry);
+          processedCompanies++;
+          const progress = totalCompanies > 0 ? Math.round((processedCompanies / totalCompanies) * 100) : 0;
           try {
-            const result = await this.upsert.upsert(normalize(item));
-            if (result.action === 'inserted') batchInserted++;
-            else if (result.action === 'updated') batchUpdated++;
-            else batchSkipped++;
-          } catch (err) {
-            this.logger.warn(
-              `Skipping item ${item.id}: ${err instanceof Error ? err.message : String(err)}`,
-            );
-            batchSkipped++;
+            await this.runRecorder.flushCounters(runId, counts.inserted, counts.updated, counts.skipped, progress);
+          } catch (flushErr) {
+            this.logger.warn(`Counter flush failed: ${flushErr instanceof Error ? flushErr.message : String(flushErr)}`);
           }
-          batchCount++;
+          if (requestDelayMs > 0 && queue.length > 0) await sleep(requestDelayMs);
         }
+      };
+      const workerCount = Math.min(parallelism, queue.length) || 1;
+      await Promise.all(Array.from({ length: workerCount }, worker));
 
-        if (batchCount >= FLUSH_EVERY) {
-          await flushBatch();
-        }
-      }
-
-      await flushBatch(); // flush remaining items (no-op if last batch was already flushed)
+      await this.runRecorder.finishSuccess(runId);
     } catch (err) {
-      feedError = err instanceof Error ? err.message : String(err);
-      this.logger.error(`GameMonetize run ${runId} failed: ${feedError}`);
+      const message = err instanceof Error ? err.message : String(err);
+      this.logger.error(`GameMonetize run ${runId} failed: ${message}`);
+      await this.runRecorder.finishFailed(runId, message);
     }
-
-    if (feedError !== null) {
-      await this.runRecorder.finishFailed(runId, feedError);
-      return;
-    }
-
-    this.logger.log(
-      `GameMonetize run ${runId} finished: ${inserted} inserted, ${updated} updated, ${skipped} skipped`,
-    );
-    await this.runRecorder.finishSuccess(runId);
   }
+
+  private async upsertAllCompanies(cache: Map<string, string>): Promise<CompanyEntry[]> {
+    const out: CompanyEntry[] = [];
+    for (const raw of GAMEMONETIZE_COMPANIES) {
+      const slug = raw.slug.trim().toLowerCase();
+      if (!slug) continue;
+      const name = raw.name?.trim() || slug;
+      const companyId = await this.companies.upsertAndGetId(cache, 'gamemonetize', slug, name);
+      out.push({ slug, name, companyId });
+    }
+    return out;
+  }
+
+  private async processCompany(entry: CompanyEntry): Promise<{ inserted: number; updated: number; skipped: number }> {
+    const items = await this.fetchFeed(entry.slug);
+    if (items === null) return { inserted: 0, updated: 0, skipped: 0 };
+    if (!Array.isArray(items)) {
+      this.logger.warn(`Company ${entry.slug} returned non-array response`);
+      return { inserted: 0, updated: 0, skipped: 0 };
+    }
+
+    let inserted = 0;
+    let updated = 0;
+    let skipped = 0;
+
+    for (const item of items) {
+      try {
+        if (!item?.id || !item?.url || !item?.title) {
+          skipped++;
+          continue;
+        }
+        const result = await this.upsert.upsert(normalize(item, entry.companyId));
+        if (result.action === 'inserted') inserted++;
+        else if (result.action === 'updated') updated++;
+        else skipped++;
+      } catch {
+        skipped++;
+      }
+    }
+
+    this.logger.log(`Company ${entry.slug}: ${inserted} inserted, ${updated} updated, ${skipped} skipped`);
+    return { inserted, updated, skipped };
+  }
+
+  // Returns null when the feed could not be fetched (logged and skipped).
+  private async fetchFeed(slug: string): Promise<GameMonetizeItem[] | null> {
+    const url = `${GAMEMONETIZE_CONFIG.feedUrlBase}&company=${encodeURIComponent(slug)}`;
+
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.http.getJson<GameMonetizeItem[]>(url, {
+          timeoutMs: GAMEMONETIZE_CONFIG.timeoutMs,
+        });
+      } catch (err) {
+        const retryDelay =
+          err instanceof HttpStatusError && err.status === 429
+            ? GAMEMONETIZE_CONFIG.rateLimitRetryDelaysMs[attempt]
+            : undefined;
+        if (retryDelay !== undefined) {
+          this.logger.warn(`Company ${slug} rate-limited (429); retrying in ${retryDelay / 1000}s`);
+          await sleep(retryDelay);
+          continue;
+        }
+        this.logger.warn(
+          `Company ${slug} failed to fetch: ${err instanceof Error ? err.message : String(err)}`,
+        );
+        return null;
+      }
+    }
+  }
+
 }
 
-function normalize(item: GameMonetizeItem): NormalizedGame {
+function normalize(item: GameMonetizeItem, companyId: string): NormalizedGame {
   const width = parseIntOrNull(item.width);
   const height = parseIntOrNull(item.height);
-  const orientation = inferOrientation(width, height);
 
   return {
     provider: 'gamemonetize',
@@ -102,18 +146,22 @@ function normalize(item: GameMonetizeItem): NormalizedGame {
     title: decode(item.title),
     description: nullIfEmpty(decode(item.description)),
     instructions: nullIfEmpty(decode(item.instructions)),
-    developer: null,
+    companyId,
     thumbnailUrl: item.thumb || null,
     embedUrl: item.url,
     width,
     height,
-    orientation,
+    orientation: inferOrientation(width, height),
     mobilePlatforms: ['ios', 'android'],
     desktopCompatible: true,
     providerPayload: item,
     categoryNames: item.category ? [item.category] : [],
     tagNames: parseTags(item.tags),
   };
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function decode(s: string): string {
@@ -135,5 +183,5 @@ function inferOrientation(w: number | null, h: number | null): 'landscape' | 'po
 }
 
 function parseTags(raw: string): string[] {
-  return (raw ?? '').split(',').map(t => t.trim()).filter(Boolean);
+  return (raw ?? '').split(',').map((t) => t.trim()).filter(Boolean);
 }

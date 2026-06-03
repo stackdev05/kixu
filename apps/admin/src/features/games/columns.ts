@@ -6,7 +6,7 @@ export type ColumnId =
   | "status"
   | "provider"
   | "providerGameId"
-  | "developer"
+  | "company"
   | "dimension"
   | "reviewedAt"
   | "updatedAt"
@@ -27,13 +27,13 @@ export interface ColumnDef {
 export const COLUMN_DEFS: ColumnDef[] = [
   { id: "status",         label: "Status",     defaultVisible: true,  width: "w-24" },
   { id: "provider",       label: "Provider",   defaultVisible: true,  width: "w-36" },
-  { id: "providerGameId", label: "Game ID",    defaultVisible: true,  width: "w-36" },
-  { id: "developer",      label: "Developer",  defaultVisible: true,  width: "w-36" },
+  { id: "providerGameId", label: "Game ID",    defaultVisible: false,  width: "w-36" },
+  { id: "company",        label: "Company",    defaultVisible: true,  width: "w-36" },
   { id: "dimension",      label: "Dimension",  defaultVisible: true,  width: "w-28", align: "right" },
-  { id: "categories",     label: "Categories", defaultVisible: true },
-  { id: "tags",           label: "Tags",       defaultVisible: false },
-  { id: "plays",          label: "Plays",      defaultVisible: false, width: "w-24", align: "right", sortKey: "play_count" },
-  { id: "reviewedAt",     label: "Reviewed",   defaultVisible: true,  width: "w-36", align: "right" },
+  { id: "categories",     label: "Categories", defaultVisible: true,  width: "w-56" },
+  { id: "tags",           label: "Tags",       defaultVisible: true,  width: "w-56" },
+  { id: "plays",          label: "Plays",      defaultVisible: true, width: "w-24", align: "right", sortKey: "play_count" },
+  { id: "reviewedAt",     label: "Reviewed",   defaultVisible: false,  width: "w-36", align: "right" },
   { id: "updatedAt",      label: "Updated",    defaultVisible: true,  width: "w-36", align: "right", sortKey: "updated_at" },
   { id: "createdAt",      label: "Created",    defaultVisible: false, width: "w-36", align: "right", sortKey: "created_at" },
 ];

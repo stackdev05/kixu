@@ -1,6 +1,12 @@
 export type ProviderName = "gamepix" | "gamedistribution" | "gamemonetize";
 export type RunStatus = "running" | "success" | "partial" | "failed";
 
+export interface StartRunResult {
+  id: string;
+  provider: ProviderName;
+  status: "running";
+}
+
 export interface IngestRun {
   id: string;
   provider: ProviderName;
@@ -12,6 +18,7 @@ export interface IngestRun {
   gamesUpdated: number;
   gamesSkipped: number;
   errorMessage: string | null;
+  progress: number;
   durationMs: number;
 }
 

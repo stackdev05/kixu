@@ -102,7 +102,7 @@ export function NewRunDialog({ open, onOpenChange }: Props) {
             const existingId = typeof body?.existingRunId === "string" ? body.existingRunId : null;
             setInlineError(
               existingId
-                ? `A ${PROVIDER_LABEL[selected]} run is already in progress (ID: ${existingId.slice(0, 8)}…)`
+                ? `A ${PROVIDER_LABEL[selected]} run is already in progress \n (ID: ${existingId.slice(0, 8)}…)`
                 : `A ${PROVIDER_LABEL[selected]} run is already in progress.`,
             );
           } else if (err instanceof ApiError && err.status === 413) {

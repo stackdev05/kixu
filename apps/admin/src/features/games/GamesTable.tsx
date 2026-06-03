@@ -1,6 +1,7 @@
 import { formatDistanceToNow } from "date-fns";
 
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -39,6 +40,9 @@ interface Props {
   filters: UseGamesFiltersResult;
   columnVisibility: ColumnVisibility;
   onRowClick: (game: GameListItem) => void;
+  selectedIds: Set<string>;
+  onToggleSelect: (id: string) => void;
+  onToggleAll: (shouldSelect: boolean) => void;
 }
 
 export function GamesTable({
@@ -48,19 +52,33 @@ export function GamesTable({
   filters,
   columnVisibility,
   onRowClick,
+  selectedIds,
+  onToggleSelect,
+  onToggleAll,
 }: Props) {
   const { params, toggleSort } = filters;
   const { visibleColumns } = columnVisibility;
 
   const visibleDefs = COLUMN_DEFS.filter((c) => visibleColumns.has(c.id));
 
+  const allSelected = rows.length > 0 && rows.every((r) => selectedIds.has(r.id));
+  const someSelected = !allSelected && rows.some((r) => selectedIds.has(r.id));
+  const headerChecked = allSelected ? true : someSelected ? ("indeterminate" as const) : false;
+
   return (
     <div className={cn("rounded-md border bg-card", isFetching && "opacity-80 transition")}>
       <Table>
         <TableHeader>
           <TableRow>
+            <TableHead className="w-10 px-3">
+              <Checkbox
+                checked={headerChecked}
+                onCheckedChange={(v: boolean) => onToggleAll(v)}
+                aria-label="Select all visible"
+              />
+            </TableHead>
             <TableHead className="w-14" />
-            <TableHead>Title</TableHead>
+            <TableHead className="min-w-64">Title</TableHead>
             {visibleDefs.map((col) => (
               <TableHead
                 key={col.id}
@@ -93,6 +111,13 @@ export function GamesTable({
                   className="cursor-pointer"
                   onClick={() => onRowClick(row)}
                 >
+                  <TableCell className="px-3" onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      checked={selectedIds.has(row.id)}
+                      onCheckedChange={() => onToggleSelect(row.id)}
+                      aria-label={"Select " + row.title}
+                    />
+                  </TableCell>
                   <TableCell>
                     <GameThumbnail src={row.thumbnailUrl} title={row.title} size="sm" />
                   </TableCell>
@@ -135,9 +160,9 @@ function CellValue({ col, row }: { col: ColumnDef; row: GameListItem }) {
         <span className="text-muted-foreground">—</span>
       );
 
-    case "developer":
-      return row.developer ? (
-        <span>{row.developer}</span>
+    case "company":
+      return row.company ? (
+        <span>{row.company.name}</span>
       ) : (
         <span className="text-muted-foreground">—</span>
       );
@@ -194,6 +219,7 @@ function CellValue({ col, row }: { col: ColumnDef; row: GameListItem }) {
 function SkeletonRow({ colCount }: { colCount: number }) {
   return (
     <TableRow>
+      <TableCell><Skeleton className="h-4 w-4 rounded" /></TableCell>
       <TableCell>
         <Skeleton className="h-10 w-10 rounded-md" />
       </TableCell>

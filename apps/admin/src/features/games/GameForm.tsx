@@ -62,7 +62,6 @@ function detailToValues(game: GameDetail): GameFormValues {
     slug: game.slug,
     description: game.description ?? "",
     instructions: game.instructions ?? "",
-    developer: game.developer ?? "",
     thumbnailUrl: game.thumbnailUrl ?? "",
     embedUrl: game.embedUrl,
     width: game.width ?? "",
@@ -169,22 +168,33 @@ export function GameForm({
             <CardTitle>Display</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <FormField
-              control={form.control}
-              name="title"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Title</FormLabel>
-                  <FormControl>
-                    <Input autoFocus={mode === "create"} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="slug"
+            <div className="flex sm:flex-row items-center gap-4">
+              <button
+                type="button"
+                onClick={() => thumbnailUrl && setPreviewSrc(thumbnailUrl)}
+                aria-label="Preview thumbnail"
+                disabled={!thumbnailUrl}
+                className="shrink-0 rounded-md ring-offset-background transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none"
+              >
+                <GameThumbnail src={thumbnailUrl || null} title={titleForPreview} size="lg" />
+              </button>
+              <div className="flex-1 space-y-4">
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Title</FormLabel>
+                      <FormControl>
+                        <Input autoFocus={mode === "create"} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="slug"
               render={({ field }) => (
                 <FormItem>
                   <div className="flex items-center justify-between">
@@ -221,7 +231,9 @@ export function GameForm({
                   <FormMessage />
                 </FormItem>
               )}
-            />
+                />
+              </div>
+            </div>
             <FormField
               control={form.control}
               name="description"
@@ -255,55 +267,18 @@ export function GameForm({
             />
             <FormField
               control={form.control}
-              name="developer"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Developer</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Game developer or studio (optional)"
-                      {...field}
-                      value={field.value ?? ""}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Assets</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <FormField
-              control={form.control}
               name="thumbnailUrl"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Thumbnail URL</FormLabel>
-                  <div className="flex items-start gap-3">
-                    <FormControl>
-                      <Input
-                        type="url"
-                        placeholder="https://…"
-                        {...field}
-                        value={field.value ?? ""}
-                      />
-                    </FormControl>
-                    {thumbnailUrl ? (
-                      <button
-                        type="button"
-                        onClick={() => setPreviewSrc(thumbnailUrl)}
-                        aria-label="Preview thumbnail"
-                        className="rounded-md ring-offset-background transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      >
-                        <GameThumbnail src={thumbnailUrl} title={titleForPreview} size="sm" />
-                      </button>
-                    ) : null}
-                  </div>
+                  <FormControl>
+                    <Input
+                      type="url"
+                      placeholder="https://…"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

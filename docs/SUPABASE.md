@@ -42,7 +42,17 @@ supabase/
     ├── 0003_rls_policies.sql                # RLS enable + policies (anon, authenticated)
     ├── 0004_triggers.sql                    # triggers wiring functions to tables
     ├── 0005_profile_trigger.sql             # auto-create profiles for new auth.users
-    └── 0006_games_schema_refinement.sql     # games: add mobile_platforms/instructions/developer, drop legacy fields
+    ├── 0006_games_schema_refinement.sql     # games: add mobile_platforms/instructions/developer, drop legacy fields
+    ├── 0007_categories_thumbnail.sql        # categories: add thumbnail_url
+    ├── 0008_ingest_runs.sql                 # ingest_runs table
+    ├── 0009_rpc_functions.sql               # increment_ingest_counter, count_games_by_tag_ids/category_ids
+    ├── 0010_schema_improvements.sql         # indexes, updated_at on tags/categories, FK RESTRICT on games_categories
+    ├── 0011_ingest_runs_drop_trigger.sql    # drops trigger column (manual-only ingestion)
+    ├── 0012_companies.sql                   # companies table
+    ├── 0013_ingest_runs_progress.sql        # adds progress integer to ingest_runs
+    ├── 0014_flush_ingest_counters.sql       # flush_ingest_counters RPC
+    ├── 0015_merge_functions.sql             # merge_categories / merge_tags Postgres functions
+    └── 0016_companies_rls.sql               # no-op (RLS + hardening folded into 0012_companies.sql)
 ```
 
 ---

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { MoreHorizontal, Plus, Search } from "lucide-react";
 
@@ -13,15 +13,21 @@ import { Input } from "@/components/ui/input";
 import { DataTable, type DataTableColumn } from "@/components/data-table/DataTable";
 import { EmptyState } from "@/components/state/EmptyState";
 import { ErrorState } from "@/components/state/ErrorState";
-import { LoadingState } from "@/components/state/LoadingState";
 import { Pagination } from "@/components/Pagination";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table";
 import { SortableHeader } from "@/components/SortableHeader";
 
 import { DeleteTagDialog } from "./DeleteTagDialog";
 import { TagFormDialog } from "./TagFormDialog";
-import { useTags } from "./hooks";
+import { useTags, useBulkDeleteTags, useMergeTags, useTagOptions } from "./hooks";
+import type { MergeItem } from "../taxonomy/MergeDialog";
 import { useTagsFilters } from "./useTagsFilters";
 import type { Tag } from "./types";
+import { TaxonomyBulkBar } from "../taxonomy/TaxonomyBulkBar";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -32,6 +38,14 @@ export function TagsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Tag | null>(null);
   const [deleting, setDeleting] = useState<Tag | null>(null);
+  const [selectedMap, setSelectedMap] = useState<Map<string, MergeItem>>(new Map());
+  const mergeM = useMergeTags();
+  const bulkDeleteM = useBulkDeleteTags();
+  const allTagsQ = useTagOptions();
+  const toggleSelected = useCallback((item: MergeItem) => {
+    setSelectedMap((prev) => { const n = new Map(prev); if (n.has(item.id)) n.delete(item.id); else n.set(item.id, item); return n; });
+  }, []);
+  const clearSelection = useCallback(() => setSelectedMap(new Map()), []);
 
   useEffect(() => {
     const next = filters.params.search ?? "";
@@ -52,9 +66,43 @@ export function TagsPage() {
   }, [searchInput]);
 
   const query = useTags(filters.params);
+  const rows = query.data?.data ?? [];
+  const total = query.data?.total ?? 0;
+
+  const allSelected = rows.length > 0 && rows.every((r) => selectedMap.has(r.id));
+  const someSelected = !allSelected && rows.some((r) => selectedMap.has(r.id));
+  const headerChecked = allSelected ? true : someSelected ? ("indeterminate" as const) : false;
 
   const columns = useMemo<DataTableColumn<Tag>[]>(
     () => [
+      {
+        key: "select",
+        header: (
+          <Checkbox
+            checked={headerChecked}
+            onCheckedChange={(v: boolean) => {
+              setSelectedMap((prev) => {
+                const n = new Map(prev);
+                if (v) rows.forEach((r) => n.set(r.id, { id: r.id, name: r.name, slug: r.slug, gamesCount: r.gamesCount }));
+                else rows.forEach((r) => n.delete(r.id));
+                return n;
+              });
+            }}
+            aria-label="Select all visible"
+          />
+        ),
+        headerClassName: "w-10 px-3",
+        className: "w-10 px-3",
+        cell: (row) => (
+          <span onClick={(e) => e.stopPropagation()}>
+            <Checkbox
+              checked={selectedMap.has(row.id)}
+              onCheckedChange={() => toggleSelected({ id: row.id, name: row.name, slug: row.slug, gamesCount: row.gamesCount })}
+              aria-label={`Select ${row.name}`}
+            />
+          </span>
+        ),
+      },
       {
         key: "name",
         header: (
@@ -80,8 +128,8 @@ export function TagsPage() {
       {
         key: "games",
         header: "Games",
-        headerClassName: "w-24",
-        className: "w-24 tabular-nums text-muted-foreground",
+        headerClassName: "w-36",
+        className: "w-36 tabular-nums text-muted-foreground",
         cell: (row) => row.gamesCount,
       },
       {
@@ -96,8 +144,8 @@ export function TagsPage() {
             align="right"
           />
         ),
-        headerClassName: "w-36 text-right",
-        className: "w-36 text-right text-muted-foreground",
+        headerClassName: "w-40 text-right",
+        className: "w-40 text-right text-muted-foreground",
         cell: (row) => relative(row.updatedAt),
       },
       {
@@ -112,8 +160,8 @@ export function TagsPage() {
             align="right"
           />
         ),
-        headerClassName: "w-36 text-right",
-        className: "w-36 text-right text-muted-foreground",
+        headerClassName: "w-40 text-right",
+        className: "w-40 text-right text-muted-foreground",
         cell: (row) => relative(row.createdAt),
       },
       {
@@ -148,7 +196,7 @@ export function TagsPage() {
         ),
       },
     ],
-    [filters.params.sort, filters.params.order, filters.toggleSort],
+    [filters.params.sort, filters.params.order, filters.toggleSort, headerChecked, selectedMap, toggleSelected, rows],
   );
 
   const openCreate = () => {
@@ -164,9 +212,6 @@ export function TagsPage() {
   const handleDeleteOpenChange = (open: boolean) => {
     if (!open) setDeleting(null);
   };
-
-  const rows = query.data?.data ?? [];
-  const total = query.data?.total ?? 0;
 
   useEffect(() => {
     if (!query.isLoading && !query.isFetching && rows.length === 0 && total === 0 && filters.params.page > 1) {
@@ -204,12 +249,23 @@ export function TagsPage() {
         />
       </div>
 
+      <TaxonomyBulkBar
+        type="tag"
+        selectedItems={Array.from(selectedMap.values())}
+        allItems={(allTagsQ.data ?? rows).map((r) => ({ id: r.id, name: r.name, slug: r.slug, gamesCount: r.gamesCount }))}
+        onClearSelection={clearSelection}
+        onMerge={(args) => mergeM.mutateAsync(args)}
+        onBulkDelete={(ids) => bulkDeleteM.mutateAsync(ids)}
+        isMergePending={mergeM.isPending}
+        isDeletePending={bulkDeleteM.isPending}
+      />
+
       {showError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : showResults ? (
         <>
           {showInitialLoading ? (
-            <LoadingState />
+            <TagsTableSkeleton />
           ) : (
             <DataTable rows={rows} columns={columns} getRowKey={(row) => row.id} />
           )}
@@ -241,12 +297,45 @@ export function TagsPage() {
         )
       ) : null}
 
+      {selectedMap.size > 0 && <div className="h-14" />}
+
       <TagFormDialog open={formOpen} onOpenChange={handleFormOpenChange} tag={editing} />
       <DeleteTagDialog
         open={deleting !== null}
         onOpenChange={handleDeleteOpenChange}
         tag={deleting}
       />
+    </div>
+  );
+}
+
+function TagsTableSkeleton() {
+  return (
+    <div className="rounded-md border bg-card">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Slug</TableHead>
+            <TableHead className="w-24">Games</TableHead>
+            <TableHead className="w-36 text-right">Updated</TableHead>
+            <TableHead className="w-36 text-right">Created</TableHead>
+            <TableHead className="w-16" />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <TableRow key={i}>
+              <TableCell><Skeleton className="h-4 w-36" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-10" /></TableCell>
+              <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-24" /></TableCell>
+              <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-24" /></TableCell>
+              <TableCell><Skeleton className="h-6 w-6 rounded" /></TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }

@@ -7,12 +7,22 @@ supabase/
 ├── config.toml                 # local stack config (Postgres 15)
 ├── seed.sql                    # dev seed data (idempotent)
 └── migrations/
-    ├── 0001_initial_schema.sql           # tables + indexes
-    ├── 0002_functions.sql                # is_admin / increment_play_count / set_updated_at
-    ├── 0003_rls_policies.sql             # RLS enable + policies (anon, authenticated)
-    ├── 0004_triggers.sql                 # triggers wiring the functions to tables
-    ├── 0005_profile_trigger.sql          # auto-create profiles for new auth.users
-    └── 0006_games_schema_refinement.sql  # games table: add mobile_platforms/instructions/developer, drop legacy fields
+    ├── 0001_initial_schema.sql              # tables + indexes
+    ├── 0002_functions.sql                   # is_admin / increment_play_count / set_updated_at
+    ├── 0003_rls_policies.sql                # RLS enable + policies (anon, authenticated)
+    ├── 0004_triggers.sql                    # triggers wiring the functions to tables
+    ├── 0005_profile_trigger.sql             # auto-create profiles for new auth.users
+    ├── 0006_games_schema_refinement.sql     # games: add mobile_platforms/instructions/developer, drop legacy fields
+    ├── 0007_categories_thumbnail.sql        # categories: add thumbnail_url
+    ├── 0008_ingest_runs.sql                 # ingest_runs table
+    ├── 0009_rpc_functions.sql               # increment_ingest_counter, count_games_by_tag_ids, count_games_by_category_ids
+    ├── 0010_schema_improvements.sql         # indexes, updated_at on tags/categories, FK RESTRICT on games_categories
+    ├── 0011_ingest_runs_drop_trigger.sql    # drops trigger column (manual-only ingestion)
+    ├── 0012_companies.sql                   # companies table, RLS policies, set_updated_at hardening
+    ├── 0013_ingest_runs_progress.sql        # adds progress integer to ingest_runs
+    ├── 0014_flush_ingest_counters.sql       # flush_ingest_counters RPC (atomic multi-column update)
+    ├── 0015_merge_functions.sql             # merge_categories / merge_tags Postgres functions
+    └── 0016_companies_rls.sql               # no-op (RLS + hardening folded into 0012_companies.sql)
 ```
 
 Generated TypeScript types and Supabase client factories live in [`packages/db`](../packages/db) (workspace name: `@kixu/db`).
@@ -104,16 +114,26 @@ To bootstrap:
 
 From that moment, `is_admin(auth.uid())` returns true for that user and they have full CRUD on games/categories/tags/profiles via the admin policies.
 
-## Re-ingest semantics (for the provider ingest pipeline — KIX-P2-06)
+## Re-ingest semantics
 
 When the ingest pipeline re-imports games from `gamepix`, `gamedistribution`, etc., it must UPSERT on `(provider, provider_game_id)` and **only** update display + embed + provider fields:
 
-- ✅ allowed to update: `title`, `description`, `instructions`, `developer`, `thumbnail_url`, `embed_url`, `width`, `height`, `orientation`, `mobile_platforms`, `desktop_compatible`, `provider_payload`.
-- 🚫 must **never** be overwritten by re-ingest: `status`, `reviewed_at`, `reviewed_by`.
+- ✅ allowed to update: `title`, `description`, `instructions`, `thumbnail_url`, `embed_url`, `width`, `height`, `orientation`, `mobile_platforms`, `desktop_compatible`, `provider_payload`.
+- 🚫 must **never** be overwritten by re-ingest: `status`, `reviewed_at`, `reviewed_by`, `slug`, `play_count`, `company_id`.
 
 Why: if re-ingest touched `status`, a rejected game would silently resurrect as `draft` on the next sync; if it touched `reviewed_*`, every admin edit would be undone. The status workflow is the admin's domain — the ingest pipeline only owns provider-shaped fields.
 
+**Taxonomy on re-ingest:** `games_categories` and `games_tags` links are **additive** on both insert and update. New categories/tags from the feed are linked; existing links are preserved. Links are never removed by re-ingest.
+
 Note: `embed_type`, `banner_url`, `icon_url`, `mobile_compatible`, `quality_score`, `provider_namespace`, `source_url`, `provider_published_at`, and `provider_updated_at` were removed in migration `0006` — do not reference these columns in the ingest pipeline.
+
+## Taxonomy management (admin)
+
+The admin console supports bulk merge and bulk delete for categories and tags.
+
+**Merge** (`POST /admin/categories/merge`, `POST /admin/tags/merge`) — atomically rewires all game links from N source items to a single target, then deletes the sources. Implemented as a Postgres function (`merge_categories` / `merge_tags` in migration `0015`) that runs in a single implicit transaction.
+
+**Bulk delete** (`POST /admin/categories/bulk-delete`, `POST /admin/tags/bulk-delete`) — deletes the selected items and removes all their game links first (cascade from the application layer, since the FK on `games_categories.category_id` is `RESTRICT` as of migration `0010`).
 
 ## Supabase dashboard configuration
 

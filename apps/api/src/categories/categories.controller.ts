@@ -13,10 +13,17 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import {
+  BulkDeleteDto,
+  BulkDeleteResponseDto,
+  CategoryDeleteResponse,
+  MergeCategoriesDto,
+  MergeResponseDto,
+} from "./dto/bulk-category.dto";
+import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
-  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -29,7 +36,6 @@ import { JwtAuthGuard } from "../auth/auth.guard";
 import { CategoriesService } from "./categories.service";
 import {
   CategoryConflictResponse,
-  CategoryInUseResponse,
   CategoryNotFoundResponse,
   CategoryResponse,
   ListCategoriesResponse,
@@ -60,6 +66,25 @@ export class CategoriesController {
     return this.categories.create(dto);
   }
 
+  @Post("bulk-delete")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Bulk delete categories. Game links are removed automatically." })
+  @ApiOkResponse({ type: BulkDeleteResponseDto })
+  @ApiBadRequestResponse({ description: "Validation error or invalid UUIDs." })
+  bulkDelete(@Body() dto: BulkDeleteDto): Promise<BulkDeleteResponseDto> {
+    return this.categories.bulkDelete(dto.ids);
+  }
+
+  @Post("merge")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Merge categories into a target." })
+  @ApiOkResponse({ type: MergeResponseDto })
+  @ApiNotFoundResponse({ description: "Target category not found (mode=existing)." })
+  @ApiConflictResponse({ description: "SLUG_COLLISION — target slug already exists elsewhere." })
+  merge(@Body() dto: MergeCategoriesDto): Promise<MergeResponseDto> {
+    return this.categories.merge(dto);
+  }
+
   @Patch(":id")
   @ApiOperation({ summary: "Update an existing category." })
   @ApiOkResponse({ type: CategoryResponse })
@@ -73,12 +98,11 @@ export class CategoriesController {
   }
 
   @Delete(":id")
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: "Delete a category if it has no games." })
-  @ApiNoContentResponse()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Delete a category. Cascades through games_categories." })
+  @ApiOkResponse({ type: CategoryDeleteResponse })
   @ApiNotFoundResponse({ type: CategoryNotFoundResponse })
-  @ApiConflictResponse({ type: CategoryInUseResponse })
-  remove(@Param("id", new ParseUUIDPipe()) id: string): Promise<void> {
+  remove(@Param("id", new ParseUUIDPipe()) id: string): Promise<CategoryDeleteResponse> {
     return this.categories.remove(id);
   }
 }

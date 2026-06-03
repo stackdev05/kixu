@@ -19,6 +19,17 @@ export class ReviewerRef {
   email!: string;
 }
 
+export class CompanyRef {
+  @ApiProperty({ format: "uuid" })
+  id!: string;
+
+  @ApiProperty({ example: "Some Studio" })
+  name!: string;
+
+  @ApiProperty({ example: "some-studio" })
+  slug!: string;
+}
+
 export class GameListItem {
   @ApiProperty({ format: "uuid" })
   id!: string;
@@ -44,8 +55,8 @@ export class GameListItem {
   @ApiProperty({ type: String, nullable: true })
   providerGameId!: string | null;
 
-  @ApiProperty({ type: String, nullable: true })
-  developer!: string | null;
+  @ApiProperty({ type: CompanyRef, nullable: true })
+  company!: CompanyRef | null;
 
   @ApiProperty({ type: String, nullable: true })
   reviewedAt!: string | null;

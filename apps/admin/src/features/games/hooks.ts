@@ -4,13 +4,21 @@ import { listCategories } from "@/features/categories/api";
 import { listTags } from "@/features/tags/api";
 
 import {
+  bulkApplyCategories,
+  bulkApplyTags,
+  bulkDeleteGames,
+  bulkSetStatus,
   createGame,
+  deleteGame,
   getGame,
   listGames,
   updateGame,
   updateGameStatus,
 } from "./api";
 import type {
+  BulkApplyResult,
+  BulkDeleteGamesResult,
+  BulkStatusResult,
   CreateGameInput,
   GameDetail,
   GameStatus,
@@ -86,5 +94,47 @@ export function useUpdateGameStatus(id: string) {
       qc.setQueryData(["games", "detail", id], data);
       void qc.invalidateQueries({ queryKey: ["games"] });
     },
+  });
+}
+
+export function useBulkSetStatus() {
+  const qc = useQueryClient();
+  return useMutation<BulkStatusResult, Error, { gameIds: string[]; status: GameStatus }>({
+    mutationFn: ({ gameIds, status }) => bulkSetStatus(gameIds, status),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['games'] });
+    },
+  });
+}
+
+export function useBulkApplyTags() {
+  const qc = useQueryClient();
+  return useMutation<BulkApplyResult, Error, { gameIds: string[]; tagIds: string[] }>({
+    mutationFn: ({ gameIds, tagIds }) => bulkApplyTags(gameIds, tagIds),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['games'] }); },
+  });
+}
+
+export function useBulkApplyCategories() {
+  const qc = useQueryClient();
+  return useMutation<BulkApplyResult, Error, { gameIds: string[]; categoryIds: string[] }>({
+    mutationFn: ({ gameIds, categoryIds }) => bulkApplyCategories(gameIds, categoryIds),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['games'] }); },
+  });
+}
+
+export function useDeleteGame() {
+  const qc = useQueryClient();
+  return useMutation<void, Error, string>({
+    mutationFn: (id) => deleteGame(id),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['games'] }); },
+  });
+}
+
+export function useBulkDeleteGames() {
+  const qc = useQueryClient();
+  return useMutation<BulkDeleteGamesResult, Error, string[]>({
+    mutationFn: (gameIds) => bulkDeleteGames(gameIds),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['games'] }); },
   });
 }

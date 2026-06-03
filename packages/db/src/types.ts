@@ -76,6 +76,33 @@ export type Database = {
         }
         Relationships: []
       }
+      companies: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          provider: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          provider: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          provider?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           created_at: string
@@ -139,10 +166,10 @@ export type Database = {
       }
       games: {
         Row: {
+          company_id: string | null
           created_at: string
           description: string | null
           desktop_compatible: boolean
-          developer: string | null
           embed_url: string
           height: number | null
           id: string
@@ -163,10 +190,10 @@ export type Database = {
           width: number | null
         }
         Insert: {
+          company_id?: string | null
           created_at?: string
           description?: string | null
           desktop_compatible?: boolean
-          developer?: string | null
           embed_url: string
           height?: number | null
           id?: string
@@ -187,10 +214,10 @@ export type Database = {
           width?: number | null
         }
         Update: {
+          company_id?: string | null
           created_at?: string
           description?: string | null
           desktop_compatible?: boolean
-          developer?: string | null
           embed_url?: string
           height?: number | null
           id?: string
@@ -210,7 +237,15 @@ export type Database = {
           updated_at?: string
           width?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "games_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       games_categories: {
         Row: {
@@ -286,6 +321,7 @@ export type Database = {
           games_skipped: number
           games_updated: number
           id: string
+          progress: number
           provider: string
           started_at: string
           status: string
@@ -298,6 +334,7 @@ export type Database = {
           games_skipped?: number
           games_updated?: number
           id?: string
+          progress?: number
           provider: string
           started_at?: string
           status?: string
@@ -310,6 +347,7 @@ export type Database = {
           games_skipped?: number
           games_updated?: number
           id?: string
+          progress?: number
           provider?: string
           started_at?: string
           status?: string
@@ -384,11 +422,29 @@ export type Database = {
           tag_id: string
         }[]
       }
+      flush_ingest_counters: {
+        Args: {
+          p_inserted: number
+          p_progress: number
+          p_run_id: string
+          p_skipped: number
+          p_updated: number
+        }
+        Returns: undefined
+      }
       increment_ingest_counter: {
         Args: { p_amount: number; p_col: string; p_run_id: string }
         Returns: undefined
       }
       is_admin: { Args: { uid: string }; Returns: boolean }
+      merge_categories: {
+        Args: { p_source_ids: string[]; p_target_id: string }
+        Returns: Json
+      }
+      merge_tags: {
+        Args: { p_source_ids: string[]; p_target_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

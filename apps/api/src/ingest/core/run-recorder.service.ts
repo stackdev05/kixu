@@ -32,6 +32,18 @@ export class RunRecorderService implements OnModuleInit {
     return data.id;
   }
 
+  async flushCounters(runId: string, inserted: number, updated: number, skipped: number, progress: number): Promise<void> {
+    type FlushRpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: null; error: { message: string } | null }>;
+    const { error } = await (this.supabase.rpc as unknown as FlushRpc)('flush_ingest_counters', {
+      p_run_id: runId,
+      p_inserted: inserted,
+      p_updated: updated,
+      p_skipped: skipped,
+      p_progress: Math.min(100, Math.max(0, Math.round(progress))),
+    });
+    if (error) throw error;
+  }
+
   async incrementInserted(runId: string, n = 1): Promise<void> {
     await this.addToCounter(runId, 'games_inserted', n);
   }

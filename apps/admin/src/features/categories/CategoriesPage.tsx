@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { MoreHorizontal, Plus, Search } from "lucide-react";
 
@@ -13,22 +13,36 @@ import { Input } from "@/components/ui/input";
 import { DataTable, type DataTableColumn } from "@/components/data-table/DataTable";
 import { EmptyState } from "@/components/state/EmptyState";
 import { ErrorState } from "@/components/state/ErrorState";
-import { LoadingState } from "@/components/state/LoadingState";
 import { GameThumbnail } from "@/components/GameThumbnail";
 import { Pagination } from "@/components/Pagination";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table";
 import { SortableHeader } from "@/components/SortableHeader";
 
 import { CategoryFormDialog } from "./CategoryFormDialog";
 import { DeleteCategoryDialog } from "./DeleteCategoryDialog";
-import { useCategories } from "./hooks";
+import { useCategories, useBulkDeleteCategories, useCategoryOptions, useMergeCategories } from "./hooks";
 import { useCategoriesFilters } from "./useCategoriesFilters";
 import type { Category } from "./types";
+import { TaxonomyBulkBar } from "../taxonomy/TaxonomyBulkBar";
+import type { MergeItem } from "../taxonomy/MergeDialog";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function CategoriesPage() {
   const filters = useCategoriesFilters();
   const [searchInput, setSearchInput] = useState(filters.params.search ?? "");
+  const [selectedMap, setSelectedMap] = useState<Map<string, MergeItem>>(new Map());
+  const mergeM = useMergeCategories();
+  const bulkDeleteM = useBulkDeleteCategories();
+  const allCategoriesQ = useCategoryOptions();
+  const toggleSelected = useCallback((item: MergeItem) => {
+    setSelectedMap((prev) => { const n = new Map(prev); if (n.has(item.id)) n.delete(item.id); else n.set(item.id, item); return n; });
+  }, []);
+  const clearSelection = useCallback(() => setSelectedMap(new Map()), []);
   const lastApplied = useRef(filters.params.search ?? "");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
@@ -53,9 +67,43 @@ export function CategoriesPage() {
   }, [searchInput]);
 
   const query = useCategories(filters.params);
+  const rows = query.data?.data ?? [];
+  const total = query.data?.total ?? 0;
+
+  const allSelected = rows.length > 0 && rows.every((r) => selectedMap.has(r.id));
+  const someSelected = !allSelected && rows.some((r) => selectedMap.has(r.id));
+  const headerChecked = allSelected ? true : someSelected ? ("indeterminate" as const) : false;
 
   const columns = useMemo<DataTableColumn<Category>[]>(
     () => [
+      {
+        key: "select",
+        header: (
+          <Checkbox
+            checked={headerChecked}
+            onCheckedChange={(v: boolean) => {
+              setSelectedMap((prev) => {
+                const n = new Map(prev);
+                if (v) rows.forEach((r) => n.set(r.id, { id: r.id, name: r.name, slug: r.slug, gamesCount: r.gamesCount }));
+                else rows.forEach((r) => n.delete(r.id));
+                return n;
+              });
+            }}
+            aria-label="Select all visible"
+          />
+        ),
+        headerClassName: "w-10 px-3",
+        className: "w-10 px-3",
+        cell: (row) => (
+          <span onClick={(e) => e.stopPropagation()}>
+            <Checkbox
+              checked={selectedMap.has(row.id)}
+              onCheckedChange={() => toggleSelected({ id: row.id, name: row.name, slug: row.slug, gamesCount: row.gamesCount })}
+              aria-label={`Select ${row.name}`}
+            />
+          </span>
+        ),
+      },
       {
         key: "thumbnail",
         header: "",
@@ -88,8 +136,8 @@ export function CategoriesPage() {
       {
         key: "games",
         header: "Games",
-        headerClassName: "w-24",
-        className: "w-24 tabular-nums text-muted-foreground",
+        headerClassName: "w-36",
+        className: "w-36 tabular-nums text-muted-foreground",
         cell: (row) => row.gamesCount,
       },
       {
@@ -104,8 +152,8 @@ export function CategoriesPage() {
             align="right"
           />
         ),
-        headerClassName: "w-36 text-right",
-        className: "w-36 text-right text-muted-foreground",
+        headerClassName: "w-40 text-right",
+        className: "w-40 text-right text-muted-foreground",
         cell: (row) => relative(row.updatedAt),
       },
       {
@@ -120,8 +168,8 @@ export function CategoriesPage() {
             align="right"
           />
         ),
-        headerClassName: "w-36 text-right",
-        className: "w-36 text-right text-muted-foreground",
+        headerClassName: "w-40 text-right",
+        className: "w-40 text-right text-muted-foreground",
         cell: (row) => relative(row.createdAt),
       },
       {
@@ -156,7 +204,7 @@ export function CategoriesPage() {
         ),
       },
     ],
-    [filters.params.sort, filters.params.order, filters.toggleSort],
+    [filters.params.sort, filters.params.order, filters.toggleSort, headerChecked, selectedMap, toggleSelected, rows],
   );
 
   const openCreate = () => {
@@ -172,9 +220,6 @@ export function CategoriesPage() {
   const handleDeleteOpenChange = (open: boolean) => {
     if (!open) setDeleting(null);
   };
-
-  const rows = query.data?.data ?? [];
-  const total = query.data?.total ?? 0;
 
   useEffect(() => {
     if (!query.isLoading && !query.isFetching && rows.length === 0 && total === 0 && filters.params.page > 1) {
@@ -212,12 +257,23 @@ export function CategoriesPage() {
         />
       </div>
 
+      <TaxonomyBulkBar
+        type="category"
+        selectedItems={Array.from(selectedMap.values())}
+        allItems={(allCategoriesQ.data ?? rows).map((r) => ({ id: r.id, name: r.name, slug: r.slug, gamesCount: r.gamesCount }))}
+        onClearSelection={clearSelection}
+        onMerge={(args) => mergeM.mutateAsync(args)}
+        onBulkDelete={(ids) => bulkDeleteM.mutateAsync(ids)}
+        isMergePending={mergeM.isPending}
+        isDeletePending={bulkDeleteM.isPending}
+      />
+
       {showError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : showResults ? (
         <>
           {showInitialLoading ? (
-            <LoadingState />
+            <CategoriesTableSkeleton />
           ) : (
             <DataTable rows={rows} columns={columns} getRowKey={(row) => row.id} />
           )}
@@ -249,6 +305,8 @@ export function CategoriesPage() {
         )
       ) : null}
 
+      {selectedMap.size > 0 && <div className="h-14" />}
+
       <CategoryFormDialog
         open={formOpen}
         onOpenChange={handleFormOpenChange}
@@ -259,6 +317,39 @@ export function CategoriesPage() {
         onOpenChange={handleDeleteOpenChange}
         category={deleting}
       />
+    </div>
+  );
+}
+
+function CategoriesTableSkeleton() {
+  return (
+    <div className="rounded-md border bg-card">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-12" />
+            <TableHead>Name</TableHead>
+            <TableHead>Slug</TableHead>
+            <TableHead className="w-36">Games</TableHead>
+            <TableHead className="w-40 text-right">Updated</TableHead>
+            <TableHead className="w-40 text-right">Created</TableHead>
+            <TableHead className="w-16" />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <TableRow key={i}>
+              <TableCell><Skeleton className="h-10 w-10 rounded-md" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-36" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-10" /></TableCell>
+              <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-24" /></TableCell>
+              <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-24" /></TableCell>
+              <TableCell><Skeleton className="h-6 w-6 rounded" /></TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }

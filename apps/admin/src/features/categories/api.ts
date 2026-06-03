@@ -1,6 +1,14 @@
 import { apiFetch, type PagedResponse } from "@/lib/api";
 
-import type { Category, CategoryInput, CategoryUpdate } from "./types";
+import type {
+  BulkDeleteResult,
+  Category,
+  CategoryDeleteResult,
+  CategoryInput,
+  CategoryUpdate,
+  MergeResult,
+  MergeTarget,
+} from "./types";
 
 export type { PagedResponse };
 
@@ -30,8 +38,14 @@ export function updateCategory(id: string, input: CategoryUpdate): Promise<Categ
   });
 }
 
-export function deleteCategory(id: string): Promise<void> {
-  return apiFetch<void>(`/admin/categories/${id}`, {
-    method: "DELETE",
-  });
+export function deleteCategory(id: string): Promise<CategoryDeleteResult> {
+  return apiFetch<CategoryDeleteResult>(`/admin/categories/${id}`, { method: "DELETE" });
+}
+
+export function mergeCategories(sourceIds: string[], target: MergeTarget): Promise<MergeResult> {
+  return apiFetch<MergeResult>("/admin/categories/merge", { method: "POST", json: { sourceIds, target } });
+}
+
+export function bulkDeleteCategories(ids: string[]): Promise<BulkDeleteResult> {
+  return apiFetch<BulkDeleteResult>("/admin/categories/bulk-delete", { method: "POST", json: { ids } });
 }
