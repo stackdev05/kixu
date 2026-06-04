@@ -18,23 +18,8 @@ export class TaxonomyService implements OnModuleInit {
     this.supabase = createServiceClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
   }
 
-  async linkGameToTaxonomy(
-    gameId: string,
-    categoryNames: string[],
-    tagNames: string[],
-  ): Promise<void> {
-    const categoryIds = await Promise.all(categoryNames.map(n => this.upsertCategory(n)));
+  async linkGameToTaxonomy(gameId: string, tagNames: string[]): Promise<void> {
     const tagIds = await Promise.all(tagNames.map(n => this.upsertTag(n)));
-
-    if (categoryIds.length > 0) {
-      const { error } = await this.supabase
-        .from('games_categories')
-        .upsert(
-          categoryIds.map(category_id => ({ game_id: gameId, category_id })),
-          { ignoreDuplicates: true },
-        );
-      if (error) throw error;
-    }
 
     if (tagIds.length > 0) {
       const { error } = await this.supabase

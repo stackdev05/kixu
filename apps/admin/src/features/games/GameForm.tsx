@@ -70,7 +70,7 @@ function detailToValues(game: GameDetail): GameFormValues {
     iosCompatible: game.mobilePlatforms.includes("ios"),
     androidCompatible: game.mobilePlatforms.includes("android"),
     desktopCompatible: game.desktopCompatible,
-    categoryIds: game.categories.map((c) => c.id),
+    categoryId: game.category?.id ?? undefined,
     tagIds: game.tags.map((t) => t.id),
   };
 }
@@ -96,14 +96,14 @@ export function GameForm({
   const categoriesQuery = useCategoryOptions();
   const tagsQuery = useTagOptions();
 
-  const categoryOptions = useMemo<MultiSelectOption[]>(() => {
+  const categoryOptions = useMemo<{ value: string; label: string }[]>(() => {
     const fromQuery = (categoriesQuery.data ?? []).map((c) => ({ value: c.id, label: c.name }));
     const existingIds = new Set(fromQuery.map((o) => o.value));
-    const fromGame = (initial?.categories ?? [])
-      .filter((c) => !existingIds.has(c.id))
-      .map((c) => ({ value: c.id, label: c.name }));
-    return [...fromQuery, ...fromGame];
-  }, [categoriesQuery.data, initial?.categories]);
+    if (initial?.category && !existingIds.has(initial.category.id)) {
+      fromQuery.push({ value: initial.category.id, label: initial.category.name });
+    }
+    return fromQuery;
+  }, [categoriesQuery.data, initial?.category]);
 
   const tagOptions = useMemo<MultiSelectOption[]>(() => {
     const fromQuery = (tagsQuery.data ?? []).map((t) => ({ value: t.id, label: t.name }));
@@ -403,19 +403,27 @@ export function GameForm({
           <CardContent className="space-y-4">
             <FormField
               control={form.control}
-              name="categoryIds"
+              name="categoryId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Categories</FormLabel>
-                  <FormControl>
-                    <MultiSelect
-                      options={categoryOptions}
-                      value={field.value}
-                      onChange={field.onChange}
-                      placeholder="Select categories…"
-                      disabled={categoriesQuery.isLoading}
-                    />
-                  </FormControl>
+                  <FormLabel>Category</FormLabel>
+                  <Select
+                    value={field.value ?? "__none__"}
+                    onValueChange={(v) => field.onChange(v === "__none__" ? undefined : v)}
+                    disabled={categoriesQuery.isLoading}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="—" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="__none__">— None —</SelectItem>
+                      {categoryOptions.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

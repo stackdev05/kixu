@@ -43,18 +43,40 @@ export class TagsService implements OnModuleInit {
   async list(query: ListTagsQueryDto): Promise<ListTagsResponse> {
     const { page, limit, search } = query;
     const offset = (page - 1) * limit;
-
-    const sortKey = query.sort;
     const ascending = query.order !== "desc";
+    const trimmed = search?.trim() || null;
+
+    if (query.sort === "games_count") {
+      type TagsByGamesRpc = (fn: string, args: Record<string, unknown>) => Promise<{
+        data: Array<{ id: string; slug: string; name: string; created_at: string; updated_at: string; games_count: number }> | null;
+        error: { message: string } | null;
+      }>;
+      const { data: rpcData, error: rpcError } = await (this.supabase.rpc as unknown as TagsByGamesRpc)(
+        'list_tags_by_games',
+        { p_ascending: ascending, p_limit: limit, p_offset: offset, p_search: trimmed },
+      );
+      if (rpcError) { this.logger.error(`tags list failed: ${rpcError.message}`); throw new InternalServerErrorException("Failed to list tags"); }
+      let countQ = this.supabase.from("tags").select("id", { count: "exact", head: true });
+      if (trimmed) {
+        const pattern = `%${trimmed.replace(/[%_]/g, (m) => `\\${m}`).replaceAll(',', '')}%`;
+        countQ = countQ.or(`name.ilike.${pattern},slug.ilike.${pattern}`);
+      }
+      const { count: totalCount } = await countQ;
+      const rows = (rpcData ?? []);
+      const countsMap = new Map(rows.map(r => [r.id, r.games_count]));
+      return {
+        data: rows.map(r => this.toResponse({ id: r.id, slug: r.slug, name: r.name, created_at: r.created_at, updated_at: r.updated_at } as unknown as TagRow, countsMap.get(r.id) ?? 0)),
+        total: totalCount ?? 0, page, limit,
+      };
+    }
 
     let q = this.supabase
       .from("tags")
       .select("id, slug, name, created_at, updated_at", { count: "exact" })
-      .order(sortKey, { ascending })
+      .order(query.sort, { ascending })
       .order("id", { ascending: true })
       .range(offset, offset + limit - 1);
 
-    const trimmed = search?.trim();
     if (trimmed) {
       const pattern = `%${trimmed.replace(/[%_]/g, (m) => `\\${m}`).replaceAll(',', '')}%`;
       q = q.or(`name.ilike.${pattern},slug.ilike.${pattern}`);

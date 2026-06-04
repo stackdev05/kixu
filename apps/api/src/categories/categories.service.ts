@@ -49,8 +49,31 @@ export class CategoriesService implements OnModuleInit {
   async list(query: ListCategoriesQueryDto): Promise<ListCategoriesResponse> {
     const { page, limit, search } = query;
     const offset = (page - 1) * limit;
-
     const ascending = query.order !== "desc";
+    const trimmed = search?.trim() || null;
+
+    if (query.sort === "games_count") {
+      type CatsByGamesRpc = (fn: string, args: Record<string, unknown>) => Promise<{
+        data: Array<{ id: string; slug: string; name: string; thumbnail_url: string | null; created_at: string; updated_at: string; games_count: number }> | null;
+        error: { message: string } | null;
+      }>;
+      const { data: rpcData, error: rpcError } = await (this.supabase.rpc as unknown as CatsByGamesRpc)(
+        'list_categories_by_games',
+        { p_ascending: ascending, p_limit: limit, p_offset: offset, p_search: trimmed },
+      );
+      if (rpcError) { this.logger.error(`categories list failed: ${rpcError.message}`); throw new InternalServerErrorException("Failed to list categories"); }
+      let countQ = this.supabase.from("categories").select("id", { count: "exact", head: true });
+      if (trimmed) {
+        const pattern = `%${trimmed.replace(/[%_]/g, (m) => `\\${m}`).replaceAll(',', '')}%`;
+        countQ = countQ.or(`name.ilike.${pattern},slug.ilike.${pattern}`);
+      }
+      const { count: totalCount } = await countQ;
+      const rows = (rpcData ?? []);
+      return {
+        data: rows.map(r => this.toResponse({ id: r.id, slug: r.slug, name: r.name, thumbnail_url: r.thumbnail_url, created_at: r.created_at, updated_at: r.updated_at } as unknown as CategoryRow, r.games_count)),
+        total: totalCount ?? 0, page, limit,
+      };
+    }
 
     let dbQuery = this.supabase
       .from("categories")
@@ -59,7 +82,6 @@ export class CategoriesService implements OnModuleInit {
       .order("id", { ascending: true })
       .range(offset, offset + limit - 1);
 
-    const trimmed = search?.trim();
     if (trimmed) {
       const pattern = `%${trimmed.replace(/[%_]/g, (m) => `\\${m}`).replaceAll(',', '')}%`;
       dbQuery = dbQuery.or(`name.ilike.${pattern},slug.ilike.${pattern}`);
@@ -142,15 +164,7 @@ export class CategoriesService implements OnModuleInit {
     await this.findById(id);
     const gamesAffected = (await this.gamesCountByCategory([id])).get(id) ?? 0;
 
-    if (gamesAffected > 0) {
-      const { error: unlinkError } = await this.supabase
-        .from("games_categories").delete().eq("category_id", id);
-      if (unlinkError) {
-        this.logger.error(`categories unlink failed: ${unlinkError.message}`);
-        throw new InternalServerErrorException("Failed to unlink category from games");
-      }
-    }
-
+    // games.category_id FK is ON DELETE SET NULL — DB handles the nullification automatically.
     const { error } = await this.supabase.from("categories").delete().eq("id", id);
     if (error) {
       this.logger.error(`categories delete failed: ${error.message}`);
@@ -172,14 +186,11 @@ export class CategoriesService implements OnModuleInit {
     }
 
     const { data: links, error: linksError } = await this.supabase
-      .from("games_categories").select("game_id").in("category_id", existingIds);
+      .from("games").select("id").in("category_id", existingIds);
     if (linksError) throw linksError;
-    const gamesAffected = new Set((links ?? []).map((r) => r.game_id)).size;
+    const gamesAffected = (links ?? []).length;
 
-    const { error: unlinkError } = await this.supabase
-      .from("games_categories").delete().in("category_id", existingIds);
-    if (unlinkError) throw unlinkError;
-
+    // games.category_id FK is ON DELETE SET NULL — DB handles nullification on delete.
     const { error } = await this.supabase.from("categories").delete().in("id", existingIds);
     if (error) throw error;
 
@@ -253,18 +264,19 @@ export class CategoriesService implements OnModuleInit {
     const counts = new Map<string, number>();
     if (ids.length === 0) return counts;
 
-    type CountRpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: Array<{ category_id: string; game_count: number }> | null; error: { message: string } | null }>;
-    const { data, error } = await (this.supabase.rpc as unknown as CountRpc)("count_games_by_category_ids", {
-      p_category_ids: ids,
-    });
+    const { data, error } = await this.supabase
+      .from("games")
+      .select("category_id")
+      .in("category_id", ids);
 
     if (error) {
-      this.logger.error(`games_categories count failed: ${error.message}`);
+      this.logger.error(`games count by category failed: ${error.message}`);
       throw new InternalServerErrorException("Failed to load category usage");
     }
 
-    for (const row of ((data ?? []) as Array<{ category_id: string; game_count: number | string }>)) {
-      counts.set(row.category_id, Number(row.game_count));
+    for (const row of (data ?? []) as Array<{ category_id: string | null }>) {
+      if (!row.category_id) continue;
+      counts.set(row.category_id, (counts.get(row.category_id) ?? 0) + 1);
     }
     return counts;
   }

@@ -37,7 +37,7 @@ export const gameFormSchema = z.object({
   iosCompatible: z.boolean(),
   androidCompatible: z.boolean(),
   desktopCompatible: z.boolean(),
-  categoryIds: z.array(z.string().uuid()),
+  categoryId: z.string().uuid().optional(),
   tagIds: z.array(z.string().uuid()),
 });
 
@@ -54,7 +54,7 @@ export interface GameFormValues {
   iosCompatible: boolean;
   androidCompatible: boolean;
   desktopCompatible: boolean;
-  categoryIds: string[];
+  categoryId?: string;
   tagIds: string[];
 }
 
@@ -81,7 +81,7 @@ export function emptyFormValues(): GameFormValues {
     iosCompatible: true,
     androidCompatible: true,
     desktopCompatible: true,
-    categoryIds: [],
+    categoryId: undefined,
     tagIds: [],
   };
 }

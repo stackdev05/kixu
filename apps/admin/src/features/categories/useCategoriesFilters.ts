@@ -6,10 +6,10 @@ import { parseAllowedInt, parseEnum, parsePositiveInt } from "@/lib/filterParams
 
 export const DEFAULT_CATEGORIES_LIMIT = 25;
 
-export type CategoriesSortKey = "name" | "created_at" | "updated_at";
+export type CategoriesSortKey = "name" | "created_at" | "updated_at" | "games_count";
 export type SortOrder = "asc" | "desc";
 
-const CAT_SORT_KEYS: readonly CategoriesSortKey[] = ["name", "created_at", "updated_at"];
+const CAT_SORT_KEYS: readonly CategoriesSortKey[] = ["name", "created_at", "updated_at", "games_count"];
 const CAT_SORT_ORDERS: readonly SortOrder[] = ["asc", "desc"];
 export const DEFAULT_CATS_SORT: CategoriesSortKey = "name";
 export const DEFAULT_CATS_ORDER: SortOrder = "asc";

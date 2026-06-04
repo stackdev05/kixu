@@ -170,9 +170,11 @@ function GameDetailBody({ game }: { game: GameDetail }) {
         </FieldGrid>
       </Section>
 
-      <Section title="Categories">
-        <PillList items={game.categories} variant="secondary" />
-      </Section>
+      {game.category && (
+        <Section title="Category">
+          <PillList items={[game.category]} variant="secondary" />
+        </Section>
+      )}
 
       <Section title="Tags">
         <PillList items={game.tags} variant="outline" />

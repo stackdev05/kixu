@@ -15,6 +15,7 @@ import {
   updateGame,
   updateGameStatus,
 } from "./api";
+import { apiFetch } from "@/lib/api";
 import type {
   BulkApplyResult,
   BulkDeleteGamesResult,
@@ -136,5 +137,13 @@ export function useBulkDeleteGames() {
   return useMutation<BulkDeleteGamesResult, Error, string[]>({
     mutationFn: (gameIds) => bulkDeleteGames(gameIds),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['games'] }); },
+  });
+}
+
+export function useCompanyOptions() {
+  return useQuery<{ id: string; name: string; provider: string }[]>({
+    queryKey: ["games", "company-options"],
+    queryFn: () => apiFetch<{ id: string; name: string; provider: string }[]>("/admin/games/companies"),
+    staleTime: 5 * 60 * 1000,
   });
 }

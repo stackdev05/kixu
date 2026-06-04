@@ -135,9 +135,18 @@ export function CategoriesPage() {
       },
       {
         key: "games",
-        header: "Games",
-        headerClassName: "w-36",
-        className: "w-36 tabular-nums text-muted-foreground",
+        header: (
+          <SortableHeader
+            label="Games"
+            sortKey="games_count"
+            active={filters.params.sort}
+            order={filters.params.order}
+            onToggle={(k) => filters.toggleSort(k as import("./useCategoriesFilters").CategoriesSortKey)}
+            align="right"
+          />
+        ),
+        headerClassName: "w-36 text-right",
+        className: "w-36 tabular-nums text-right text-muted-foreground",
         cell: (row) => row.gamesCount,
       },
       {

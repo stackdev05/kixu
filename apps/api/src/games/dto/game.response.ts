@@ -73,8 +73,8 @@ export class GameListItem {
   @ApiProperty({ example: "2026-01-15T12:00:00.000Z" })
   createdAt!: string;
 
-  @ApiProperty({ type: GameTaxonomyRef, isArray: true })
-  categories!: GameTaxonomyRef[];
+  @ApiPropertyOptional({ type: GameTaxonomyRef, nullable: true })
+  category!: GameTaxonomyRef | null;
 
   @ApiProperty({ type: GameTaxonomyRef, isArray: true })
   tags!: GameTaxonomyRef[];

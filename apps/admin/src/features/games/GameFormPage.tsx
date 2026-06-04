@@ -230,7 +230,7 @@ function toCreatePayload(values: GameFormOutput): CreateGameInput {
     orientation: values.orientation || undefined,
     mobilePlatforms: toMobilePlatforms(values.iosCompatible, values.androidCompatible),
     desktopCompatible: values.desktopCompatible,
-    categoryIds: values.categoryIds,
+    categoryId: values.categoryId,
     tagIds: values.tagIds,
   };
 }
@@ -248,7 +248,7 @@ function toUpdatePayload(values: GameFormOutput): UpdateGameInput {
     orientation: values.orientation || null,
     mobilePlatforms: toMobilePlatforms(values.iosCompatible, values.androidCompatible),
     desktopCompatible: values.desktopCompatible,
-    categoryIds: values.categoryIds,
+    categoryId: values.categoryId,
     tagIds: values.tagIds,
   };
 }

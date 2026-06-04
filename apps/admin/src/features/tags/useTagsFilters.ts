@@ -6,10 +6,10 @@ import { parseAllowedInt, parseEnum, parsePositiveInt } from "@/lib/filterParams
 
 export const DEFAULT_TAGS_LIMIT = 25;
 
-export type TagsSortKey = "name" | "created_at" | "updated_at";
+export type TagsSortKey = "name" | "created_at" | "updated_at" | "games_count";
 export type SortOrder = "asc" | "desc";
 
-const TAG_SORT_KEYS: readonly TagsSortKey[] = ["name", "created_at", "updated_at"];
+const TAG_SORT_KEYS: readonly TagsSortKey[] = ["name", "created_at", "updated_at", "games_count"];
 const TAG_SORT_ORDERS: readonly SortOrder[] = ["asc", "desc"];
 export const DEFAULT_TAGS_SORT: TagsSortKey = "name";
 export const DEFAULT_TAGS_ORDER: SortOrder = "asc";

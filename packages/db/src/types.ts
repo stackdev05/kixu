@@ -166,6 +166,7 @@ export type Database = {
       }
       games: {
         Row: {
+          category_id: string | null
           company_id: string | null
           created_at: string
           description: string | null
@@ -190,6 +191,7 @@ export type Database = {
           width: number | null
         }
         Insert: {
+          category_id?: string | null
           company_id?: string | null
           created_at?: string
           description?: string | null
@@ -214,6 +216,7 @@ export type Database = {
           width?: number | null
         }
         Update: {
+          category_id?: string | null
           company_id?: string | null
           created_at?: string
           description?: string | null
@@ -239,43 +242,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "games_company_id_fkey"
-            columns: ["company_id"]
-            isOneToOne: false
-            referencedRelation: "companies"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      games_categories: {
-        Row: {
-          category_id: string
-          created_at: string
-          game_id: string
-        }
-        Insert: {
-          category_id: string
-          created_at?: string
-          game_id: string
-        }
-        Update: {
-          category_id?: string
-          created_at?: string
-          game_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "games_categories_category_id_fkey"
+            foreignKeyName: "games_category_id_fkey"
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "games_categories_game_id_fkey"
-            columns: ["game_id"]
+            foreignKeyName: "games_company_id_fkey"
+            columns: ["company_id"]
             isOneToOne: false
-            referencedRelation: "games"
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -437,6 +414,39 @@ export type Database = {
         Returns: undefined
       }
       is_admin: { Args: { uid: string }; Returns: boolean }
+      list_categories_by_games: {
+        Args: {
+          p_ascending: boolean
+          p_limit: number
+          p_offset: number
+          p_search?: string
+        }
+        Returns: {
+          created_at: string
+          games_count: number
+          id: string
+          name: string
+          slug: string
+          thumbnail_url: string
+          updated_at: string
+        }[]
+      }
+      list_tags_by_games: {
+        Args: {
+          p_ascending: boolean
+          p_limit: number
+          p_offset: number
+          p_search?: string
+        }
+        Returns: {
+          created_at: string
+          games_count: number
+          id: string
+          name: string
+          slug: string
+          updated_at: string
+        }[]
+      }
       merge_categories: {
         Args: { p_source_ids: string[]; p_target_id: string }
         Returns: Json

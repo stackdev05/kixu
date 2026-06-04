@@ -2,9 +2,9 @@ import { ApiPropertyOptional } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsIn, IsInt, IsOptional, IsString, Max, Min } from "class-validator";
 
-export type CategoriesSortKey = "name" | "created_at" | "updated_at";
+export type CategoriesSortKey = "name" | "created_at" | "updated_at" | "games_count";
 
-const SORT_KEYS: CategoriesSortKey[] = ["name", "created_at", "updated_at"];
+const SORT_KEYS: CategoriesSortKey[] = ["name", "created_at", "updated_at", "games_count"];
 
 export class ListCategoriesQueryDto {
   @ApiPropertyOptional({ minimum: 1, default: 1 })

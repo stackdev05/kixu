@@ -58,6 +58,7 @@ export function useGamesFilters(): UseGamesFiltersResult {
       provider: parseEnum<GameProvider>(searchParams.get("provider"), GAME_PROVIDERS),
       categoryId: parseUuid(searchParams.get("categoryId")),
       tagId: parseUuid(searchParams.get("tagId")),
+      companyId: parseUuid(searchParams.get("companyId")),
       sort: parseEnum<GameSortKey>(searchParams.get("sort"), SORT_KEYS) ?? DEFAULT_SORT,
       order: parseEnum<SortOrder>(searchParams.get("order"), SORT_ORDERS) ?? DEFAULT_ORDER,
       page: parseInt1(searchParams.get("page"), 1),
@@ -72,7 +73,8 @@ export function useGamesFilters(): UseGamesFiltersResult {
           params.status ||
           params.provider ||
           params.categoryId ||
-          params.tagId,
+          params.tagId ||
+          params.companyId,
       ),
     [params],
   );
@@ -95,6 +97,7 @@ export function useGamesFilters(): UseGamesFiltersResult {
           if ("provider" in patch) apply("provider", patch.provider, !patch.provider);
           if ("categoryId" in patch) apply("categoryId", patch.categoryId, !patch.categoryId);
           if ("tagId" in patch) apply("tagId", patch.tagId, !patch.tagId);
+          if ("companyId" in patch) apply("companyId", patch.companyId, !patch.companyId);
           if ("sort" in patch && patch.sort) {
             apply("sort", patch.sort, patch.sort === DEFAULT_SORT);
           }
@@ -113,7 +116,8 @@ export function useGamesFilters(): UseGamesFiltersResult {
             "status" in patch ||
             "provider" in patch ||
             "categoryId" in patch ||
-            "tagId" in patch;
+            "tagId" in patch ||
+            "companyId" in patch;
           if (filterChanged && !("page" in patch)) {
             next.delete("page");
           }
@@ -130,7 +134,7 @@ export function useGamesFilters(): UseGamesFiltersResult {
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        for (const key of ["search", "status", "provider", "categoryId", "tagId", "page"]) {
+        for (const key of ["search", "status", "provider", "categoryId", "tagId", "companyId", "page"]) {
           next.delete(key);
         }
         return next;
