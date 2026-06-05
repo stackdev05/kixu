@@ -58,7 +58,7 @@ export interface GameListItem {
   height: number | null;
   updatedAt: string;
   createdAt: string;
-  categories: GameTaxonomyRef[];
+  category: GameTaxonomyRef | null;
   tags: GameTaxonomyRef[];
 }
 
@@ -97,7 +97,7 @@ export interface CreateGameInput {
   orientation?: "landscape" | "portrait" | "both" | null;
   desktopCompatible?: boolean;
   mobilePlatforms?: string[];
-  categoryIds?: string[];
+  categoryId?: string;
   tagIds?: string[];
 }
 
@@ -115,6 +115,7 @@ export interface ListGamesParams {
   provider?: GameProvider;
   categoryId?: string;
   tagId?: string;
+  companyId?: string;
   sort: GameSortKey;
   order: SortOrder;
   page: number;

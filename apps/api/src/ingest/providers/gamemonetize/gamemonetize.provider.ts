@@ -155,8 +155,7 @@ function normalize(item: GameMonetizeItem, companyId: string): NormalizedGame {
     mobilePlatforms: ['ios', 'android'],
     desktopCompatible: true,
     providerPayload: item,
-    categoryNames: item.category ? [item.category] : [],
-    tagNames: parseTags(item.tags),
+    tagNames: [...(item.category ? [item.category] : []), ...parseTags(item.tags)],
   };
 }
 

@@ -20,6 +20,7 @@ export function listGames(params: ListGamesParams): Promise<ListGamesResponse> {
       provider: params.provider,
       categoryId: params.categoryId,
       tagId: params.tagId,
+      companyId: params.companyId,
       sort: params.sort,
       order: params.order,
       page: params.page,
@@ -64,13 +65,6 @@ export function bulkApplyTags(gameIds: string[], tagIds: string[]): Promise<Bulk
   return apiFetch<BulkApplyResult>('/admin/games/bulk-apply-tags', {
     method: 'POST',
     json: { gameIds, tagIds },
-  });
-}
-
-export function bulkApplyCategories(gameIds: string[], categoryIds: string[]): Promise<BulkApplyResult> {
-  return apiFetch<BulkApplyResult>('/admin/games/bulk-apply-categories', {
-    method: 'POST',
-    json: { gameIds, categoryIds },
   });
 }
 

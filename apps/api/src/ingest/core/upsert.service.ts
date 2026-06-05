@@ -67,11 +67,7 @@ export class UpsertService implements OnModuleInit {
 
     if (error) throw error;
 
-    await this.taxonomy.linkGameToTaxonomy(
-      data.id,
-      normalized.categoryNames,
-      normalized.tagNames,
-    );
+    await this.taxonomy.linkGameToTaxonomy(data.id, normalized.tagNames);
 
     return { action: 'inserted', gameId: data.id };
   }
@@ -98,7 +94,7 @@ export class UpsertService implements OnModuleInit {
 
     if (error) throw error;
 
-    await this.taxonomy.linkGameToTaxonomy(gameId, normalized.categoryNames, normalized.tagNames);
+    await this.taxonomy.linkGameToTaxonomy(gameId, normalized.tagNames);
 
     return { action: 'updated', gameId };
   }

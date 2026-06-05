@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Loader2, Tag, FolderKanban } from "lucide-react";
+import { Loader2, Tag } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
-import { useBulkSetStatus, useBulkApplyTags, useBulkApplyCategories, useBulkDeleteGames, useCategoryOptions, useTagOptions } from "../hooks";
+import { useBulkSetStatus, useBulkApplyTags, useBulkDeleteGames, useTagOptions } from "../hooks";
 import type { BulkStatusResult, GameStatus } from "../types";
 import { ApplyTaxonomyDialog } from "./ApplyTaxonomyDialog";
 
@@ -59,15 +59,12 @@ export function BulkActionBar({ selectedIds, onClearSelection }: Props) {
   const deleteM = useBulkDeleteGames();
   const count = selectedIds.size;
   const applyTagsM = useBulkApplyTags();
-  const applyCatsM = useBulkApplyCategories();
   const tagsQ = useTagOptions();
-  const catsQ = useCategoryOptions();
   const [applyTagsOpen, setApplyTagsOpen] = useState(false);
-  const [applyCatsOpen, setApplyCatsOpen] = useState(false);
 
   if (count === 0) return null;
 
-  const anyPending = mutation.isPending || deleteM.isPending || applyTagsM.isPending || applyCatsM.isPending;
+  const anyPending = mutation.isPending || deleteM.isPending || applyTagsM.isPending;
 
   function handleConfirm() {
     if (!pendingStatus) return;
@@ -120,15 +117,6 @@ export function BulkActionBar({ selectedIds, onClearSelection }: Props) {
           >
             <Tag className="mr-1.5 h-3.5 w-3.5" />
             Apply Tags
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={anyPending}
-            onClick={() => setApplyCatsOpen(true)}
-          >
-            <FolderKanban className="mr-1.5 h-3.5 w-3.5" />
-            Apply Categories
           </Button>
           {ACTIONS.map((action) => (
             <Button
@@ -203,15 +191,6 @@ export function BulkActionBar({ selectedIds, onClearSelection }: Props) {
         onClose={() => setApplyTagsOpen(false)}
         onApply={(tagIds) => applyTagsM.mutateAsync({ gameIds: Array.from(selectedIds), tagIds })}
         isPending={applyTagsM.isPending}
-      />
-      <ApplyTaxonomyDialog
-        open={applyCatsOpen}
-        type="category"
-        gameCount={count}
-        options={(catsQ.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
-        onClose={() => setApplyCatsOpen(false)}
-        onApply={(categoryIds) => applyCatsM.mutateAsync({ gameIds: Array.from(selectedIds), categoryIds })}
-        isPending={applyCatsM.isPending}
       />
     </>
   );

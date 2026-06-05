@@ -104,12 +104,10 @@ export class CreateGameDto {
   @MaxLength(5000)
   instructions?: string;
 
-  @ApiPropertyOptional({ type: [String], format: "uuid" })
+  @ApiPropertyOptional({ format: "uuid", description: "Single category to assign to this game." })
   @IsOptional()
-  @IsArray()
-  @ArrayUnique()
-  @IsUUID("4", { each: true })
-  categoryIds?: string[];
+  @IsUUID("4")
+  categoryId?: string;
 
   @ApiPropertyOptional({ type: [String], format: "uuid" })
   @IsOptional()

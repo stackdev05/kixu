@@ -35,8 +35,7 @@ function normalize(item: GamePixItem): NormalizedGame {
     mobilePlatforms: ['ios', 'android'],
     desktopCompatible: true,
     providerPayload: item,
-    categoryNames: item.category ? [item.category] : [],
-    tagNames: [],
+    tagNames: item.category ? [item.category] : [],
   };
 }
 

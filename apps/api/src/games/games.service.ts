@@ -17,8 +17,8 @@ import {
 
 type GameInsert = Database["public"]["Tables"]["games"]["Insert"];
 type GameUpdate = Database["public"]["Tables"]["games"]["Update"];
-type GameCategoryInsert = Database["public"]["Tables"]["games_categories"]["Insert"];
 type GameTagInsert = Database["public"]["Tables"]["games_tags"]["Insert"];
+type GameCategoryInsert = Database["public"]["Tables"]["games_categories"]["Insert"];
 
 import type {
   CompanyRef,
@@ -33,7 +33,7 @@ import type { CreateGameDto } from "./dto/create-game.dto";
 import type { UpdateGameDto } from "./dto/update-game.dto";
 import { GAME_STATUSES, type UpdateGameStatusDto } from "./dto/update-game-status.dto";
 import type { BulkStatusResponseDto } from './dto/bulk-status.dto';
-import type { BulkApplyResponseDto, BulkApplyTagsDto, BulkApplyCategoriesDto } from './dto/bulk-taxonomy.dto';
+import type { BulkApplyResponseDto, BulkApplyTagsDto } from './dto/bulk-taxonomy.dto';
 
 interface GameRow {
   id: string;
@@ -45,6 +45,7 @@ interface GameRow {
   play_count: number;
   provider_game_id: string | null;
   company: CompanyRef | null;
+  category: { id: string; slug: string; name: string } | null;
   reviewed_at: string | null;
   width: number | null;
   height: number | null;
@@ -64,7 +65,7 @@ interface GameDetailRow extends GameRow {
 }
 
 const LIST_FIELDS =
-  "id, slug, title, status, provider, thumbnail_url, play_count, provider_game_id, company:companies(id, name, slug), reviewed_at, width, height, updated_at, created_at";
+  "id, slug, title, status, provider, thumbnail_url, play_count, provider_game_id, company:companies(id, name, slug), category:categories!games_category_id_fkey(id, slug, name), reviewed_at, width, height, updated_at, created_at";
 
 const DETAIL_FIELDS = `${LIST_FIELDS}, description, instructions, embed_url, orientation, desktop_compatible, mobile_platforms, provider_payload, reviewed_by`;
 
@@ -131,7 +132,7 @@ export class GamesService implements OnModuleInit {
 
     const items: GameListItem[] = rows.map((row) => ({
       ...this.toListBase(row),
-      categories: taxonomy.categories.get(row.id) ?? [],
+      category: row.category ?? null,
       tags: taxonomy.tags.get(row.id) ?? [],
     }));
 
@@ -153,7 +154,7 @@ export class GamesService implements OnModuleInit {
     const finalSlug = await this.insertWithUniqueSlug(insert, baseSlug, !dto.slug);
 
     const created = await this.findBySlug(finalSlug);
-    await this.replaceTaxonomy(created.id, dto.categoryIds, dto.tagIds);
+    await this.replaceTaxonomy(created.id, dto.categoryId, dto.tagIds);
     return this.findOne(created.id);
   }
 
@@ -209,8 +210,8 @@ export class GamesService implements OnModuleInit {
       }
     }
 
-    if (dto.categoryIds !== undefined || dto.tagIds !== undefined) {
-      await this.replaceTaxonomy(id, dto.categoryIds, dto.tagIds);
+    if (dto.categoryId !== undefined || dto.tagIds !== undefined) {
+      await this.replaceTaxonomy(id, dto.categoryId, dto.tagIds);
     }
 
     return this.findOne(id);
@@ -302,7 +303,7 @@ export class GamesService implements OnModuleInit {
 
     return {
       ...this.toListBase(row),
-      categories: taxonomy.categories.get(row.id) ?? [],
+      category: row.category ?? null,
       tags: taxonomy.tags.get(row.id) ?? [],
       description: row.description,
       instructions: row.instructions,
@@ -325,7 +326,7 @@ export class GamesService implements OnModuleInit {
     return { id: userId, email: data.user?.email ?? "" };
   }
 
-  private toListBase(row: GameRow): Omit<GameListItem, "categories" | "tags"> {
+  private toListBase(row: GameRow): Omit<GameListItem, "category" | "tags"> {
     return {
       id: row.id,
       slug: row.slug,
@@ -410,22 +411,11 @@ export class GamesService implements OnModuleInit {
 
   private async replaceTaxonomy(
     gameId: string,
-    categoryIds: string[] | undefined,
+    categoryId: string | undefined,
     tagIds: string[] | undefined,
   ): Promise<void> {
-    if (categoryIds !== undefined) {
-      await this.clearJoin("games_categories", gameId);
-      if (categoryIds.length > 0) {
-        const rows: GameCategoryInsert[] = categoryIds.map((id) => ({
-          game_id: gameId,
-          category_id: id,
-        }));
-        const { error } = await this.supabase.from("games_categories").insert(rows);
-        if (error) {
-          this.logger.error(`games_categories insert failed: ${error.message}`);
-          throw new InternalServerErrorException("Failed to update categories");
-        }
-      }
+    if (categoryId !== undefined) {
+      await this.setManualCategory(gameId, categoryId || null);
     }
     if (tagIds !== undefined) {
       await this.clearJoin("games_tags", gameId);
@@ -441,13 +431,52 @@ export class GamesService implements OnModuleInit {
   }
 
   private async clearJoin(
-    table: "games_categories" | "games_tags",
+    table: "games_tags",
     gameId: string,
   ): Promise<void> {
     const { error } = await this.supabase.from(table).delete().eq("game_id", gameId);
     if (error) {
       this.logger.error(`${table} clear failed: ${error.message}`);
       throw new InternalServerErrorException("Failed to update taxonomy");
+    }
+  }
+
+  /**
+   * Admin's category choice replaces any prior classification for the game. The
+   * games_categories row is flagged is_manual so the classification calculator
+   * never overwrites it; games.category_id is kept in sync as the primary pointer.
+   */
+  private async setManualCategory(gameId: string, categoryId: string | null): Promise<void> {
+    const { error: pointerError } = await this.supabase
+      .from("games")
+      .update({ category_id: categoryId })
+      .eq("id", gameId);
+    if (pointerError) {
+      this.logger.error(`games category update failed: ${pointerError.message}`);
+      throw new InternalServerErrorException("Failed to update category");
+    }
+
+    const { error: clearError } = await this.supabase
+      .from("games_categories")
+      .delete()
+      .eq("game_id", gameId);
+    if (clearError) {
+      this.logger.error(`games_categories clear failed: ${clearError.message}`);
+      throw new InternalServerErrorException("Failed to update category");
+    }
+
+    if (categoryId) {
+      const row: GameCategoryInsert = {
+        game_id: gameId,
+        category_id: categoryId,
+        is_primary: true,
+        is_manual: true,
+      };
+      const { error: insertError } = await this.supabase.from("games_categories").insert(row);
+      if (insertError) {
+        this.logger.error(`games_categories insert failed: ${insertError.message}`);
+        throw new InternalServerErrorException("Failed to update category");
+      }
     }
   }
 
@@ -466,7 +495,6 @@ export class GamesService implements OnModuleInit {
 
   private buildSelect(base: string, q: ListGamesQueryDto): string {
     const joins: string[] = [];
-    if (q.categoryId) joins.push("games_categories!inner(category_id)");
     if (q.tagId) joins.push("games_tags!inner(tag_id)");
     return joins.length > 0 ? `${base}, ${joins.join(", ")}` : base;
   }
@@ -482,60 +510,36 @@ export class GamesService implements OnModuleInit {
     }
     if (q.status) query = query.eq("status", q.status);
     if (q.provider) query = query.eq("provider", q.provider);
-    if (q.categoryId) query = query.eq("games_categories.category_id", q.categoryId);
+    if (q.categoryId) query = query.eq("category_id", q.categoryId);
+    if (q.companyId) query = query.eq("company_id", q.companyId);
     if (q.tagId) query = query.eq("games_tags.tag_id", q.tagId);
     return query;
   }
 
   private async loadTaxonomy(gameIds: string[]): Promise<{
-    categories: Map<string, GameTaxonomyRef[]>;
     tags: Map<string, GameTaxonomyRef[]>;
   }> {
-    const categories = new Map<string, GameTaxonomyRef[]>();
     const tags = new Map<string, GameTaxonomyRef[]>();
-    if (gameIds.length === 0) return { categories, tags };
+    if (gameIds.length === 0) return { tags };
 
-    const [catsResult, tagsResult] = await Promise.all([
-      this.supabase
-        .from("games_categories")
-        .select("game_id, categories(id, slug, name)")
-        .in("game_id", gameIds),
-      this.supabase
-        .from("games_tags")
-        .select("game_id, tags(id, slug, name)")
-        .in("game_id", gameIds),
-    ]);
+    const { data, error } = await this.supabase
+      .from("games_tags")
+      .select("game_id, tags(id, slug, name)")
+      .in("game_id", gameIds);
 
-    if (catsResult.error) {
-      this.logger.error(`taxonomy categories load failed: ${catsResult.error.message}`);
-      throw new InternalServerErrorException("Failed to load categories");
-    }
-    if (tagsResult.error) {
-      this.logger.error(`taxonomy tags load failed: ${tagsResult.error.message}`);
+    if (error) {
+      this.logger.error(`taxonomy tags load failed: ${error.message}`);
       throw new InternalServerErrorException("Failed to load tags");
     }
 
-    for (const row of (catsResult.data ?? []) as Array<{
-      game_id: string;
-      categories: GameTaxonomyRef | null;
-    }>) {
-      if (!row.categories) continue;
-      const list = categories.get(row.game_id) ?? [];
-      list.push(row.categories);
-      categories.set(row.game_id, list);
-    }
-
-    for (const row of (tagsResult.data ?? []) as Array<{
-      game_id: string;
-      tags: GameTaxonomyRef | null;
-    }>) {
+    for (const row of (data ?? []) as Array<{ game_id: string; tags: GameTaxonomyRef | null }>) {
       if (!row.tags) continue;
       const list = tags.get(row.game_id) ?? [];
       list.push(row.tags);
       tags.set(row.game_id, list);
     }
 
-    return { categories, tags };
+    return { tags };
   }
 
   private isUniqueViolation(error: { code?: string | null }): boolean {
@@ -582,18 +586,6 @@ export class GamesService implements OnModuleInit {
     return { applied: data?.length ?? 0 };
   }
 
-  async bulkApplyCategories(dto: BulkApplyCategoriesDto): Promise<BulkApplyResponseDto> {
-    const pairs = dto.gameIds.flatMap((gameId) =>
-      dto.categoryIds.map((categoryId) => ({ game_id: gameId, category_id: categoryId })),
-    );
-    const { data, error } = await this.supabase
-      .from('games_categories')
-      .upsert(pairs, { ignoreDuplicates: true })
-      .select('game_id');
-    if (error) throw error;
-    return { applied: data?.length ?? 0 };
-  }
-
   async deleteGame(id: string): Promise<void> {
     await this.loadDetailRow(id);
     const { error } = await this.supabase.from('games').delete().eq('id', id);
@@ -616,6 +608,15 @@ export class GamesService implements OnModuleInit {
     }
 
     return { deleted: existingIds.length, notFound: deduped.length - existingIds.length };
+  }
+
+  async listCompanyOptions(): Promise<Array<{ id: string; name: string; provider: string }>> {
+    const { data, error } = await this.supabase
+      .from('companies')
+      .select('id, name, provider')
+      .order('name', { ascending: true });
+    if (error) throw error;
+    return data ?? [];
   }
 
   static readonly STATUSES = GAME_STATUSES;

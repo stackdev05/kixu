@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
-import { MoreHorizontal, Plus, Search } from "lucide-react";
+import { Download, MoreHorizontal, Plus, Search, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,11 +23,12 @@ import { SortableHeader } from "@/components/SortableHeader";
 
 import { CategoryFormDialog } from "./CategoryFormDialog";
 import { DeleteCategoryDialog } from "./DeleteCategoryDialog";
-import { useCategories, useBulkDeleteCategories, useCategoryOptions, useMergeCategories } from "./hooks";
+import { ImportCategoriesDialog } from "./ImportCategoriesDialog";
+import { exportCategoriesJson } from "./importExport";
+import { useCategories, useBulkDeleteCategories, useCategoryOptions } from "./hooks";
 import { useCategoriesFilters } from "./useCategoriesFilters";
 import type { Category } from "./types";
-import { TaxonomyBulkBar } from "../taxonomy/TaxonomyBulkBar";
-import type { MergeItem } from "../taxonomy/MergeDialog";
+import { TaxonomyBulkBar, type BulkSelectionItem } from "../taxonomy/TaxonomyBulkBar";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -35,11 +36,10 @@ const SEARCH_DEBOUNCE_MS = 300;
 export function CategoriesPage() {
   const filters = useCategoriesFilters();
   const [searchInput, setSearchInput] = useState(filters.params.search ?? "");
-  const [selectedMap, setSelectedMap] = useState<Map<string, MergeItem>>(new Map());
-  const mergeM = useMergeCategories();
+  const [selectedMap, setSelectedMap] = useState<Map<string, BulkSelectionItem>>(new Map());
   const bulkDeleteM = useBulkDeleteCategories();
   const allCategoriesQ = useCategoryOptions();
-  const toggleSelected = useCallback((item: MergeItem) => {
+  const toggleSelected = useCallback((item: BulkSelectionItem) => {
     setSelectedMap((prev) => { const n = new Map(prev); if (n.has(item.id)) n.delete(item.id); else n.set(item.id, item); return n; });
   }, []);
   const clearSelection = useCallback(() => setSelectedMap(new Map()), []);
@@ -47,6 +47,8 @@ export function CategoriesPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
   const [deleting, setDeleting] = useState<Category | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const allCategories = allCategoriesQ.data ?? [];
 
   useEffect(() => {
     const next = filters.params.search ?? "";
@@ -135,9 +137,18 @@ export function CategoriesPage() {
       },
       {
         key: "games",
-        header: "Games",
-        headerClassName: "w-36",
-        className: "w-36 tabular-nums text-muted-foreground",
+        header: (
+          <SortableHeader
+            label="Games"
+            sortKey="games_count"
+            active={filters.params.sort}
+            order={filters.params.order}
+            onToggle={(k) => filters.toggleSort(k as import("./useCategoriesFilters").CategoriesSortKey)}
+            align="right"
+          />
+        ),
+        headerClassName: "w-36 text-right",
+        className: "w-36 tabular-nums text-right text-muted-foreground",
         cell: (row) => row.gamesCount,
       },
       {
@@ -241,10 +252,24 @@ export function CategoriesPage() {
             Top-level groupings used to browse games.
           </p>
         </div>
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4" />
-          New category
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            disabled={allCategories.length === 0}
+            onClick={() => exportCategoriesJson(allCategories)}
+          >
+            <Download className="h-4 w-4" />
+            Export
+          </Button>
+          <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <Upload className="h-4 w-4" />
+            Import
+          </Button>
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            New category
+          </Button>
+        </div>
       </div>
 
       <div className="relative max-w-sm">
@@ -260,11 +285,8 @@ export function CategoriesPage() {
       <TaxonomyBulkBar
         type="category"
         selectedItems={Array.from(selectedMap.values())}
-        allItems={(allCategoriesQ.data ?? rows).map((r) => ({ id: r.id, name: r.name, slug: r.slug, gamesCount: r.gamesCount }))}
         onClearSelection={clearSelection}
-        onMerge={(args) => mergeM.mutateAsync(args)}
         onBulkDelete={(ids) => bulkDeleteM.mutateAsync(ids)}
-        isMergePending={mergeM.isPending}
         isDeletePending={bulkDeleteM.isPending}
       />
 
@@ -317,6 +339,7 @@ export function CategoriesPage() {
         onOpenChange={handleDeleteOpenChange}
         category={deleting}
       />
+      <ImportCategoriesDialog open={importOpen} onOpenChange={setImportOpen} />
     </div>
   );
 }

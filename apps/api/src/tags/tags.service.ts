@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -13,7 +12,7 @@ import { CreateTagDto } from "./dto/create-tag.dto";
 import { UpdateTagDto } from "./dto/update-tag.dto";
 import type { ListTagsResponse, TagDeleteResponse, TagResponse } from "./dto/tag.response";
 import type { ListTagsQueryDto } from "./dto/list-tags.query";
-import type { BulkDeleteResponseDto, MergeResponseDto, MergeTagsDto } from "../categories/dto/bulk-category.dto";
+import type { BulkDeleteResponseDto } from "../categories/dto/bulk-category.dto";
 
 interface TagRow {
   id: string;
@@ -43,18 +42,40 @@ export class TagsService implements OnModuleInit {
   async list(query: ListTagsQueryDto): Promise<ListTagsResponse> {
     const { page, limit, search } = query;
     const offset = (page - 1) * limit;
-
-    const sortKey = query.sort;
     const ascending = query.order !== "desc";
+    const trimmed = search?.trim() || null;
+
+    if (query.sort === "games_count") {
+      type TagsByGamesRpc = (fn: string, args: Record<string, unknown>) => Promise<{
+        data: Array<{ id: string; slug: string; name: string; created_at: string; updated_at: string; games_count: number }> | null;
+        error: { message: string } | null;
+      }>;
+      const { data: rpcData, error: rpcError } = await (this.supabase.rpc as unknown as TagsByGamesRpc)(
+        'list_tags_by_games',
+        { p_ascending: ascending, p_limit: limit, p_offset: offset, p_search: trimmed },
+      );
+      if (rpcError) { this.logger.error(`tags list failed: ${rpcError.message}`); throw new InternalServerErrorException("Failed to list tags"); }
+      let countQ = this.supabase.from("tags").select("id", { count: "exact", head: true });
+      if (trimmed) {
+        const pattern = `%${trimmed.replace(/[%_]/g, (m) => `\\${m}`).replaceAll(',', '')}%`;
+        countQ = countQ.or(`name.ilike.${pattern},slug.ilike.${pattern}`);
+      }
+      const { count: totalCount } = await countQ;
+      const rows = (rpcData ?? []);
+      const countsMap = new Map(rows.map(r => [r.id, r.games_count]));
+      return {
+        data: rows.map(r => this.toResponse({ id: r.id, slug: r.slug, name: r.name, created_at: r.created_at, updated_at: r.updated_at } as unknown as TagRow, countsMap.get(r.id) ?? 0)),
+        total: totalCount ?? 0, page, limit,
+      };
+    }
 
     let q = this.supabase
       .from("tags")
       .select("id, slug, name, created_at, updated_at", { count: "exact" })
-      .order(sortKey, { ascending })
+      .order(query.sort, { ascending })
       .order("id", { ascending: true })
       .range(offset, offset + limit - 1);
 
-    const trimmed = search?.trim();
     if (trimmed) {
       const pattern = `%${trimmed.replace(/[%_]/g, (m) => `\\${m}`).replaceAll(',', '')}%`;
       q = q.or(`name.ilike.${pattern},slug.ilike.${pattern}`);
@@ -181,51 +202,6 @@ export class TagsService implements OnModuleInit {
     if (error) throw error;
 
     return { deleted: existingIds.length, notFound: deduped.length - existingIds.length, gamesAffected };
-  }
-
-  async merge(dto: MergeTagsDto): Promise<MergeResponseDto> {
-    let targetId: string;
-
-    if (dto.target.mode === "existing") {
-      if (!dto.target.id) throw new BadRequestException("target.id required for mode=existing");
-      const { data } = await this.supabase.from("tags").select("id").eq("id", dto.target.id).maybeSingle();
-      if (!data) throw new NotFoundException("Target tag not found");
-      targetId = dto.target.id;
-    } else {
-      if (!dto.target.name || !dto.target.slug) throw new BadRequestException("target.name and target.slug required for mode=new");
-      const { data: existing } = await this.supabase.from("tags").select("id").eq("slug", dto.target.slug).maybeSingle();
-      if (existing) {
-        if (dto.sourceIds.includes(existing.id)) {
-          targetId = existing.id;
-        } else {
-          throw new ConflictException({
-            code: "SLUG_COLLISION",
-            slug: dto.target.slug,
-            message: `A tag with slug '${dto.target.slug}' already exists. Add it to your selection to merge into it, or choose a different name.`,
-          });
-        }
-      } else {
-        const { data: created, error } = await this.supabase
-          .from("tags").insert({ name: dto.target.name, slug: dto.target.slug }).select("id").single();
-        if (error) {
-          if (error.code === "23505") throw new ConflictException({ code: "SLUG_COLLISION", slug: dto.target.slug, message: `A tag with slug '${dto.target.slug}' already exists.` });
-          throw error;
-        }
-        targetId = created.id;
-      }
-    }
-
-    type MergeRpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: { gamesAffected: number; deletedIds: string[] } | null; error: { message: string } | null }>;
-    const { data: result, error: mergeError } = await (this.supabase.rpc as unknown as MergeRpc)("merge_tags", { p_source_ids: dto.sourceIds, p_target_id: targetId });
-    if (mergeError) throw new InternalServerErrorException(mergeError.message);
-
-    const { data: target } = await this.supabase.from("tags").select("id, name, slug").eq("id", targetId).single();
-
-    return {
-      gamesAffected: result?.gamesAffected ?? 0,
-      deletedIds: result?.deletedIds ?? [],
-      target: target as { id: string; name: string; slug: string },
-    };
   }
 
   private async gamesCountByTag(ids: string[]): Promise<Map<string, number>> {

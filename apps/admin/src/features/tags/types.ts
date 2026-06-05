@@ -18,4 +18,4 @@ export interface TagDeleteResult {
   gamesAffected: number;
 }
 
-export type { BulkDeleteResult, MergeResult, MergeTarget } from "../categories/types";
+export type { BulkDeleteResult } from "../categories/types";

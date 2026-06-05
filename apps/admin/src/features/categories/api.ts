@@ -4,10 +4,10 @@ import type {
   BulkDeleteResult,
   Category,
   CategoryDeleteResult,
+  CategoryImportItem,
   CategoryInput,
   CategoryUpdate,
-  MergeResult,
-  MergeTarget,
+  ImportCategoriesResult,
 } from "./types";
 
 export type { PagedResponse };
@@ -42,10 +42,10 @@ export function deleteCategory(id: string): Promise<CategoryDeleteResult> {
   return apiFetch<CategoryDeleteResult>(`/admin/categories/${id}`, { method: "DELETE" });
 }
 
-export function mergeCategories(sourceIds: string[], target: MergeTarget): Promise<MergeResult> {
-  return apiFetch<MergeResult>("/admin/categories/merge", { method: "POST", json: { sourceIds, target } });
-}
-
 export function bulkDeleteCategories(ids: string[]): Promise<BulkDeleteResult> {
   return apiFetch<BulkDeleteResult>("/admin/categories/bulk-delete", { method: "POST", json: { ids } });
+}
+
+export function importCategories(items: CategoryImportItem[]): Promise<ImportCategoriesResult> {
+  return apiFetch<ImportCategoriesResult>("/admin/categories/import", { method: "POST", json: { items } });
 }

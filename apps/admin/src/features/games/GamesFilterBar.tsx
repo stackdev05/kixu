@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { useCategoryOptions, useTagOptions } from "./hooks";
+import { useCategoryOptions, useCompanyOptions, useTagOptions } from "./hooks";
 import {
   GAME_PROVIDERS,
   GAME_STATUSES,
@@ -66,6 +66,7 @@ export function GamesFilterBar({ filters, columnVisibility }: Props) {
 
   const categories = useCategoryOptions();
   const tags = useTagOptions();
+  const companies = useCompanyOptions();
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -148,6 +149,24 @@ export function GamesFilterBar({ filters, columnVisibility }: Props) {
           {(tags.data ?? []).map((t) => (
             <SelectItem key={t.id} value={t.id}>
               {t.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={params.companyId ?? ALL_VALUE}
+        onValueChange={(v) => set({ companyId: v === ALL_VALUE ? undefined : v })}
+        disabled={companies.isLoading}
+      >
+        <SelectTrigger className="w-[180px]">
+          <SelectValue placeholder="Company" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_VALUE}>All companies</SelectItem>
+          {(companies.data ?? []).map((c) => (
+            <SelectItem key={c.id} value={c.id}>
+              {c.name}
             </SelectItem>
           ))}
         </SelectContent>

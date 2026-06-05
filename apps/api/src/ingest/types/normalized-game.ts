@@ -15,7 +15,6 @@ export type NormalizedGame = {
   mobilePlatforms: ('ios' | 'android')[];
   desktopCompatible: boolean;
   providerPayload: unknown;
-  categoryNames: string[];
   tagNames: string[];
 };
 

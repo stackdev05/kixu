@@ -140,8 +140,6 @@ function inferOrientation(w: number | null, h: number | null): 'landscape' | 'po
 function normalize(item: GameDistributionItem, companyId: string | null): NormalizedGame {
   const width = typeof item.Width === 'number' ? item.Width : null;
   const height = typeof item.Height === 'number' ? item.Height : null;
-  const categories = [...(item.Genres ?? []), ...(item.Gender ?? [])];
-
   return {
     provider: 'gamedistribution',
     providerGameId: item.Id,
@@ -157,7 +155,6 @@ function normalize(item: GameDistributionItem, companyId: string | null): Normal
     mobilePlatforms: parseMobilePlatforms(item['Mobile Ready']),
     desktopCompatible: true,
     providerPayload: item,
-    categoryNames: categories,
-    tagNames: item.Tags ?? [],
+    tagNames: [...(item.Genres ?? []), ...(item.Tags ?? [])],
   };
 }

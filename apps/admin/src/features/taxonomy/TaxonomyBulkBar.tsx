@@ -5,17 +5,20 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
-import type { BulkDeleteResult, MergeResult, MergeTarget } from "../categories/types";
-import { MergeDialog, type MergeItem } from "./MergeDialog";
+import type { BulkDeleteResult } from "../categories/types";
+
+export interface BulkSelectionItem {
+  id: string;
+  name: string;
+  slug: string;
+  gamesCount: number;
+}
 
 interface Props {
   type: "category" | "tag";
-  selectedItems: MergeItem[];
-  allItems: MergeItem[];
+  selectedItems: BulkSelectionItem[];
   onClearSelection: () => void;
-  onMerge: (args: { sourceIds: string[]; target: MergeTarget }) => Promise<MergeResult>;
   onBulkDelete: (ids: string[]) => Promise<BulkDeleteResult>;
-  isMergePending: boolean;
   isDeletePending: boolean;
 }
 
@@ -27,10 +30,8 @@ function buildDeleteToast(result: BulkDeleteResult, noun: string, nounPlural: st
 }
 
 export function TaxonomyBulkBar({
-  type, selectedItems, allItems, onClearSelection,
-  onMerge, onBulkDelete, isMergePending, isDeletePending,
+  type, selectedItems, onClearSelection, onBulkDelete, isDeletePending,
 }: Props) {
-  const [mergeOpen, setMergeOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const noun = type === "category" ? "category" : "tag";
   const nounPlural = type === "category" ? "categories" : "tags";
@@ -69,16 +70,8 @@ export function TaxonomyBulkBar({
           <div className="flex items-center gap-2">
             <Button
               size="sm"
-              disabled={count < 2 || isMergePending || isDeletePending}
-              onClick={() => setMergeOpen(true)}
-            >
-              {isMergePending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-              Merge
-            </Button>
-            <Button
-              size="sm"
               variant="destructive"
-              disabled={isMergePending || isDeletePending}
+              disabled={isDeletePending}
               onClick={() => setDeleteOpen(true)}
             >
               {isDeletePending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
@@ -87,17 +80,6 @@ export function TaxonomyBulkBar({
           </div>
         </div>
       </div>
-
-      <MergeDialog
-        open={mergeOpen}
-        type={type}
-        selectedItems={selectedItems}
-        allItems={allItems}
-        onClose={() => setMergeOpen(false)}
-        onClearSelection={onClearSelection}
-        onMutate={onMerge}
-        isPending={isMergePending}
-      />
 
       <ConfirmDialog
         open={deleteOpen}

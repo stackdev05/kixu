@@ -31,15 +31,14 @@ export interface BulkDeleteResult {
   gamesAffected: number;
 }
 
-export interface MergeTarget {
-  mode: "existing" | "new";
-  id?: string;
-  name?: string;
-  slug?: string;
+export interface CategoryImportItem {
+  slug: string;
+  name: string;
 }
 
-export interface MergeResult {
-  gamesAffected: number;
-  deletedIds: string[];
-  target: { id: string; name: string; slug: string };
+export interface ImportCategoriesResult {
+  created: number;
+  skipped: number;
+  invalid: number;
+  invalidEntries: { index: number; reason: string }[];
 }

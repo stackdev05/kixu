@@ -76,6 +76,117 @@ export type Database = {
         }
         Relationships: []
       }
+      category_tag_mappings: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          is_manual_override: boolean
+          tag_id: string
+          updated_at: string
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          is_manual_override?: boolean
+          tag_id: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          is_manual_override?: boolean
+          tag_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_tag_mappings_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "category_tag_mappings_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: true
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      classification_runs: {
+        Row: {
+          error_message: string | null
+          finished_at: string | null
+          games_classified: number
+          games_processed: number
+          games_unclassified: number
+          id: string
+          kind: string
+          started_at: string
+          status: string
+          tags_mapped: number
+          tags_processed: number
+          tags_skipped: number
+          triggered_by: string | null
+        }
+        Insert: {
+          error_message?: string | null
+          finished_at?: string | null
+          games_classified?: number
+          games_processed?: number
+          games_unclassified?: number
+          id?: string
+          kind: string
+          started_at?: string
+          status?: string
+          tags_mapped?: number
+          tags_processed?: number
+          tags_skipped?: number
+          triggered_by?: string | null
+        }
+        Update: {
+          error_message?: string | null
+          finished_at?: string | null
+          games_classified?: number
+          games_processed?: number
+          games_unclassified?: number
+          id?: string
+          kind?: string
+          started_at?: string
+          status?: string
+          tags_mapped?: number
+          tags_processed?: number
+          tags_skipped?: number
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
+      classification_state: {
+        Row: {
+          categories_count_at_last_mapping: number
+          id: number
+          last_calculation_run_at: string | null
+          last_mapping_generated_at: string | null
+          mappings_count_at_last_calc: number
+        }
+        Insert: {
+          categories_count_at_last_mapping?: number
+          id?: number
+          last_calculation_run_at?: string | null
+          last_mapping_generated_at?: string | null
+          mappings_count_at_last_calc?: number
+        }
+        Update: {
+          categories_count_at_last_mapping?: number
+          id?: number
+          last_calculation_run_at?: string | null
+          last_mapping_generated_at?: string | null
+          mappings_count_at_last_calc?: number
+        }
+        Relationships: []
+      }
       companies: {
         Row: {
           created_at: string
@@ -166,6 +277,7 @@ export type Database = {
       }
       games: {
         Row: {
+          category_id: string | null
           company_id: string | null
           created_at: string
           description: string | null
@@ -190,6 +302,7 @@ export type Database = {
           width: number | null
         }
         Insert: {
+          category_id?: string | null
           company_id?: string | null
           created_at?: string
           description?: string | null
@@ -214,6 +327,7 @@ export type Database = {
           width?: number | null
         }
         Update: {
+          category_id?: string | null
           company_id?: string | null
           created_at?: string
           description?: string | null
@@ -239,6 +353,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "games_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "games_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
@@ -252,16 +373,25 @@ export type Database = {
           category_id: string
           created_at: string
           game_id: string
+          is_manual: boolean
+          is_primary: boolean
+          updated_at: string
         }
         Insert: {
           category_id: string
           created_at?: string
           game_id: string
+          is_manual?: boolean
+          is_primary?: boolean
+          updated_at?: string
         }
         Update: {
           category_id?: string
           created_at?: string
           game_id?: string
+          is_manual?: boolean
+          is_primary?: boolean
+          updated_at?: string
         }
         Relationships: [
           {
@@ -408,6 +538,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      classification_mappings_summary: { Args: never; Returns: Json }
       count_games_by_category_ids: {
         Args: { p_category_ids: string[] }
         Returns: {
@@ -437,14 +568,40 @@ export type Database = {
         Returns: undefined
       }
       is_admin: { Args: { uid: string }; Returns: boolean }
-      merge_categories: {
-        Args: { p_source_ids: string[]; p_target_id: string }
-        Returns: Json
+      list_categories_by_games: {
+        Args: {
+          p_ascending: boolean
+          p_limit: number
+          p_offset: number
+          p_search?: string
+        }
+        Returns: {
+          created_at: string
+          games_count: number
+          id: string
+          name: string
+          slug: string
+          thumbnail_url: string
+          updated_at: string
+        }[]
       }
-      merge_tags: {
-        Args: { p_source_ids: string[]; p_target_id: string }
-        Returns: Json
+      list_tags_by_games: {
+        Args: {
+          p_ascending: boolean
+          p_limit: number
+          p_offset: number
+          p_search?: string
+        }
+        Returns: {
+          created_at: string
+          games_count: number
+          id: string
+          name: string
+          slug: string
+          updated_at: string
+        }[]
       }
+      recalculate_game_categories: { Args: never; Returns: Json }
     }
     Enums: {
       [_ in never]: never

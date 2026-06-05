@@ -22,11 +22,10 @@ import { SortableHeader } from "@/components/SortableHeader";
 
 import { DeleteTagDialog } from "./DeleteTagDialog";
 import { TagFormDialog } from "./TagFormDialog";
-import { useTags, useBulkDeleteTags, useMergeTags, useTagOptions } from "./hooks";
-import type { MergeItem } from "../taxonomy/MergeDialog";
+import { useTags, useBulkDeleteTags } from "./hooks";
 import { useTagsFilters } from "./useTagsFilters";
 import type { Tag } from "./types";
-import { TaxonomyBulkBar } from "../taxonomy/TaxonomyBulkBar";
+import { TaxonomyBulkBar, type BulkSelectionItem } from "../taxonomy/TaxonomyBulkBar";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -38,11 +37,9 @@ export function TagsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Tag | null>(null);
   const [deleting, setDeleting] = useState<Tag | null>(null);
-  const [selectedMap, setSelectedMap] = useState<Map<string, MergeItem>>(new Map());
-  const mergeM = useMergeTags();
+  const [selectedMap, setSelectedMap] = useState<Map<string, BulkSelectionItem>>(new Map());
   const bulkDeleteM = useBulkDeleteTags();
-  const allTagsQ = useTagOptions();
-  const toggleSelected = useCallback((item: MergeItem) => {
+  const toggleSelected = useCallback((item: BulkSelectionItem) => {
     setSelectedMap((prev) => { const n = new Map(prev); if (n.has(item.id)) n.delete(item.id); else n.set(item.id, item); return n; });
   }, []);
   const clearSelection = useCallback(() => setSelectedMap(new Map()), []);
@@ -127,9 +124,18 @@ export function TagsPage() {
       },
       {
         key: "games",
-        header: "Games",
-        headerClassName: "w-36",
-        className: "w-36 tabular-nums text-muted-foreground",
+        header: (
+          <SortableHeader
+            label="Games"
+            sortKey="games_count"
+            active={filters.params.sort}
+            order={filters.params.order}
+            onToggle={(k) => filters.toggleSort(k as import("./useTagsFilters").TagsSortKey)}
+            align="right"
+          />
+        ),
+        headerClassName: "w-36 text-right",
+        className: "w-36 tabular-nums text-right text-muted-foreground",
         cell: (row) => row.gamesCount,
       },
       {
@@ -252,11 +258,8 @@ export function TagsPage() {
       <TaxonomyBulkBar
         type="tag"
         selectedItems={Array.from(selectedMap.values())}
-        allItems={(allTagsQ.data ?? rows).map((r) => ({ id: r.id, name: r.name, slug: r.slug, gamesCount: r.gamesCount }))}
         onClearSelection={clearSelection}
-        onMerge={(args) => mergeM.mutateAsync(args)}
         onBulkDelete={(ids) => bulkDeleteM.mutateAsync(ids)}
-        isMergePending={mergeM.isPending}
         isDeletePending={bulkDeleteM.isPending}
       />
 

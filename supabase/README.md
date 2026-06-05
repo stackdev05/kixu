@@ -22,10 +22,20 @@ supabase/
     ├── 0013_ingest_runs_progress.sql        # adds progress integer to ingest_runs
     ├── 0014_flush_ingest_counters.sql       # flush_ingest_counters RPC (atomic multi-column update)
     ├── 0015_merge_functions.sql             # merge_categories / merge_tags Postgres functions
-    └── 0016_companies_rls.sql               # no-op (RLS + hardening folded into 0012_companies.sql)
+    ├── 0016_companies_rls.sql               # no-op (RLS + hardening folded into 0012_companies.sql)
+    ├── 0017_games_category_direct_fk.sql    # games.category_id direct FK (denormalized primary pointer)
+    ├── 0018_taxonomy_sort_by_games.sql      # list_categories_by_games / list_tags_by_games RPCs
+    ├── 0019_classification_schema.sql       # games_categories join (is_primary/is_manual), category_tag_mappings, classification_runs/state
+    └── 0020_recalculate_function.sql        # recalculate_game_categories() deterministic classifier
 ```
 
 Generated TypeScript types and Supabase client factories live in [`packages/db`](../packages/db) (workspace name: `@kixu/db`).
+
+## API environment variables
+
+The NestJS API (`apps/api`) reads its config from env vars (see `apps/api/.env.example`). In addition to the Supabase vars, the **classification** feature requires:
+
+- `OPENAI_API_KEY` — used by the AI-powered tag→category mapping generator (GPT-4.1). Set this in the API's local `.env` **and** in the Railway environment for the deployed API. The key is never logged or returned in any response.
 
 ## Prerequisites
 

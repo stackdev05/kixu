@@ -188,7 +188,11 @@ function CellValue({ col, row }: { col: ColumnDef; row: GameListItem }) {
       return <span className="text-muted-foreground">{relative(row.createdAt)}</span>;
 
     case "categories":
-      return <CategoryPills items={row.categories} />;
+      return row.category ? (
+        <Badge variant="secondary" className="font-normal">{row.category.name}</Badge>
+      ) : (
+        <span className="text-muted-foreground">—</span>
+      );
 
     case "tags":
       return (
@@ -249,27 +253,6 @@ function providerLabel(provider: string): string {
   return PROVIDER_LABEL[provider as GameProvider] ?? provider;
 }
 
-function CategoryPills({ items }: { items: GameListItem["categories"] }) {
-  if (items.length === 0) {
-    return <span className="text-xs text-muted-foreground">—</span>;
-  }
-  const visible = items.slice(0, 3);
-  const extra = items.length - visible.length;
-  return (
-    <div className="flex flex-wrap items-center gap-1">
-      {visible.map((c) => (
-        <Badge key={c.id} variant="secondary" className="font-normal">
-          {c.name}
-        </Badge>
-      ))}
-      {extra > 0 && (
-        <Badge variant="outline" className="font-normal">
-          +{extra}
-        </Badge>
-      )}
-    </div>
-  );
-}
 
 function relative(iso: string): string {
   try {

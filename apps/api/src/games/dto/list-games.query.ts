@@ -38,6 +38,11 @@ export class ListGamesQueryDto {
   @IsUUID()
   tagId?: string;
 
+  @ApiPropertyOptional({ format: "uuid" })
+  @IsOptional()
+  @IsUUID()
+  companyId?: string;
+
   @ApiPropertyOptional({ enum: SORT_KEYS, default: "updated_at" })
   @IsOptional()
   @IsEnum(SORT_KEYS)

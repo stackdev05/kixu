@@ -4,7 +4,6 @@ import { listCategories } from "@/features/categories/api";
 import { listTags } from "@/features/tags/api";
 
 import {
-  bulkApplyCategories,
   bulkApplyTags,
   bulkDeleteGames,
   bulkSetStatus,
@@ -15,6 +14,7 @@ import {
   updateGame,
   updateGameStatus,
 } from "./api";
+import { apiFetch } from "@/lib/api";
 import type {
   BulkApplyResult,
   BulkDeleteGamesResult,
@@ -115,14 +115,6 @@ export function useBulkApplyTags() {
   });
 }
 
-export function useBulkApplyCategories() {
-  const qc = useQueryClient();
-  return useMutation<BulkApplyResult, Error, { gameIds: string[]; categoryIds: string[] }>({
-    mutationFn: ({ gameIds, categoryIds }) => bulkApplyCategories(gameIds, categoryIds),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['games'] }); },
-  });
-}
-
 export function useDeleteGame() {
   const qc = useQueryClient();
   return useMutation<void, Error, string>({
@@ -136,5 +128,13 @@ export function useBulkDeleteGames() {
   return useMutation<BulkDeleteGamesResult, Error, string[]>({
     mutationFn: (gameIds) => bulkDeleteGames(gameIds),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['games'] }); },
+  });
+}
+
+export function useCompanyOptions() {
+  return useQuery<{ id: string; name: string; provider: string }[]>({
+    queryKey: ["games", "company-options"],
+    queryFn: () => apiFetch<{ id: string; name: string; provider: string }[]>("/admin/games/companies"),
+    staleTime: 5 * 60 * 1000,
   });
 }
