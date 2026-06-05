@@ -1,0 +1,120 @@
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
+
+import { PublicSupabaseService } from "../public-supabase.service";
+import type { GameDetailResponse } from "./dto/game-detail.response";
+import type { PaginatedGamesResponse } from "./dto/game-summary.response";
+import type { ListGamesQueryDto } from "./dto/list-games.query";
+import {
+  DETAIL_FIELDS,
+  SUMMARY_FIELDS,
+  type GameDetailRow,
+  type GameSummaryRow,
+  toDetail,
+  toSummary,
+} from "./game-mapper";
+
+@Injectable()
+export class PublicGamesService {
+  private readonly logger = new Logger(PublicGamesService.name);
+
+  constructor(private readonly db: PublicSupabaseService) {}
+
+  async list(q: ListGamesQueryDto): Promise<PaginatedGamesResponse> {
+    const empty: PaginatedGamesResponse = { data: [], total: 0, page: q.page, limit: q.limit };
+
+    let categoryId: string | undefined;
+    if (q.categorySlug) {
+      categoryId = await this.resolveCategoryId(q.categorySlug);
+      if (!categoryId) return empty;
+    }
+
+    const from = (q.page - 1) * q.limit;
+    const to = from + q.limit - 1;
+    const ascending = false;
+    const sortColumn = q.sort === "newest" ? "created_at" : "play_count";
+
+    let dataQuery = this.db.client
+      .from("games")
+      .select(SUMMARY_FIELDS)
+      .order(sortColumn, { ascending })
+      .order("id", { ascending: true })
+      .range(from, to);
+    dataQuery = this.applyFilters(dataQuery, q.q, categoryId);
+
+    let countQuery = this.db.client
+      .from("games")
+      .select("id", { count: "exact", head: true });
+    countQuery = this.applyFilters(countQuery, q.q, categoryId);
+
+    const [{ data, error }, { count, error: countError }] = await Promise.all([
+      dataQuery,
+      countQuery,
+    ]);
+
+    if (error) {
+      this.logger.error(`public games list failed: ${error.message}`);
+      throw new InternalServerErrorException("Failed to list games");
+    }
+    if (countError) {
+      this.logger.error(`public games count failed: ${countError.message}`);
+      throw new InternalServerErrorException("Failed to count games");
+    }
+
+    const rows = (data ?? []) as unknown as GameSummaryRow[];
+    return {
+      data: rows.map(toSummary),
+      total: count ?? 0,
+      page: q.page,
+      limit: q.limit,
+    };
+  }
+
+  async findBySlug(slug: string): Promise<GameDetailResponse> {
+    const { data, error } = await this.db.client
+      .from("games")
+      .select(DETAIL_FIELDS)
+      .eq("slug", slug)
+      .maybeSingle();
+
+    if (error) {
+      this.logger.error(`public game detail failed: ${error.message}`);
+      throw new InternalServerErrorException("Failed to load game");
+    }
+    if (!data) throw new NotFoundException("Game not found");
+
+    return toDetail(data as unknown as GameDetailRow);
+  }
+
+  private async resolveCategoryId(slug: string): Promise<string | undefined> {
+    const { data, error } = await this.db.client
+      .from("categories")
+      .select("id")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (error) {
+      this.logger.error(`category lookup failed: ${error.message}`);
+      throw new InternalServerErrorException("Failed to resolve category");
+    }
+    return data?.id;
+  }
+
+  private applyFilters<
+    T extends {
+      ilike: (col: string, val: string) => T;
+      eq: (col: string, val: string) => T;
+    },
+  >(query: T, search: string | undefined, categoryId: string | undefined): T {
+    const term = search?.trim();
+    if (term) {
+      const pattern = `%${term.replace(/[%_]/g, (m) => `\\${m}`)}%`;
+      query = query.ilike("title", pattern);
+    }
+    if (categoryId) query = query.eq("category_id", categoryId);
+    return query;
+  }
+}

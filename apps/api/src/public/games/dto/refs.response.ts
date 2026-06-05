@@ -1,0 +1,23 @@
+import { ApiProperty } from "@nestjs/swagger";
+
+export class CategoryRefResponse {
+  @ApiProperty({ format: "uuid", example: "00000000-0000-0000-0000-000000000000" })
+  id!: string;
+
+  @ApiProperty({ example: "puzzle" })
+  slug!: string;
+
+  @ApiProperty({ example: "Puzzle" })
+  name!: string;
+}
+
+export class CompanyRefResponse {
+  @ApiProperty({ format: "uuid", example: "00000000-0000-0000-0000-000000000000" })
+  id!: string;
+
+  @ApiProperty({ example: "acme-studios" })
+  slug!: string;
+
+  @ApiProperty({ example: "Acme Studios" })
+  name!: string;
+}

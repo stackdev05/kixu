@@ -39,6 +39,10 @@ async function setupSwagger(app: INestApplication): Promise<void> {
     .setTitle("Kixu API")
     .setVersion(pkg.version)
     .addBearerAuth()
+    .addBearerAuth(
+      { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+      "optional-bearer",
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

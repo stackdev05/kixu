@@ -7,10 +7,11 @@ import { DashboardModule } from "./dashboard/dashboard.module";
 import { GamesModule } from "./games/games.module";
 import { HealthController } from "./health/health.controller";
 import { IngestModule } from "./ingest/ingest.module";
+import { PublicModule } from "./public/public.module";
 import { TagsModule } from "./tags/tags.module";
 
 @Module({
-  imports: [AuthModule, CategoriesModule, TagsModule, GamesModule, IngestModule, DashboardModule, ClassificationModule],
+  imports: [AuthModule, CategoriesModule, TagsModule, GamesModule, IngestModule, DashboardModule, ClassificationModule, PublicModule],
   controllers: [HealthController],
   providers: [],
 })
