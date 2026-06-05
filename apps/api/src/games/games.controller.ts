@@ -45,7 +45,6 @@ import { UpdateGameDto } from "./dto/update-game.dto";
 import { UpdateGameStatusDto } from "./dto/update-game-status.dto";
 import { BulkStatusDto, BulkStatusResponseDto } from "./dto/bulk-status.dto";
 import {
-  BulkApplyCategoriesDto,
   BulkApplyTagsDto,
   BulkApplyResponseDto,
   BulkDeleteGamesDto,
@@ -110,18 +109,6 @@ export class GamesController {
       throw new BadRequestException({ code: 'BULK_LIMIT_EXCEEDED', max: 500 });
     }
     return this.games.bulkApplyTags(dto);
-  }
-
-  @Post("bulk-apply-categories")
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: "Set a category on multiple games (replaces existing category assignment)." })
-  @ApiOkResponse({ type: BulkApplyResponseDto })
-  @ApiBadRequestResponse({ description: "Validation error or invalid UUIDs." })
-  bulkApplyCategories(@Body() dto: BulkApplyCategoriesDto): Promise<BulkApplyResponseDto> {
-    if (dto.gameIds.length > 500) {
-      throw new BadRequestException({ code: 'BULK_LIMIT_EXCEEDED', max: 500 });
-    }
-    return this.games.bulkApplyCategories(dto);
   }
 
   @Post("bulk-delete")

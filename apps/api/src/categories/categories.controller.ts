@@ -16,8 +16,6 @@ import {
   BulkDeleteDto,
   BulkDeleteResponseDto,
   CategoryDeleteResponse,
-  MergeCategoriesDto,
-  MergeResponseDto,
 } from "./dto/bulk-category.dto";
 import {
   ApiBadRequestResponse,
@@ -43,6 +41,7 @@ import {
 import { CreateCategoryDto } from "./dto/create-category.dto";
 import { UpdateCategoryDto } from "./dto/update-category.dto";
 import { ListCategoriesQueryDto } from "./dto/list-categories.query";
+import { ImportCategoriesDto, ImportCategoriesResponseDto } from "./dto/import-categories.dto";
 
 @ApiTags("admin/categories")
 @ApiBearerAuth()
@@ -66,6 +65,15 @@ export class CategoriesController {
     return this.categories.create(dto);
   }
 
+  @Post("import")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Import categories from a [{ slug, name }] array. Existing slugs are skipped." })
+  @ApiOkResponse({ type: ImportCategoriesResponseDto })
+  @ApiBadRequestResponse({ description: "Body is not a valid array of import entries." })
+  importCategories(@Body() dto: ImportCategoriesDto): Promise<ImportCategoriesResponseDto> {
+    return this.categories.importCategories(dto.items);
+  }
+
   @Post("bulk-delete")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Bulk delete categories. Game links are removed automatically." })
@@ -73,16 +81,6 @@ export class CategoriesController {
   @ApiBadRequestResponse({ description: "Validation error or invalid UUIDs." })
   bulkDelete(@Body() dto: BulkDeleteDto): Promise<BulkDeleteResponseDto> {
     return this.categories.bulkDelete(dto.ids);
-  }
-
-  @Post("merge")
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: "Merge categories into a target." })
-  @ApiOkResponse({ type: MergeResponseDto })
-  @ApiNotFoundResponse({ description: "Target category not found (mode=existing)." })
-  @ApiConflictResponse({ description: "SLUG_COLLISION — target slug already exists elsewhere." })
-  merge(@Body() dto: MergeCategoriesDto): Promise<MergeResponseDto> {
-    return this.categories.merge(dto);
   }
 
   @Patch(":id")

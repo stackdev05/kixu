@@ -68,13 +68,6 @@ export function bulkApplyTags(gameIds: string[], tagIds: string[]): Promise<Bulk
   });
 }
 
-export function bulkApplyCategories(gameIds: string[], categoryIds: string[]): Promise<BulkApplyResult> {
-  return apiFetch<BulkApplyResult>('/admin/games/bulk-apply-categories', {
-    method: 'POST',
-    json: { gameIds, categoryIds },
-  });
-}
-
 export function deleteGame(id: string): Promise<void> {
   return apiFetch<void>(`/admin/games/${id}`, { method: 'DELETE' });
 }

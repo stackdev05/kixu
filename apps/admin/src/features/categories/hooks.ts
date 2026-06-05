@@ -4,8 +4,8 @@ import {
   bulkDeleteCategories,
   createCategory,
   deleteCategory,
+  importCategories,
   listCategories,
-  mergeCategories,
   updateCategory,
   type PagedResponse,
 } from "./api";
@@ -14,10 +14,10 @@ import type {
   BulkDeleteResult,
   Category,
   CategoryDeleteResult,
+  CategoryImportItem,
   CategoryInput,
   CategoryUpdate,
-  MergeResult,
-  MergeTarget,
+  ImportCategoriesResult,
 } from "./types";
 
 export function useCategories(params: CategoriesFilterParams) {
@@ -70,20 +70,20 @@ export function useDeleteCategory() {
   });
 }
 
-export function useMergeCategories() {
+export function useBulkDeleteCategories() {
   const qc = useQueryClient();
-  return useMutation<MergeResult, Error, { sourceIds: string[]; target: MergeTarget }>({
-    mutationFn: ({ sourceIds, target }) => mergeCategories(sourceIds, target),
+  return useMutation<BulkDeleteResult, Error, string[]>({
+    mutationFn: (ids) => bulkDeleteCategories(ids),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["categories"] });
     },
   });
 }
 
-export function useBulkDeleteCategories() {
+export function useImportCategories() {
   const qc = useQueryClient();
-  return useMutation<BulkDeleteResult, Error, string[]>({
-    mutationFn: (ids) => bulkDeleteCategories(ids),
+  return useMutation<ImportCategoriesResult, Error, CategoryImportItem[]>({
+    mutationFn: (items) => importCategories(items),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["categories"] });
     },

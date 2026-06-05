@@ -13,20 +13,8 @@ export class BulkApplyTagsDto {
   tagIds!: string[];
 }
 
-export class BulkApplyCategoriesDto {
-  @ApiProperty({ type: [String] })
-  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(500)
-  @IsUUID('all', { each: true })
-  gameIds!: string[];
-
-  @ApiProperty({ type: [String] })
-  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(200)
-  @IsUUID('all', { each: true })
-  categoryIds!: string[];
-}
-
 export class BulkApplyResponseDto {
-  @ApiProperty({ example: 42, description: "Number of new game-tag links created, or games updated." })
+  @ApiProperty({ example: 42, description: "Number of new game-tag links created." })
   applied!: number;
 }
 

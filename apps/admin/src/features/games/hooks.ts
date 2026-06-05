@@ -4,7 +4,6 @@ import { listCategories } from "@/features/categories/api";
 import { listTags } from "@/features/tags/api";
 
 import {
-  bulkApplyCategories,
   bulkApplyTags,
   bulkDeleteGames,
   bulkSetStatus,
@@ -112,14 +111,6 @@ export function useBulkApplyTags() {
   const qc = useQueryClient();
   return useMutation<BulkApplyResult, Error, { gameIds: string[]; tagIds: string[] }>({
     mutationFn: ({ gameIds, tagIds }) => bulkApplyTags(gameIds, tagIds),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['games'] }); },
-  });
-}
-
-export function useBulkApplyCategories() {
-  const qc = useQueryClient();
-  return useMutation<BulkApplyResult, Error, { gameIds: string[]; categoryIds: string[] }>({
-    mutationFn: ({ gameIds, categoryIds }) => bulkApplyCategories(gameIds, categoryIds),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['games'] }); },
   });
 }

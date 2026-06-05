@@ -5,6 +5,7 @@ import { TopLoadingBar } from "@/components/TopLoadingBar";
 import { Sidebar } from "@/layout/Sidebar";
 import { TopBar } from "@/layout/TopBar";
 import { Categories } from "@/pages/Categories";
+import { Classification } from "@/pages/Classification";
 import { Dashboard } from "@/pages/Dashboard";
 import { Games } from "@/pages/Games";
 import { Ingest } from "@/pages/Ingest";
@@ -26,6 +27,7 @@ export function AdminLayout() {
             <Route path="games/:id" element={<GameFormPage mode="edit" />} />
             <Route path="categories" element={<Categories />} />
             <Route path="tags" element={<Tags />} />
+            <Route path="classification" element={<Classification />} />
             <Route path="ingest" element={<Ingest />} />
           </Routes>
         </main>

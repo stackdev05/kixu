@@ -1,8 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { bulkDeleteTags, createTag, deleteTag, listTags, mergeTags, updateTag, type PagedResponse } from "./api";
+import { bulkDeleteTags, createTag, deleteTag, listTags, updateTag, type PagedResponse } from "./api";
 import type { TagsFilterParams } from "./useTagsFilters";
-import type { BulkDeleteResult, MergeResult, MergeTarget, Tag, TagDeleteResult, TagInput, TagUpdate } from "./types";
+import type { BulkDeleteResult, Tag, TagDeleteResult, TagInput, TagUpdate } from "./types";
 
 export function useTags(params: TagsFilterParams) {
   return useQuery<PagedResponse<Tag>>({
@@ -53,15 +53,6 @@ export function useDeleteTag() {
   });
 }
 
-export function useMergeTags() {
-  const qc = useQueryClient();
-  return useMutation<MergeResult, Error, { sourceIds: string[]; target: MergeTarget }>({
-    mutationFn: ({ sourceIds, target }) => mergeTags(sourceIds, target),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["tags"] });
-    },
-  });
-}
 
 export function useBulkDeleteTags() {
   const qc = useQueryClient();

@@ -40,8 +40,6 @@ import { ListTagsQueryDto } from "./dto/list-tags.query";
 import {
   BulkDeleteDto,
   BulkDeleteResponseDto,
-  MergeResponseDto,
-  MergeTagsDto,
 } from "../categories/dto/bulk-category.dto";
 
 @ApiTags("admin/tags")
@@ -75,15 +73,6 @@ export class TagsController {
     return this.tags.bulkDelete(dto.ids);
   }
 
-  @Post("merge")
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: "Merge tags into a target." })
-  @ApiOkResponse({ type: MergeResponseDto })
-  @ApiNotFoundResponse({ description: "Target tag not found (mode=existing)." })
-  @ApiConflictResponse({ description: "SLUG_COLLISION — target slug already exists elsewhere." })
-  merge(@Body() dto: MergeTagsDto): Promise<MergeResponseDto> {
-    return this.tags.merge(dto);
-  }
 
   @Patch(":id")
   @ApiOperation({ summary: "Update an existing tag." })
