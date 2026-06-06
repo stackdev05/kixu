@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Portal theme: single dark variant, intentionally separate from the admin app. */
+@layer base {
+  :root {
+    --background: 240 6% 7%;
+    --foreground: 240 40% 97%;
+    --card: 240 16% 12%;
+    --card-foreground: 240 40% 97%;
+    --popover: 240 16% 12%;
+    --popover-foreground: 240 40% 97%;
+    --primary: 52 99% 50%;
+    --primary-foreground: 240 6% 7%;
+    --secondary: 240 12% 18%;
+    --secondary-foreground: 240 40% 97%;
+    --muted: 240 12% 18%;
+    --muted-foreground: 240 20% 57%;
+    --accent: 52 99% 50%;
+    --accent-foreground: 240 6% 7%;
+    --destructive: 354 100% 64%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 18% 22%;
+    --input: 240 18% 22%;
+    --ring: 52 99% 50%;
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-nunito), system-ui, sans-serif;
+  }
+}
