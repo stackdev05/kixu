@@ -1,9 +1,12 @@
-import { EmptyState } from "@/components/ui/EmptyState";
+import { PortalHeader } from "@/components/layout/PortalHeader";
+import { Mosaic } from "@/components/mosaic/Mosaic";
+import { sampleFullLandingLayout } from "@/lib/mosaic/sample-layout";
 
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center px-6">
-      <EmptyState title="Landing page coming soon" description="The game mosaic will live here." />
-    </div>
+    <>
+      <PortalHeader />
+      <Mosaic items={sampleFullLandingLayout} />
+    </>
   );
 }
