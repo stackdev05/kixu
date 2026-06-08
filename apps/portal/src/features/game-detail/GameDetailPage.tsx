@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { CategoryTileLg } from "@/components/mosaic/CategoryTileLg";
+import { CategoryTile } from "@/components/mosaic/CategoryTile";
 import { GameTile } from "@/components/mosaic/GameTile";
 import { NavPillSpacer } from "@/components/mosaic/NavPillSpacer";
 import { recordPlay } from "@/lib/api";
@@ -272,7 +272,7 @@ export function GameDetailPage({ game, recommendations }: Props) {
 
         {layoutItems.map((item) =>
           item.content.type === "category" ? (
-            <CategoryTileLg key={item.id} content={item.content} size={item.size} />
+            <CategoryTile key={item.id} content={item.content} size={item.size} />
           ) : (
             <GameTile key={item.id} content={item.content} size={item.size} />
           ),

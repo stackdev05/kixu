@@ -8,12 +8,7 @@ type Props = {
   size: TileSize;
 };
 
-const HERO_SIZE_CLASS: Record<"md" | "lg", string> = {
-  md: "kixu-tile-md",
-  lg: "kixu-tile-lg",
-};
-
-export function CategoryTileLg({ content, size }: Props) {
+export function CategoryTile({ content, size }: Props) {
   const href = `/categories/${content.slug}`;
 
   if (size === "sm") {
@@ -34,7 +29,7 @@ export function CategoryTileLg({ content, size }: Props) {
   }
 
   return (
-    <Link href={href} className={`kixu-catcard-lg ${HERO_SIZE_CLASS[size]}`}>
+    <Link href={href} className="kixu-catcard-lg kixu-tile-md">
       {content.thumbnail && (
         <Image
           src={content.thumbnail}

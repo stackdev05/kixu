@@ -46,7 +46,7 @@ export const sampleLandingCategories: LayoutItem[] = [
     type: "category",
     id: `cat-${i}`,
     slug: name.toLowerCase(),
-    name: name.toUpperCase()+` Games`,
+    name: name.toUpperCase(),
     thumbnail: PLACEHOLDER_CATEGORY(name),
     gamesCount: 100 + i * 10,
   },
