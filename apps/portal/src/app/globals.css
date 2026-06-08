@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Portal theme: single dark variant, intentionally separate from the admin app. */
+/* Theme — single dark variant, kept separate from the admin app. */
 @layer base {
   :root {
     --background: 240 6% 7%;
@@ -38,11 +38,13 @@
   }
 }
 
-/* Mosaic: fixed 94px cells, column count varies per breakpoint, dense flow. */
+/* === Mosaic grid === */
+/* Fixed 94px cells; the column count steps up per breakpoint and CSS dense flow packs them. */
 :root {
   --cell-size: 94px;
   --cell-spacing: 16px;
   --grid-cols: 3;
+  --content-width: calc(var(--grid-cols) * var(--cell-size) + (var(--grid-cols) - 1) * var(--cell-spacing));
   --shadow-mid: 0px 7px 10px 4px rgba(0, 0, 0, 0.4);
   --shadow-hover: 0px 12px 16px 8px rgba(0, 0, 0, 0.5);
   --bezier: cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -74,7 +76,15 @@
   border-radius: 16px;
 }
 
-/* sm tile = default 1×1, no class needed. */
+/* Content blocks (footer, info card) align to the grid width. */
+.kixu-page-width {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Tile spans (sm = the default 1×1, so it needs no class). */
 .kixu-tile-md { grid-column: span 2; grid-row: span 2; }
 .kixu-tile-lg { grid-column: span 3; grid-row: span 3; }
 
@@ -86,6 +96,7 @@
   }
 }
 
+/* === Nav pill === */
 .kixu-nav-pill-spacer {
   visibility: hidden;
   pointer-events: none;
@@ -140,6 +151,7 @@
   background: rgba(255, 255, 255, 0.04);
 }
 
+/* === Game tile === */
 .kixu-tile {
   position: relative;
   overflow: hidden;
@@ -159,7 +171,7 @@
   }
 
   .kixu-tile::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 50%);
@@ -190,16 +202,17 @@
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 8px;
+  padding: 24px 8px 8px;
   z-index: 6;
   font-size: 12px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.2;
   color: white;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
   overflow: hidden;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 65%, transparent 100%);
 }
 
 @media (hover: none) {
@@ -208,6 +221,7 @@
   }
 }
 
+/* === Category cards === */
 .kixu-catcard-lg {
   background: hsl(var(--card));
   box-shadow: var(--shadow-mid);
@@ -233,15 +247,15 @@
 }
 
 .kixu-catcard-lg-label {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 16px;
+  line-height: 20px;
   letter-spacing: 0.3px;
   text-transform: uppercase;
   color: hsl(var(--foreground));
 }
 
-/* Wide category card (size sm): 2 cols × 1 row, image then name. */
+/* Wide card (size sm): 2 cols × 1 row, image then name. */
 .kixu-catcard-wide {
   grid-column: span 2;
   grid-row: span 1;
@@ -270,7 +284,7 @@
 }
 
 .kixu-catcard-wide-label {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.3px;
   text-transform: uppercase;
@@ -293,5 +307,424 @@
   .kixu-catcard-lg-image {
     width: 70px;
     height: 70px;
+  }
+}
+
+/* === Game detail player === */
+/* The player cell spans multiple grid cells; its size scales with the column count,
+   leaving the nav-pill spacer in column 1 and a related-games strip on the right. */
+.kixu-game-player-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  grid-row: span 3;
+  aspect-ratio: auto;
+  background: hsl(var(--card));
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-mid);
+}
+
+@media (min-width: 691px) { /* 6 cols */
+  .kixu-game-player-cell { grid-row: span 4; }
+}
+
+@media (min-width: 771px) { /* 7 cols */
+  .kixu-game-player-cell { grid-column: 1 / span 7; }
+}
+
+@media (min-width: 991px) { /* 9 cols */
+  .kixu-game-player-cell { grid-column: 1 / span 8; grid-row: span 5; }
+}
+
+@media (min-width: 1211px) { /* 11–12 cols */
+  .kixu-game-player-cell { grid-column: 2 / span 8; }
+}
+
+@media (min-width: 1541px) { /* 14 cols */
+  .kixu-game-player-cell { grid-column: 2 / span 10; grid-row: span 7; }
+}
+
+@media (min-width: 1871px) { /* 17 cols */
+  .kixu-game-player-cell { grid-column: 2 / span 13; grid-row: span 8; }
+}
+
+.kixu-game-player-cell.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  border-radius: 0;
+  aspect-ratio: auto !important;
+  grid-column: auto;
+  grid-row: auto;
+}
+
+body.has-fullscreen-game {
+  overflow: hidden;
+}
+
+.kixu-game-player-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.kixu-game-player-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.kixu-game-player-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.kixu-game-player-bar-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.kixu-game-player-bar-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.kixu-game-player-bar-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kixu-game-player-bar-subtitle {
+  font-size: 11px;
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kixu-game-player-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.kixu-game-player-bar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transition: background 150ms var(--bezier), color 150ms var(--bezier);
+}
+
+.kixu-game-player-bar-button:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: hsl(var(--foreground));
+}
+
+.kixu-game-player-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.kixu-game-player-overlay-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(14px) brightness(0.55);
+  transform: scale(1.12);
+  z-index: 1;
+}
+
+.kixu-game-player-overlay-gradient {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 2;
+}
+
+.kixu-game-player-overlay-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.kixu-game-player-overlay-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  box-shadow: var(--shadow-mid);
+  animation: kixu-thumb-in 500ms var(--bezier) both;
+}
+
+.kixu-game-player-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  cursor: pointer;
+  transition: background 150ms var(--bezier);
+}
+
+.kixu-game-player-close:hover {
+  background: rgba(0, 0, 0, 0.85);
+  color: hsl(var(--primary));
+}
+
+.kixu-game-player-play-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: none;
+  border-radius: 12px;
+  padding: 16px 32px;
+  font-family: var(--font-nunito);
+  font-size: 18px;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 150ms var(--bezier);
+  box-shadow: 0 0 24px rgba(254, 229, 0, 0.4);
+}
+
+.kixu-game-player-play-button:hover {
+  transform: scale(1.05);
+}
+
+.kixu-floating-back-to-game {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: none;
+  border-radius: 999px;
+  padding: 12px 20px;
+  font-family: var(--font-nunito);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-mid);
+  transition: transform 150ms var(--bezier);
+}
+
+.kixu-floating-back-to-game:hover {
+  transform: scale(1.05);
+}
+
+/* === Game info card === */
+.kixu-game-info-card {
+  background: hsl(var(--card));
+  border-radius: 16px;
+  padding: 24px;
+  margin: 32px auto 0;
+  display: grid;
+  gap: 24px;
+  max-width: var(--content-width);
+  box-shadow: var(--shadow-mid);
+}
+
+@media (min-width: 771px) {
+  .kixu-game-info-card {
+    grid-template-columns: 1fr 280px;
+    gap: 32px;
+  }
+}
+
+.kixu-game-info-card-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  align-self: start;
+}
+
+.kixu-game-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.kixu-game-breadcrumb a {
+  color: hsl(var(--muted-foreground));
+  transition: color 150ms var(--bezier);
+}
+
+.kixu-game-breadcrumb a:hover {
+  color: hsl(var(--foreground));
+}
+
+.kixu-game-breadcrumb-current {
+  color: hsl(var(--foreground));
+}
+
+.kixu-game-breadcrumb-sep {
+  opacity: 0.5;
+}
+
+.kixu-game-info-card-title {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 6px;
+}
+
+.kixu-game-info-card-byline {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+}
+
+.kixu-game-info-card-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.kixu-game-info-card-rating svg {
+  color: hsl(var(--primary));
+}
+
+.kixu-game-info-card-description {
+  font-size: 15px;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  white-space: pre-wrap;
+}
+
+.kixu-game-faq {
+  margin-top: 20px;
+}
+
+.kixu-game-info-card-section-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.kixu-game-info-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.kixu-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--primary));
+  color: hsl(var(--primary));
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  transition: background 150ms var(--bezier);
+}
+
+.kixu-tag-pill:hover {
+  background: rgba(254, 229, 0, 0.1);
+}
+
+/* === Thumbnail shine — diagonal light sweep, shared by the player and info-card thumbs. === */
+.kixu-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.kixu-shine img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kixu-shine::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(135deg, transparent 44%, rgba(255, 255, 255, 0.45) 50%, transparent 56%);
+  pointer-events: none;
+  animation: kixu-thumb-shine 4s ease-in-out infinite;
+}
+
+@keyframes kixu-thumb-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes kixu-thumb-shine {
+  0% { transform: translate(-60%, -60%); opacity: 0; }
+  15% { opacity: 1; }
+  50% { opacity: 1; }
+  100% { transform: translate(60%, 60%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kixu-shine::after,
+  .kixu-game-player-overlay-thumb {
+    animation: none;
   }
 }

@@ -53,7 +53,7 @@ const LEGAL_LINKS: FooterLink[] = [
 export function PortalFooter() {
   return (
     <footer className="mt-16 bg-card text-card-foreground">
-      <div className="mx-auto flex max-w-7xl flex-col gap-12 px-8 py-12 md:flex-row md:justify-between">
+      <div className="kixu-page-width flex flex-col gap-12 px-8 py-12 md:flex-row md:justify-between">
         <div className="flex flex-col gap-5">
           <Link href="/" className="text-2xl font-extrabold lowercase tracking-tight text-foreground">
             kixu
@@ -95,7 +95,7 @@ export function PortalFooter() {
       </div>
 
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-8 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="kixu-page-width flex flex-col gap-4 px-8 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Playsic Inc. All rights reserved.</p>
           <div className="flex flex-wrap gap-6">
             {LEGAL_LINKS.map((link) => (

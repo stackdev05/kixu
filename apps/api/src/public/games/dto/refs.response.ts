@@ -9,6 +9,9 @@ export class CategoryRefResponse {
 
   @ApiProperty({ example: "Puzzle" })
   name!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  thumbnail!: string | null;
 }
 
 export class CompanyRefResponse {

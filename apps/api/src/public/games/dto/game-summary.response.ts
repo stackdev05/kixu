@@ -33,6 +33,9 @@ export class GameSummaryResponse {
   @ApiProperty({ type: CategoryRefResponse, nullable: true })
   primaryCategory!: CategoryRefResponse | null;
 
+  @ApiProperty({ type: [CategoryRefResponse] })
+  secondaryCategories!: CategoryRefResponse[];
+
   @ApiProperty({ type: CompanyRefResponse, nullable: true })
   company!: CompanyRefResponse | null;
 

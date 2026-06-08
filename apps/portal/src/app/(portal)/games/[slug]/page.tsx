@@ -1,9 +1,54 @@
-import { EmptyState } from "@/components/ui/EmptyState";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
-export default function GameDetailPage({ params }: { params: { slug: string } }) {
+import { PortalHeader } from "@/components/layout/PortalHeader";
+import { GameDetailPage } from "@/features/game-detail/GameDetailPage";
+import { getGame, getGames } from "@/lib/api";
+
+export const revalidate = 300;
+export const dynamicParams = true;
+
+type Props = {
+  params: { slug: string };
+};
+
+export function generateStaticParams() {
+  return [];
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  try {
+    const game = await getGame(params.slug);
+    return {
+      title: `${game.title} - Kixu`,
+      description: game.description ?? "Play free games on Kixu.",
+      openGraph: {
+        title: game.title,
+        description: game.description ?? "",
+        images: game.thumbnailUrl ? [game.thumbnailUrl] : [],
+      },
+    };
+  } catch {
+    return { title: "Game - Kixu" };
+  }
+}
+
+export default async function Page({ params }: Props) {
+  const game = await getGame(params.slug).catch(() => null);
+  if (!game) notFound();
+
+  const recommendationsRes = await getGames({
+    categorySlug: game.primaryCategory?.slug,
+    sort: "popular",
+    limit: 50,
+  }).catch(() => ({ data: [] }));
+
+  const recommendations = recommendationsRes.data.filter((g) => g.id !== game.id);
+
   return (
-    <div className="flex min-h-screen items-center justify-center px-6">
-      <EmptyState title={`Game detail: ${params.slug}`} description="Game player and details coming soon." />
-    </div>
+    <>
+      <PortalHeader />
+      <GameDetailPage game={game} recommendations={recommendations} />
+    </>
   );
 }

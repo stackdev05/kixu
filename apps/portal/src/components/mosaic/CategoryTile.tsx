@@ -28,7 +28,7 @@ export function CategoryTileLg({ content, size }: Props) {
             className="kixu-catcard-wide-image"
           />
         )}
-        <span className="kixu-catcard-wide-label">{content.name}</span>
+        <span className="kixu-catcard-wide-label">{content.name} Games</span>
       </Link>
     );
   }
@@ -44,7 +44,7 @@ export function CategoryTileLg({ content, size }: Props) {
           className="kixu-catcard-lg-image"
         />
       )}
-      <span className="kixu-catcard-lg-label">{content.name}</span>
+      <span className="kixu-catcard-lg-label">{content.name} Games</span>
     </Link>
   );
 }

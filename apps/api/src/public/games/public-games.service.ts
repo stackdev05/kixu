@@ -9,6 +9,7 @@ import { PublicSupabaseService } from "../public-supabase.service";
 import type { GameDetailResponse } from "./dto/game-detail.response";
 import type { PaginatedGamesResponse } from "./dto/game-summary.response";
 import type { ListGamesQueryDto } from "./dto/list-games.query";
+import type { CategoryRefResponse } from "./dto/refs.response";
 import {
   DETAIL_FIELDS,
   SUMMARY_FIELDS,
@@ -66,6 +67,9 @@ export class PublicGamesService {
     }
 
     const rows = (data ?? []) as unknown as GameSummaryRow[];
+    const secondaryByGame = await this.loadSecondaryCategories(rows.map((r) => r.id));
+    for (const row of rows) row.secondaryCategories = secondaryByGame.get(row.id) ?? [];
+
     return {
       data: rows.map(toSummary),
       total: count ?? 0,
@@ -87,7 +91,45 @@ export class PublicGamesService {
     }
     if (!data) throw new NotFoundException("Game not found");
 
-    return toDetail(data as unknown as GameDetailRow);
+    const row = data as unknown as GameDetailRow;
+    const secondaryByGame = await this.loadSecondaryCategories([row.id]);
+    row.secondaryCategories = secondaryByGame.get(row.id) ?? [];
+
+    return toDetail(row);
+  }
+
+  /** Non-primary categories per game, keyed by game id, each list sorted by name. */
+  private async loadSecondaryCategories(
+    gameIds: string[],
+  ): Promise<Map<string, CategoryRefResponse[]>> {
+    const byGame = new Map<string, CategoryRefResponse[]>();
+    if (gameIds.length === 0) return byGame;
+
+    const { data, error } = await this.db.client
+      .from("games_categories")
+      .select("game_id, category:categories(id, slug, name, thumbnail:thumbnail_url)")
+      .in("game_id", gameIds)
+      .eq("is_primary", false);
+
+    if (error) {
+      this.logger.error(`secondary categories load failed: ${error.message}`);
+      throw new InternalServerErrorException("Failed to load categories");
+    }
+
+    for (const row of (data ?? []) as Array<{
+      game_id: string;
+      category: CategoryRefResponse | null;
+    }>) {
+      if (!row.category) continue;
+      const list = byGame.get(row.game_id) ?? [];
+      list.push(row.category);
+      byGame.set(row.game_id, list);
+    }
+
+    for (const list of byGame.values()) {
+      list.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return byGame;
   }
 
   private async resolveCategoryId(slug: string): Promise<string | undefined> {
