@@ -1,6 +1,6 @@
 import type { LayoutItem } from "@/lib/mosaic/types";
 
-import { CategoryTileLg } from "./CategoryTileLg";
+import { CategoryTile } from "./CategoryTile";
 import { GameTile } from "./GameTile";
 import { NavPillSpacer } from "./NavPillSpacer";
 
@@ -20,7 +20,7 @@ export function Mosaic({ items, showHeaderSpacer = true }: Props) {
 
 function renderItem(item: LayoutItem) {
   if (item.content.type === "category") {
-    return <CategoryTileLg key={item.id} content={item.content} size={item.size} />;
+    return <CategoryTile key={item.id} content={item.content} size={item.size} />;
   }
   return <GameTile key={item.id} content={item.content} size={item.size} />;
 }

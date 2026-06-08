@@ -30,8 +30,18 @@ export class GameSummaryResponse {
   @ApiProperty({ type: String, nullable: true, example: "landscape" })
   orientation!: string | null;
 
-  @ApiProperty({ type: CategoryRefResponse, nullable: true })
+  @ApiProperty({
+    type: CategoryRefResponse,
+    nullable: true,
+    description: "Primary category, or null if uncategorized.",
+  })
   primaryCategory!: CategoryRefResponse | null;
+
+  @ApiProperty({
+    type: [CategoryRefResponse],
+    description: "Non-primary categories, sorted by name.",
+  })
+  secondaryCategories!: CategoryRefResponse[];
 
   @ApiProperty({ type: CompanyRefResponse, nullable: true })
   company!: CompanyRefResponse | null;

@@ -2,6 +2,7 @@ export interface CategoryRef {
   id: string;
   slug: string;
   name: string;
+  thumbnail: string | null;
 }
 
 export interface CompanyRef {
@@ -21,6 +22,7 @@ export interface GameSummary {
   desktopCompatible: boolean;
   orientation: string | null;
   primaryCategory: CategoryRef | null;
+  secondaryCategories: CategoryRef[];
   company: CompanyRef | null;
   createdAt: string;
 }
