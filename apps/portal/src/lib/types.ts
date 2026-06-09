@@ -42,6 +42,10 @@ export interface CategorySummary {
   gamesCount: number;
 }
 
+export interface CategoryDetail extends CategorySummary {
+  relatedCategories: CategorySummary[];
+}
+
 export interface PaginatedResponse<T> {
   data: T[];
   total: number;

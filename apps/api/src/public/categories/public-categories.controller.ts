@@ -6,7 +6,11 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 
-import { CategoryNotFoundResponse, CategoryResponse } from "./dto/category.response";
+import {
+  CategoryDetailResponse,
+  CategoryNotFoundResponse,
+  CategoryResponse,
+} from "./dto/category.response";
 import { PublicCategoriesService } from "./public-categories.service";
 
 @ApiTags("public-categories")
@@ -22,10 +26,10 @@ export class PublicCategoriesController {
   }
 
   @Get(":slug")
-  @ApiOperation({ summary: "Get a single category by slug." })
-  @ApiOkResponse({ type: CategoryResponse })
+  @ApiOperation({ summary: "Get a single category by slug, including related categories." })
+  @ApiOkResponse({ type: CategoryDetailResponse })
   @ApiNotFoundResponse({ type: CategoryNotFoundResponse })
-  findOne(@Param("slug") slug: string): Promise<CategoryResponse> {
+  findOne(@Param("slug") slug: string): Promise<CategoryDetailResponse> {
     return this.categories.findBySlug(slug);
   }
 }
