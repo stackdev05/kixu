@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 import type {
+  CategoryDetail,
   CategorySummary,
   GameDetail,
   GameSummary,
@@ -108,8 +109,8 @@ export function getCategories(): Promise<CategorySummary[]> {
   return apiFetch<CategorySummary[]>("/categories");
 }
 
-export function getCategory(slug: string): Promise<CategorySummary> {
-  return apiFetch<CategorySummary>(`/categories/${encodeURIComponent(slug)}`);
+export function getCategory(slug: string): Promise<CategoryDetail> {
+  return apiFetch<CategoryDetail>(`/categories/${encodeURIComponent(slug)}`);
 }
 
 export async function recordPlay(gameSlug: string): Promise<void> {

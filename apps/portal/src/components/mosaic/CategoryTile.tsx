@@ -14,6 +14,7 @@ export function CategoryTile({ content, size }: Props) {
   if (size === "sm") {
     return (
       <Link href={href} className="kixu-catcard-wide">
+        <span className="kixu-catcard-wide-label">{content.name} Games</span>
         {content.thumbnail && (
           <Image
             src={content.thumbnail}
@@ -23,7 +24,6 @@ export function CategoryTile({ content, size }: Props) {
             className="kixu-catcard-wide-image"
           />
         )}
-        <span className="kixu-catcard-wide-label">{content.name} Games</span>
       </Link>
     );
   }

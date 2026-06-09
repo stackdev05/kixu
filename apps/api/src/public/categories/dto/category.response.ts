@@ -17,6 +17,14 @@ export class CategoryResponse {
   gamesCount!: number;
 }
 
+export class CategoryDetailResponse extends CategoryResponse {
+  @ApiProperty({
+    type: [CategoryResponse],
+    description: "Categories that co-occur with this one, ranked by shared games.",
+  })
+  relatedCategories!: CategoryResponse[];
+}
+
 export class CategoryNotFoundResponse {
   @ApiProperty({ example: 404 })
   statusCode!: number;

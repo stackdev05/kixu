@@ -563,6 +563,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      get_related_categories: {
+        Args: { p_category_id: string; p_limit?: number }
+        Returns: {
+          games_count: number
+          id: string
+          name: string
+          slug: string
+          thumbnail: string
+        }[]
+      }
       increment_ingest_counter: {
         Args: { p_amount: number; p_col: string; p_run_id: string }
         Returns: undefined

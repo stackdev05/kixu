@@ -5,8 +5,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { CategoryTile } from "@/components/mosaic/CategoryTile";
-import { GameTile } from "@/components/mosaic/GameTile";
+import { MosaicItem } from "@/components/mosaic/MosaicItem";
 import { NavPillSpacer } from "@/components/mosaic/NavPillSpacer";
 import { recordPlay } from "@/lib/api";
 import { autoFillSize } from "@/lib/mosaic/auto-fill-size";
@@ -16,6 +15,7 @@ import type { CategoryRef, GameDetail, GameSummary } from "@/lib/types";
 import { GameInfoCard } from "./GameInfoCard";
 
 const MOBILE_BREAKPOINT = 771;
+const SM_TAIL = 10;
 
 type Props = {
   game: GameDetail;
@@ -59,11 +59,13 @@ function buildLayout(
   const items: LayoutItem[] = [];
   let position = 35;
 
-  for (const rec of recommendations) {
+  // The last SM_TAIL recommendations are forced to sm so the bottom rows pack flush.
+  recommendations.forEach((rec, index) => {
+    const forceSm = index >= recommendations.length - SM_TAIL;
     items.push({
       id: `rec-${rec.id}`,
       position,
-      size: autoFillSize(position),
+      size: forceSm ? "sm" : autoFillSize(position),
       content: {
         type: "game",
         id: rec.id,
@@ -74,7 +76,7 @@ function buildLayout(
       },
     });
     position++;
-  }
+  });
 
   for (const cat of similarCategories) {
     items.push({
@@ -188,23 +190,13 @@ export function GameDetailPage({ game, recommendations }: Props) {
         <div ref={playerRef} className={playerCellClass}>
           <div className="kixu-game-player-stage">
             {isPlaying ? (
-              <>
-                <iframe
-                  src={game.embedUrl}
-                  className="kixu-game-player-iframe"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; gamepad"
-                  sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                  title={game.title}
-                />
-                <button
-                  type="button"
-                  className="kixu-game-player-close"
-                  onClick={handleClose}
-                  aria-label="Close game"
-                >
-                  <X size={18} />
-                </button>
-              </>
+              <iframe
+                src={game.embedUrl}
+                className="kixu-game-player-iframe"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; gamepad"
+                sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                title={game.title}
+              />
             ) : (
               <div className="kixu-game-player-overlay">
                 {game.thumbnailUrl && (
@@ -266,17 +258,23 @@ export function GameDetailPage({ game, recommendations }: Props) {
               >
                 {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
               </button>
+              {isPlaying && (
+                <button
+                  type="button"
+                  className="kixu-game-player-bar-button"
+                  aria-label="Close game"
+                  onClick={handleClose}
+                >
+                  <X size={18} />
+                </button>
+              )}
             </div>
           </div>
         </div>
 
-        {layoutItems.map((item) =>
-          item.content.type === "category" ? (
-            <CategoryTile key={item.id} content={item.content} size={item.size} />
-          ) : (
-            <GameTile key={item.id} content={item.content} size={item.size} />
-          ),
-        )}
+        {layoutItems.map((item) => (
+          <MosaicItem key={item.id} item={item} />
+        ))}
       </div>
 
       <GameInfoCard game={game} similarCategories={similarCategories} />

@@ -6,7 +6,9 @@ import {
 } from "@nestjs/common";
 
 import { PublicSupabaseService } from "../public-supabase.service";
-import type { CategoryResponse } from "./dto/category.response";
+import type { CategoryDetailResponse, CategoryResponse } from "./dto/category.response";
+
+const RELATED_CATEGORIES_LIMIT = 20;
 
 interface CategoryRow {
   id: string;
@@ -37,7 +39,7 @@ export class PublicCategoriesService {
     return rows.map((row, i) => this.toResponse(row, counts[i] ?? 0));
   }
 
-  async findBySlug(slug: string): Promise<CategoryResponse> {
+  async findBySlug(slug: string): Promise<CategoryDetailResponse> {
     const { data, error } = await this.db.client
       .from("categories")
       .select("id, slug, name, thumbnail_url")
@@ -51,7 +53,33 @@ export class PublicCategoriesService {
     if (!data) throw new NotFoundException("Category not found");
 
     const row = data as CategoryRow;
-    return this.toResponse(row, await this.countGames(row.id));
+    const [gamesCount, relatedCategories] = await Promise.all([
+      this.countGames(row.id),
+      this.loadRelatedCategories(row.id),
+    ]);
+
+    return { ...this.toResponse(row, gamesCount), relatedCategories };
+  }
+
+  /** Categories that co-occur with this one, ranked by shared games. */
+  private async loadRelatedCategories(categoryId: string): Promise<CategoryResponse[]> {
+    const { data, error } = await this.db.client.rpc("get_related_categories", {
+      p_category_id: categoryId,
+      p_limit: RELATED_CATEGORIES_LIMIT,
+    });
+
+    if (error) {
+      this.logger.error(`related categories load failed: ${error.message}`);
+      return [];
+    }
+
+    return (data ?? []).map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      name: r.name,
+      thumbnail: r.thumbnail,
+      gamesCount: Number(r.games_count),
+    }));
   }
 
   /** Published games whose primary category (games.category_id) is this one. */

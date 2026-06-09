@@ -39,7 +39,6 @@
 }
 
 /* === Mosaic grid === */
-/* Fixed 94px cells; the column count steps up per breakpoint and CSS dense flow packs them. */
 :root {
   --cell-size: 94px;
   --cell-spacing: 16px;
@@ -76,7 +75,6 @@
   border-radius: 16px;
 }
 
-/* Content blocks (footer, info card) align to the grid width. */
 .kixu-page-width {
   width: 100%;
   max-width: var(--content-width);
@@ -84,7 +82,6 @@
   margin-right: auto;
 }
 
-/* Tile spans (sm = the default 1×1, so it needs no class). */
 .kixu-tile-md { grid-column: span 2; grid-row: span 2; }
 .kixu-tile-lg { grid-column: span 3; grid-row: span 3; }
 
@@ -252,10 +249,10 @@
   line-height: 20px;
   letter-spacing: 0.3px;
   text-transform: uppercase;
+  text-align: center;
   color: hsl(var(--foreground));
 }
 
-/* Wide card (size sm): 2 cols × 1 row, image then name. */
 .kixu-catcard-wide {
   grid-column: span 2;
   grid-row: span 1;
@@ -284,10 +281,12 @@
 }
 
 .kixu-catcard-wide-label {
+  flex: 1;
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.3px;
   text-transform: uppercase;
+  text-align: center;
   color: hsl(var(--foreground));
 }
 
@@ -489,29 +488,6 @@ body.has-fullscreen-game {
   animation: kixu-thumb-in 500ms var(--bezier) both;
 }
 
-.kixu-game-player-close {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.6);
-  color: white;
-  cursor: pointer;
-  transition: background 150ms var(--bezier);
-}
-
-.kixu-game-player-close:hover {
-  background: rgba(0, 0, 0, 0.85);
-  color: hsl(var(--primary));
-}
-
 .kixu-game-player-play-button {
   display: flex;
   align-items: center;
@@ -559,8 +535,8 @@ body.has-fullscreen-game {
   transform: scale(1.05);
 }
 
-/* === Game info card === */
-.kixu-game-info-card {
+/* === Info card === */
+.kixu-info-card {
   background: hsl(var(--card));
   border-radius: 16px;
   padding: 24px;
@@ -572,20 +548,20 @@ body.has-fullscreen-game {
 }
 
 @media (min-width: 771px) {
-  .kixu-game-info-card {
+  .kixu-info-card {
     grid-template-columns: 1fr 280px;
     gap: 32px;
   }
 }
 
-.kixu-game-info-card-thumb {
+.kixu-info-card-thumb {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 12px;
   align-self: start;
 }
 
-.kixu-game-breadcrumb {
+.kixu-breadcrumb {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -598,37 +574,37 @@ body.has-fullscreen-game {
   color: hsl(var(--muted-foreground));
 }
 
-.kixu-game-breadcrumb a {
+.kixu-breadcrumb a {
   color: hsl(var(--muted-foreground));
   transition: color 150ms var(--bezier);
 }
 
-.kixu-game-breadcrumb a:hover {
+.kixu-breadcrumb a:hover {
   color: hsl(var(--foreground));
 }
 
-.kixu-game-breadcrumb-current {
+.kixu-breadcrumb-current {
   color: hsl(var(--foreground));
 }
 
-.kixu-game-breadcrumb-sep {
+.kixu-breadcrumb-sep {
   opacity: 0.5;
 }
 
-.kixu-game-info-card-title {
+.kixu-info-card-title {
   font-size: 32px;
   font-weight: 800;
   line-height: 1.15;
   margin: 0 0 6px;
 }
 
-.kixu-game-info-card-byline {
+.kixu-info-card-byline {
   margin: 0 0 16px;
   font-size: 14px;
   color: hsl(var(--muted-foreground));
 }
 
-.kixu-game-info-card-rating {
+.kixu-info-card-rating {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -638,29 +614,29 @@ body.has-fullscreen-game {
   color: hsl(var(--foreground));
 }
 
-.kixu-game-info-card-rating svg {
+.kixu-info-card-rating svg {
   color: hsl(var(--primary));
 }
 
-.kixu-game-info-card-description {
+.kixu-info-card-description {
   font-size: 15px;
   line-height: 1.6;
   color: hsl(var(--muted-foreground));
   white-space: pre-wrap;
 }
 
-.kixu-game-faq {
+.kixu-faq {
   margin-top: 20px;
 }
 
-.kixu-game-info-card-section-title {
+.kixu-info-card-section-title {
   margin: 0 0 6px;
   font-size: 16px;
   font-weight: 700;
   color: hsl(var(--foreground));
 }
 
-.kixu-game-info-card-tags {
+.kixu-info-card-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -685,7 +661,7 @@ body.has-fullscreen-game {
   background: rgba(254, 229, 0, 0.1);
 }
 
-/* === Thumbnail shine — diagonal light sweep, shared by the player and info-card thumbs. === */
+/* === Thumbnail shine === */
 .kixu-shine {
   position: relative;
   overflow: hidden;
@@ -727,4 +703,61 @@ body.has-fullscreen-game {
   .kixu-game-player-overlay-thumb {
     animation: none;
   }
+}
+
+/* === Category page === */
+.kixu-grid-title-card {
+  grid-column: span 2;
+  grid-row: span 2;
+  aspect-ratio: auto !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  background: hsl(var(--card));
+  border-radius: 16px;
+  box-shadow: var(--shadow-mid);
+}
+
+@media (min-width: 771px) {
+  .kixu-grid-title-card { grid-column: span 3; }
+}
+
+@media (min-width: 1321px) {
+  .kixu-grid-title-card { grid-column: span 4; }
+}
+
+.kixu-grid-title-card-name {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 36px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+
+.kixu-grid-title-card-count {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.kixu-category-empty {
+  padding: 80px 24px;
+  text-align: center;
+  font-size: 16px;
+  color: hsl(var(--muted-foreground));
+}
+
+.kixu-category-loading {
+  padding: 32px;
+  text-align: center;
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
 }

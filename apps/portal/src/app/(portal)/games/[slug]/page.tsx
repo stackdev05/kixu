@@ -8,6 +8,8 @@ import { getGame, getGames } from "@/lib/api";
 export const revalidate = 300;
 export const dynamicParams = true;
 
+const RECOMMENDATIONS_LIMIT = 50;
+
 type Props = {
   params: { slug: string };
 };
@@ -40,7 +42,7 @@ export default async function Page({ params }: Props) {
   const recommendationsRes = await getGames({
     categorySlug: game.primaryCategory?.slug,
     sort: "popular",
-    limit: 50,
+    limit: RECOMMENDATIONS_LIMIT,
   }).catch(() => ({ data: [] }));
 
   const recommendations = recommendationsRes.data.filter((g) => g.id !== game.id);

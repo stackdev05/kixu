@@ -20,39 +20,39 @@ export function GameInfoCard({ game, similarCategories }: Props) {
   const tags = [...ownCategories, ...relatedCategories];
 
   return (
-    <div className="kixu-game-info-card">
-      <div className="kixu-game-info-card-main">
-        <nav className="kixu-game-breadcrumb" aria-label="Breadcrumb">
+    <div className="kixu-info-card">
+      <div className="kixu-info-card-main">
+        <nav className="kixu-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Kixu</Link>
           {game.primaryCategory && (
             <>
-              <span className="kixu-game-breadcrumb-sep">/</span>
+              <span className="kixu-breadcrumb-sep">/</span>
               <Link href={`/categories/${game.primaryCategory.slug}`}>{game.primaryCategory.name}</Link>
             </>
           )}
-          <span className="kixu-game-breadcrumb-sep">/</span>
-          <span className="kixu-game-breadcrumb-current">{game.title}</span>
+          <span className="kixu-breadcrumb-sep">/</span>
+          <span className="kixu-breadcrumb-current">{game.title}</span>
         </nav>
 
-        <h1 className="kixu-game-info-card-title">{game.title}</h1>
-        {game.company && <p className="kixu-game-info-card-byline">by {game.company.name}</p>}
+        <h1 className="kixu-info-card-title">{game.title}</h1>
+        {game.company && <p className="kixu-info-card-byline">by {game.company.name}</p>}
 
-        <div className="kixu-game-info-card-rating">
+        <div className="kixu-info-card-rating">
           <Star size={16} fill="currentColor" />
           <span>{formatPlayCount(game.playCount)} plays</span>
         </div>
 
-        {game.description && <p className="kixu-game-info-card-description">{game.description}</p>}
+        {game.description && <p className="kixu-info-card-description">{game.description}</p>}
 
         {faqs.map((faq) => (
-          <div key={faq.question} className="kixu-game-faq">
-            <h2 className="kixu-game-info-card-section-title">{faq.question}</h2>
-            <p className="kixu-game-info-card-description">{faq.answer}</p>
+          <div key={faq.question} className="kixu-faq">
+            <h2 className="kixu-info-card-section-title">{faq.question}</h2>
+            <p className="kixu-info-card-description">{faq.answer}</p>
           </div>
         ))}
 
         {tags.length > 0 && (
-          <div className="kixu-game-info-card-tags">
+          <div className="kixu-info-card-tags">
             {tags.map((tag) => (
               <Link key={tag.id} href={`/categories/${tag.slug}`} className="kixu-tag-pill">
                 {tag.name} Games
@@ -64,7 +64,7 @@ export function GameInfoCard({ game, similarCategories }: Props) {
       </div>
 
       {game.thumbnailUrl && (
-        <div className="kixu-shine kixu-game-info-card-thumb">
+        <div className="kixu-shine kixu-info-card-thumb">
           <Image src={game.thumbnailUrl} alt={game.title} width={320} height={320} />
         </div>
       )}

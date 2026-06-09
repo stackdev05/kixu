@@ -1,7 +1,6 @@
 import type { LayoutItem } from "@/lib/mosaic/types";
 
-import { CategoryTile } from "./CategoryTile";
-import { GameTile } from "./GameTile";
+import { MosaicItem } from "./MosaicItem";
 import { NavPillSpacer } from "./NavPillSpacer";
 
 type Props = {
@@ -13,14 +12,9 @@ export function Mosaic({ items, showHeaderSpacer = true }: Props) {
   return (
     <div className="kixu-grid">
       {showHeaderSpacer && <NavPillSpacer />}
-      {items.map(renderItem)}
+      {items.map((item) => (
+        <MosaicItem key={item.id} item={item} />
+      ))}
     </div>
   );
-}
-
-function renderItem(item: LayoutItem) {
-  if (item.content.type === "category") {
-    return <CategoryTile key={item.id} content={item.content} size={item.size} />;
-  }
-  return <GameTile key={item.id} content={item.content} size={item.size} />;
 }
