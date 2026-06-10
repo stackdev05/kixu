@@ -15,7 +15,7 @@ import type { CategoryRef, GameDetail, GameSummary } from "@/lib/types";
 import { GameInfoCard } from "./GameInfoCard";
 
 const MOBILE_BREAKPOINT = 771;
-const SM_TAIL = 10;
+const SM_TAIL = 17;
 
 type Props = {
   game: GameDetail;
@@ -50,8 +50,6 @@ function computeSimilarCategories(
     .slice(0, 6);
 }
 
-// Recommendation game tiles first, then the similar-category tiles appended
-// at the end of the mosaic.
 function buildLayout(
   recommendations: GameSummary[],
   similarCategories: CategoryRef[],

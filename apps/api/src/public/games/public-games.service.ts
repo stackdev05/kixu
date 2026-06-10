@@ -7,7 +7,7 @@ import {
 
 import { PublicSupabaseService } from "../public-supabase.service";
 import type { GameDetailResponse } from "./dto/game-detail.response";
-import type { PaginatedGamesResponse } from "./dto/game-summary.response";
+import type { GameSummaryResponse, PaginatedGamesResponse } from "./dto/game-summary.response";
 import type { ListGamesQueryDto } from "./dto/list-games.query";
 import type { CategoryRefResponse } from "./dto/refs.response";
 import {
@@ -96,6 +96,25 @@ export class PublicGamesService {
     row.secondaryCategories = secondaryByGame.get(row.id) ?? [];
 
     return toDetail(row);
+  }
+
+  async listByIds(ids: string[]): Promise<Map<string, GameSummaryResponse>> {
+    const byId = new Map<string, GameSummaryResponse>();
+    if (ids.length === 0) return byId;
+
+    const { data, error } = await this.db.client.from("games").select(SUMMARY_FIELDS).in("id", ids);
+    if (error) {
+      this.logger.error(`public games by ids failed: ${error.message}`);
+      throw new InternalServerErrorException("Failed to load games");
+    }
+
+    const rows = (data ?? []) as unknown as GameSummaryRow[];
+    const secondaryByGame = await this.loadSecondaryCategories(rows.map((r) => r.id));
+    for (const row of rows) {
+      row.secondaryCategories = secondaryByGame.get(row.id) ?? [];
+      byId.set(row.id, toSummary(row));
+    }
+    return byId;
   }
 
   /** Non-primary categories per game, keyed by game id, each list sorted by name. */

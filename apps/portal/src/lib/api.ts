@@ -4,6 +4,7 @@ import type {
   CategorySummary,
   GameDetail,
   GameSummary,
+  LandingLayoutResponse,
   PaginatedResponse,
 } from "@/lib/types";
 
@@ -119,4 +120,8 @@ export async function recordPlay(gameSlug: string): Promise<void> {
 
 export function search(q: string, categorySlug?: string): Promise<GameSummary[]> {
   return apiFetch<GameSummary[]>("/search", { query: { q, categorySlug } });
+}
+
+export function getLandingLayout(): Promise<LandingLayoutResponse> {
+  return apiFetch<LandingLayoutResponse>("/layout/landing");
 }

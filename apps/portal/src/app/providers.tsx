@@ -8,7 +8,6 @@ import { makeQueryClient } from "@/lib/query-client";
 let browserQueryClient: ReturnType<typeof makeQueryClient> | undefined;
 
 function getQueryClient() {
-  // A fresh client per server request; a single shared client in the browser.
   if (typeof window === "undefined") return makeQueryClient();
   browserQueryClient ??= makeQueryClient();
   return browserQueryClient;

@@ -8,7 +8,7 @@ import { getGame, getGames } from "@/lib/api";
 export const revalidate = 300;
 export const dynamicParams = true;
 
-const RECOMMENDATIONS_LIMIT = 50;
+const RECOMMENDATIONS_LIMIT = 68;
 
 type Props = {
   params: { slug: string };

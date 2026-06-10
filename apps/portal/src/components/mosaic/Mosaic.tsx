@@ -6,11 +6,12 @@ import { NavPillSpacer } from "./NavPillSpacer";
 type Props = {
   items: LayoutItem[];
   showHeaderSpacer?: boolean;
+  className?: string;
 };
 
-export function Mosaic({ items, showHeaderSpacer = true }: Props) {
+export function Mosaic({ items, showHeaderSpacer = true, className }: Props) {
   return (
-    <div className="kixu-grid">
+    <div className={className ? `kixu-grid ${className}` : "kixu-grid"}>
       {showHeaderSpacer && <NavPillSpacer />}
       {items.map((item) => (
         <MosaicItem key={item.id} item={item} />

@@ -7,6 +7,8 @@ import { PublicCategoriesController } from "./categories/public-categories.contr
 import { PublicCategoriesService } from "./categories/public-categories.service";
 import { PublicGamesController } from "./games/public-games.controller";
 import { PublicGamesService } from "./games/public-games.service";
+import { LayoutController } from "./layout/layout.controller";
+import { LayoutService } from "./layout/layout.service";
 import { PlayEventsController } from "./play-events/play-events.controller";
 import { PlayEventsService } from "./play-events/play-events.service";
 import { PublicSupabaseService } from "./public-supabase.service";
@@ -32,6 +34,7 @@ import { SearchService } from "./search/search.service";
     PublicCategoriesController,
     PlayEventsController,
     SearchController,
+    LayoutController,
   ],
   providers: [
     PublicSupabaseService,
@@ -39,6 +42,7 @@ import { SearchService } from "./search/search.service";
     PublicCategoriesService,
     PlayEventsService,
     SearchService,
+    LayoutService,
     OptionalJwtGuard,
   ],
 })

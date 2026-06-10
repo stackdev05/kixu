@@ -13,10 +13,10 @@ import type { CategoryDetail, CategorySummary, GameSummary, PaginatedResponse } 
 import { CategoryInfoCard } from "./CategoryInfoCard";
 import { CategoryTitleCard } from "./CategoryTitleCard";
 
-const PAGE_SIZE = 50;
-const MAX_PAGES = 6;
+const PAGE_SIZE = 68;
+const MAX_PAGES = 4;
 const CATEGORY_INTERVAL = 8;
-const SM_TAIL = 10;
+const SM_TAIL = 17;
 
 type GamesPage = PaginatedResponse<GameSummary>;
 
