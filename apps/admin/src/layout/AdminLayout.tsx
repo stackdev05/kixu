@@ -9,6 +9,7 @@ import { Classification } from "@/pages/Classification";
 import { Dashboard } from "@/pages/Dashboard";
 import { Games } from "@/pages/Games";
 import { Ingest } from "@/pages/Ingest";
+import { LandingLayout } from "@/pages/LandingLayout";
 import { Tags } from "@/pages/Tags";
 
 export function AdminLayout() {
@@ -28,6 +29,7 @@ export function AdminLayout() {
             <Route path="categories" element={<Categories />} />
             <Route path="tags" element={<Tags />} />
             <Route path="classification" element={<Classification />} />
+            <Route path="layout-landing" element={<LandingLayout />} />
             <Route path="ingest" element={<Ingest />} />
           </Routes>
         </main>

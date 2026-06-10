@@ -694,6 +694,14 @@ export type Database = {
         }[]
       }
       recalculate_game_categories: { Args: never; Returns: Json }
+      reorder_landing_category_layout: {
+        Args: { p_ordered_ids: string[] }
+        Returns: undefined
+      }
+      reorder_landing_game_layout: {
+        Args: { p_ordered_ids: string[] }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

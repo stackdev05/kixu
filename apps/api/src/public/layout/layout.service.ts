@@ -15,6 +15,8 @@ import type {
 type FillStrategy = "popular" | "newest";
 type ContentMode = "pinned" | "automatic";
 
+const GAME_POOL_MAX = 200;
+
 interface GameLayoutRow {
   id: string;
   position: number;
@@ -74,7 +76,9 @@ export class LayoutService {
       this.gamePool("newest", newestNeeded + pinnedIds.length),
     ]);
 
-    const used = new Set<string>();
+    // Seed with every pinned id so automatic fills never reuse a pinned game,
+    // regardless of whether the automatic tile precedes the pinned one.
+    const used = new Set<string>(pinnedIds);
     const popularCursor = { i: 0 };
     const newestCursor = { i: 0 };
     const resolved: GameLayoutItemResponse[] = [];
@@ -116,7 +120,12 @@ export class LayoutService {
     const popular = [...all].sort((a, b) => b.gamesCount - a.gamesCount || a.name.localeCompare(b.name));
     const newest = countAuto(rows, "newest") > 0 ? await this.newestCategories(all) : [];
 
-    const used = new Set<string>();
+    const pinnedIds = rows
+      .filter((r) => r.content_mode === "pinned" && r.category_id)
+      .map((r) => r.category_id as string);
+
+    // Seed with every pinned id so automatic fills never reuse a pinned category.
+    const used = new Set<string>(pinnedIds);
     const popularCursor = { i: 0 };
     const newestCursor = { i: 0 };
     const resolved: CategoryLayoutItemResponse[] = [];
@@ -144,7 +153,7 @@ export class LayoutService {
 
   private async gamePool(strategy: FillStrategy, count: number): Promise<GameSummaryResponse[]> {
     if (count <= 0) return [];
-    const query = { sort: strategy, page: 1, limit: Math.min(100, count) } as ListGamesQueryDto;
+    const query = { sort: strategy, page: 1, limit: Math.min(GAME_POOL_MAX, count) } as ListGamesQueryDto;
     const result = await this.games.list(query);
     return result.data;
   }

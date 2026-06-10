@@ -43,6 +43,23 @@ async function setupSwagger(app: INestApplication): Promise<void> {
       { type: "http", scheme: "bearer", bearerFormat: "JWT" },
       "optional-bearer",
     )
+    .addTag("health", "Service health checks")
+
+    .addTag("auth", "Authentication and session")
+
+    .addTag("public-games", "Public games catalog")
+    .addTag("public-categories", "Public categories")
+    .addTag("public-search", "Public search")
+    .addTag("public-play-events", "Public play tracking")
+    .addTag("public-layout", "Public landing layout")
+
+    .addTag("admin/dashboard", "Admin dashboard metrics")
+    .addTag("admin/games", "Admin game management")
+    .addTag("admin/categories", "Admin category management")
+    .addTag("admin/tags", "Admin tag management")
+    .addTag("admin/layout", "Admin landing layout editor")
+    .addTag("admin/classification", "Admin AI tag-to-category classification")
+    .addTag("admin/ingest", "Admin provider game ingestion")
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

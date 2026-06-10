@@ -5,6 +5,7 @@ import {
   Gamepad2,
   Inbox,
   LayoutDashboard,
+  LayoutTemplate,
   Sprout,
   Tags,
   Workflow,
@@ -49,8 +50,11 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    items: [{ to: "/ingest", label: "Ingest", icon: Sprout }],
-  },
+    items: [
+      { to: "/layout-landing", label: "Landing Page Layout", icon: LayoutTemplate },
+      { to: "/ingest", label: "Ingest", icon: Sprout }
+    ],
+  }
 ];
 
 const GAMES_SUB_ITEMS: NavSubItem[] = [
@@ -82,7 +86,7 @@ export function Sidebar() {
                     cn(
                       "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                       isActive
-                        ? "bg-accent text-accent-foreground"
+                        ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
                     )
                   }

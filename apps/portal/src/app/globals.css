@@ -140,6 +140,10 @@
   transition: background 150ms var(--bezier);
 }
 
+.kixu-nav-pill-button + .kixu-nav-pill-button {
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
 .kixu-nav-pill-button:hover {
   background: rgba(255, 255, 255, 0.04);
 }
@@ -224,11 +228,12 @@
   gap: 12px;
   padding: 16px;
   cursor: pointer;
-  transition: transform 200ms var(--bezier);
+  transition: transform 200ms var(--bezier), background 200ms var(--bezier);
 }
 
 .kixu-catcard-lg:hover {
   transform: scale(1.03);
+  background: #252530;
 }
 
 .kixu-catcard-lg-image {
@@ -263,7 +268,7 @@
 }
 
 .kixu-catcard-wide:hover {
-  transform: scale(1.02);
+  transform: scale(1.03);
   background: #252530;
 }
 
