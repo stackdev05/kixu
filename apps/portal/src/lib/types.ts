@@ -46,6 +46,25 @@ export interface CategoryDetail extends CategorySummary {
   relatedCategories: CategorySummary[];
 }
 
+export interface GameLayoutItem {
+  id: string;
+  position: number;
+  size: "sm" | "md" | "lg";
+  game: GameSummary | null;
+}
+
+export interface CategoryLayoutItem {
+  id: string;
+  position: number;
+  size: "sm" | "md";
+  category: CategorySummary | null;
+}
+
+export interface LandingLayoutResponse {
+  games: GameLayoutItem[];
+  categories: CategoryLayoutItem[];
+}
+
 export interface PaginatedResponse<T> {
   data: T[];
   total: number;

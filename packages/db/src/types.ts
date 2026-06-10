@@ -485,6 +485,88 @@ export type Database = {
         }
         Relationships: []
       }
+      landing_category_layout_items: {
+        Row: {
+          category_id: string | null
+          content_mode: string
+          created_at: string
+          fill_strategy: string
+          id: string
+          position: number
+          size: string
+          updated_at: string
+        }
+        Insert: {
+          category_id?: string | null
+          content_mode?: string
+          created_at?: string
+          fill_strategy?: string
+          id?: string
+          position: number
+          size: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string | null
+          content_mode?: string
+          created_at?: string
+          fill_strategy?: string
+          id?: string
+          position?: number
+          size?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "landing_category_layout_items_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      landing_game_layout_items: {
+        Row: {
+          content_mode: string
+          created_at: string
+          fill_strategy: string
+          game_id: string | null
+          id: string
+          position: number
+          size: string
+          updated_at: string
+        }
+        Insert: {
+          content_mode?: string
+          created_at?: string
+          fill_strategy?: string
+          game_id?: string | null
+          id?: string
+          position: number
+          size: string
+          updated_at?: string
+        }
+        Update: {
+          content_mode?: string
+          created_at?: string
+          fill_strategy?: string
+          game_id?: string | null
+          id?: string
+          position?: number
+          size?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "landing_game_layout_items_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null

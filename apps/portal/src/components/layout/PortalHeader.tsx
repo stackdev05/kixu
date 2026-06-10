@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, User } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -43,8 +44,16 @@ export function PortalHeader() {
 
   return (
     <header className="kixu-nav-pill" style={{ left: pillLeft !== null ? `${pillLeft}px` : FALLBACK_LEFT }}>
-      <Link href="/" className="kixu-nav-pill-logo">
-        <span className="kixu-nav-pill-wordmark">Kixu</span>
+      <Link href="/" className="kixu-nav-pill-logo" aria-label="Kixu home">
+        <Image
+          src="/kixu-logo.svg"
+          alt="Kixu"
+          width={82}
+          height={34}
+          className="kixu-nav-pill-logo-img"
+          priority
+          unoptimized
+        />
       </Link>
       <div className="kixu-nav-pill-actions">
         <button

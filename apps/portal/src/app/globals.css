@@ -75,6 +75,10 @@
   border-radius: 16px;
 }
 
+.kixu-grid-categories {
+  margin-top: 48px;
+}
+
 .kixu-page-width {
   width: 100%;
   max-width: var(--content-width);
@@ -118,13 +122,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.kixu-nav-pill-wordmark {
-  font-size: 20px;
-  font-weight: 800;
-  color: hsl(var(--primary));
+.kixu-nav-pill-logo-img {
+  width: auto;
+  height: 28px;
+  object-fit: contain;
 }
 
 .kixu-nav-pill-actions {
@@ -346,7 +350,7 @@
 }
 
 @media (min-width: 1871px) { /* 17 cols */
-  .kixu-game-player-cell { grid-column: 2 / span 13; grid-row: span 8; }
+  .kixu-game-player-cell { grid-column: 2 / span 10; }
 }
 
 .kixu-game-player-cell.is-fullscreen {
@@ -554,11 +558,45 @@ body.has-fullscreen-game {
   }
 }
 
+.kixu-info-card.kixu-info-card-wide {
+  grid-template-columns: 1fr;
+}
+
 .kixu-info-card-thumb {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 12px;
   align-self: start;
+}
+
+.kixu-info-card-eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+
+.kixu-info-card-link {
+  color: hsl(var(--primary));
+  font-weight: 700;
+  transition: color 150ms var(--bezier);
+}
+
+.kixu-info-card-link:hover {
+  color: hsl(var(--foreground));
+}
+
+.kixu-info-card-list {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+  color: hsl(var(--muted-foreground));
 }
 
 .kixu-breadcrumb {

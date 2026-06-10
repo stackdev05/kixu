@@ -1,6 +1,9 @@
 import { Instagram, Youtube } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode, SVGProps } from "react";
+
+import { getCategories } from "@/lib/api";
 
 interface FooterLink {
   href: string;
@@ -12,8 +15,9 @@ interface FooterColumn {
   links: FooterLink[];
 }
 
-// Hardcoded until KIXU-28 data wiring; category slugs match seeded categories.
-const COLUMNS: FooterColumn[] = [
+const POPULAR_COUNT = 5;
+
+const STATIC_COLUMNS: FooterColumn[] = [
   {
     title: "About Us",
     links: [
@@ -31,17 +35,6 @@ const COLUMNS: FooterColumn[] = [
       { href: "/support", label: "Support" },
     ],
   },
-  {
-    title: "Popular",
-    links: [
-      { href: "/categories/action", label: "Action Games" },
-      { href: "/categories/puzzle", label: "Puzzle Games" },
-      { href: "/categories/racing", label: "Racing Games" },
-      { href: "/categories/shooting", label: "Shooting Games" },
-      { href: "/categories/arcade", label: "Arcade Games" },
-      { href: "/", label: "All Games" },
-    ],
-  },
 ];
 
 const LEGAL_LINKS: FooterLink[] = [
@@ -50,31 +43,43 @@ const LEGAL_LINKS: FooterLink[] = [
   { href: "/dmca", label: "DMCA" },
 ];
 
-export function PortalFooter() {
+async function buildPopularColumn(): Promise<FooterColumn> {
+  const categories = await getCategories().catch(() => []);
+  const links = [...categories]
+    .sort((a, b) => b.gamesCount - a.gamesCount)
+    .slice(0, POPULAR_COUNT)
+    .map((category) => ({ href: `/categories/${category.slug}`, label: `${category.name} Games` }));
+
+  return { title: "Popular", links: [...links, { href: "/", label: "All Games" }] };
+}
+
+export async function PortalFooter() {
+  const columns = [...STATIC_COLUMNS, await buildPopularColumn()];
+
   return (
     <footer className="mt-16 bg-card text-card-foreground">
       <div className="kixu-page-width flex flex-col gap-12 px-8 py-12 md:flex-row md:justify-between">
         <div className="flex flex-col gap-5">
-          <Link href="/" className="text-2xl font-extrabold lowercase tracking-tight text-foreground">
-            kixu
+          <Link href="/" aria-label="Kixu home">
+            <Image src="/kixu-logo.svg" alt="Kixu" width={82} height={34} unoptimized />
           </Link>
           <div className="flex items-center gap-4 text-muted-foreground">
             <SocialLink href="#" label="TikTok">
-              <TikTokIcon className="h-5 w-5" />
+              <TikTokIcon className="h-6 w-6" />
             </SocialLink>
             <SocialLink href="#" label="Instagram">
-              <Instagram className="h-5 w-5" />
+              <Instagram className="h-6 w-6" />
             </SocialLink>
             <SocialLink href="#" label="YouTube">
-              <Youtube className="h-5 w-5" />
+              <Youtube className="h-6 w-6" />
             </SocialLink>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 sm:gap-16">
-          {COLUMNS.map((column) => (
+          {columns.map((column) => (
             <div key={column.title} className="flex flex-col gap-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-md font-bold uppercase tracking-wider text-muted-foreground">
                 {column.title}
               </h3>
               <ul className="flex flex-col gap-2.5">
@@ -82,7 +87,7 @@ export function PortalFooter() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-sm text-foreground/80 transition-colors hover:text-foreground"
+                      className="text-md text-foreground/95 transition-colors hover:text-foreground"
                     >
                       {link.label}
                     </Link>
@@ -95,7 +100,7 @@ export function PortalFooter() {
       </div>
 
       <div className="border-t border-border">
-        <div className="kixu-page-width flex flex-col gap-4 px-8 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="kixu-page-width flex flex-col gap-4 px-8 py-6 text-sm font-bold text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Playsic Inc. All rights reserved.</p>
           <div className="flex flex-wrap gap-6">
             {LEGAL_LINKS.map((link) => (
