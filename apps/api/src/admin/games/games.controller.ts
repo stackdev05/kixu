@@ -28,10 +28,10 @@ import {
 } from "@nestjs/swagger";
 import type { Request } from "express";
 
-import { AdminGuard } from "../auth/admin.guard";
-import { JwtAuthGuard } from "../auth/auth.guard";
-import { CurrentUser } from "../auth/current-user.decorator";
-import type { JwtUser } from "../auth/jwt-user.type";
+import { AdminGuard } from "../../auth/admin.guard";
+import { JwtAuthGuard } from "../../auth/auth.guard";
+import { CurrentUser } from "../../auth/current-user.decorator";
+import type { JwtUser } from "../../auth/jwt-user.type";
 
 import { GamesService } from "./games.service";
 import {

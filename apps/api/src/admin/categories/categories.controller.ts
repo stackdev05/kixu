@@ -28,8 +28,8 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 
-import { AdminGuard } from "../auth/admin.guard";
-import { JwtAuthGuard } from "../auth/auth.guard";
+import { AdminGuard } from "../../auth/admin.guard";
+import { JwtAuthGuard } from "../../auth/auth.guard";
 
 import { CategoriesService } from "./categories.service";
 import {

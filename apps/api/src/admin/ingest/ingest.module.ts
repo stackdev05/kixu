@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AuthModule } from '../auth/auth.module';
+import { AuthModule } from '../../auth/auth.module';
 import { IngestController } from './ingest.controller';
 import { IngestService } from './ingest.service';
 import { RunRecorderService } from './core/run-recorder.service';

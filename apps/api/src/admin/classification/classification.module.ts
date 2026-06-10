@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AuthModule } from '../auth/auth.module';
+import { AuthModule } from '../../auth/auth.module';
 import { ClassificationController } from './classification.controller';
 import { ClassificationService } from './classification.service';
 import { OpenAiService } from './core/openai.service';

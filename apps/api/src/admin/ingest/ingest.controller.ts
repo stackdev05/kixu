@@ -28,10 +28,10 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { AdminGuard } from '../auth/admin.guard';
-import { JwtAuthGuard } from '../auth/auth.guard';
-import { CurrentUser } from '../auth/current-user.decorator';
-import type { JwtUser } from '../auth/jwt-user.type';
+import { AdminGuard } from '../../auth/admin.guard';
+import { JwtAuthGuard } from '../../auth/auth.guard';
+import { CurrentUser } from '../../auth/current-user.decorator';
+import type { JwtUser } from '../../auth/jwt-user.type';
 import { IngestService } from './ingest.service';
 import { StartRunDto } from './dto/start-run.dto';
 import { ListRunsQueryDto } from './dto/list-runs.query';
@@ -43,7 +43,7 @@ import {
 import { GAMEDISTRIBUTION_CONFIG } from './providers/gamedistribution/gamedistribution.config';
 import { parseGameDistributionFile } from './providers/gamedistribution/gamedistribution.parser';
 
-@ApiTags('ingest')
+@ApiTags("admin/ingest")
 @ApiBearerAuth()
 @UseFilters(MulterExceptionFilter)
 @UseGuards(JwtAuthGuard, AdminGuard)

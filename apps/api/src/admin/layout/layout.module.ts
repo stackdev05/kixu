@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 
-import { AuthModule } from "../auth/auth.module";
+import { AuthModule } from "../../auth/auth.module";
 
-import { AdminLayoutController } from "./admin-layout.controller";
-import { AdminLayoutService } from "./admin-layout.service";
+import { AdminLayoutController } from "./layout.controller";
+import { AdminLayoutService } from "./layout.service";
 
 @Module({
   imports: [AuthModule],

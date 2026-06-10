@@ -1,12 +1,12 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { AdminGuard } from '../auth/admin.guard';
-import { JwtAuthGuard } from '../auth/auth.guard';
+import { AdminGuard } from '../../auth/admin.guard';
+import { JwtAuthGuard } from '../../auth/auth.guard';
 import { DashboardService } from './dashboard.service';
 import { DashboardStatsResponse } from './dto/dashboard-stats.response';
 
-@ApiTags('dashboard')
+@ApiTags("admin/dashboard")
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, AdminGuard)
 @Controller('admin/dashboard')

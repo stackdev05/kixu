@@ -22,10 +22,10 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { AdminGuard } from '../auth/admin.guard';
-import { JwtAuthGuard } from '../auth/auth.guard';
-import { CurrentUser } from '../auth/current-user.decorator';
-import type { JwtUser } from '../auth/jwt-user.type';
+import { AdminGuard } from '../../auth/admin.guard';
+import { JwtAuthGuard } from '../../auth/auth.guard';
+import { CurrentUser } from '../../auth/current-user.decorator';
+import type { JwtUser } from '../../auth/jwt-user.type';
 import { ClassificationService } from './classification.service';
 import { StartClassificationRunDto } from './dto/start-classification-run.dto';
 import { ListClassificationRunsQueryDto } from './dto/list-classification-runs.query';
@@ -40,7 +40,7 @@ import { ListMappingsResponse, MappingResponse } from './dto/mapping.response';
 import { MappingsSummaryResponse } from './dto/mappings-summary.response';
 import { OverrideMappingDto } from './dto/override-mapping.dto';
 
-@ApiTags('classification')
+@ApiTags("admin/classification")
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, AdminGuard)
 @Controller('admin/classification')

@@ -20,10 +20,10 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 
-import { AdminGuard } from "../auth/admin.guard";
-import { JwtAuthGuard } from "../auth/auth.guard";
+import { AdminGuard } from "../../auth/admin.guard";
+import { JwtAuthGuard } from "../../auth/auth.guard";
 
-import { AdminLayoutService } from "./admin-layout.service";
+import { AdminLayoutService } from "./layout.service";
 import { ReorderLayoutItemsDto } from "./dto/reorder-layout-items.dto";
 import { UpdateCategoryLayoutItemDto } from "./dto/update-category-layout-item.dto";
 import { UpdateGameLayoutItemDto } from "./dto/update-game-layout-item.dto";

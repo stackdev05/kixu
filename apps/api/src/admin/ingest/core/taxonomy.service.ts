@@ -1,6 +1,6 @@
 import { Injectable, InternalServerErrorException, OnModuleInit } from '@nestjs/common';
 import { createServiceClient, type KixuSupabaseClient } from '@kixu/db';
-import { slugify } from '../../lib/slug';
+import { slugify } from '../../../lib/slug';
 
 @Injectable()
 export class TaxonomyService implements OnModuleInit {

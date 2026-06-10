@@ -3,7 +3,7 @@ import type { IngestProvider } from '../provider.token';
 import { UpsertService } from '../../core/upsert.service';
 import { RunRecorderService } from '../../core/run-recorder.service';
 import { CompaniesService } from '../../core/companies.service';
-import { slugify } from '../../../lib/slug';
+import { slugify } from '../../../../lib/slug';
 import type { NormalizedGame } from '../../types/normalized-game';
 import type { GameDistributionInput, GameDistributionItem } from './gamedistribution.types';
 
