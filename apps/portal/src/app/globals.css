@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Theme — single dark variant, kept separate from the admin app. */
 @layer base {
   :root {
     --background: 240 6% 7%;
@@ -25,10 +24,16 @@
     --input: 240 18% 22%;
     --ring: 52 99% 50%;
     --radius: 0.5rem;
-  }
-}
 
-@layer base {
+    --cell-size: 94px;
+    --cell-spacing: 16px;
+    --grid-cols: 3;
+    --content-width: calc(var(--grid-cols) * var(--cell-size) + (var(--grid-cols) - 1) * var(--cell-spacing));
+    --shadow-mid: 0px 7px 10px 4px rgba(0, 0, 0, 0.4);
+    --shadow-hover: 0px 12px 16px 8px rgba(0, 0, 0, 0.5);
+    --bezier: cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
   * {
     @apply border-border;
   }
@@ -36,17 +41,6 @@
     @apply bg-background text-foreground;
     font-family: var(--font-nunito), system-ui, sans-serif;
   }
-}
-
-/* === Mosaic grid === */
-:root {
-  --cell-size: 94px;
-  --cell-spacing: 16px;
-  --grid-cols: 3;
-  --content-width: calc(var(--grid-cols) * var(--cell-size) + (var(--grid-cols) - 1) * var(--cell-spacing));
-  --shadow-mid: 0px 7px 10px 4px rgba(0, 0, 0, 0.4);
-  --shadow-hover: 0px 12px 16px 8px rgba(0, 0, 0, 0.5);
-  --bezier: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 @media (min-width: 440px) { :root { --grid-cols: 4; } }
@@ -89,7 +83,6 @@
 .kixu-tile-md { grid-column: span 2; grid-row: span 2; }
 .kixu-tile-lg { grid-column: span 3; grid-row: span 3; }
 
-/* 3–4 column grids: md stays 2×2, lg shrinks from 3×3 to 2×2. */
 @media (max-width: 550px) {
   .kixu-tile-lg {
     grid-column: span 2;
@@ -97,7 +90,6 @@
   }
 }
 
-/* === Nav pill === */
 .kixu-nav-pill-spacer {
   visibility: hidden;
   pointer-events: none;
@@ -152,7 +144,6 @@
   background: rgba(255, 255, 255, 0.04);
 }
 
-/* === Game tile === */
 .kixu-tile {
   position: relative;
   overflow: hidden;
@@ -222,7 +213,6 @@
   }
 }
 
-/* === Category cards === */
 .kixu-catcard-lg {
   background: hsl(var(--card));
   box-shadow: var(--shadow-mid);
@@ -294,7 +284,6 @@
   color: hsl(var(--foreground));
 }
 
-/* 3 column grid: every category card spans the full row as a horizontal bar. */
 @media (max-width: 439px) {
   .kixu-catcard-wide {
     grid-column: 1 / -1;
@@ -304,7 +293,7 @@
     grid-row: span 1;
     aspect-ratio: auto;
     flex-direction: row;
-    justify-content: flex-start;
+    /* justify-content: flex-start; */
     padding: 12px 16px;
   }
   .kixu-catcard-lg-image {
@@ -313,9 +302,8 @@
   }
 }
 
-/* === Game detail player === */
-/* The player cell spans multiple grid cells; its size scales with the column count,
-   leaving the nav-pill spacer in column 1 and a related-games strip on the right. */
+/* Player cell spans the grid and scales with the column count, leaving the
+   nav-pill spacer in column 1 and a related-games strip on the right. */
 .kixu-game-player-cell {
   position: relative;
   display: flex;
@@ -329,27 +317,27 @@
   box-shadow: var(--shadow-mid);
 }
 
-@media (min-width: 691px) { /* 6 cols */
+@media (min-width: 691px) {
   .kixu-game-player-cell { grid-row: span 4; }
 }
 
-@media (min-width: 771px) { /* 7 cols */
+@media (min-width: 771px) {
   .kixu-game-player-cell { grid-column: 1 / span 7; }
 }
 
-@media (min-width: 991px) { /* 9 cols */
+@media (min-width: 991px) {
   .kixu-game-player-cell { grid-column: 1 / span 8; grid-row: span 5; }
 }
 
-@media (min-width: 1211px) { /* 11–12 cols */
+@media (min-width: 1211px) {
   .kixu-game-player-cell { grid-column: 2 / span 8; }
 }
 
-@media (min-width: 1541px) { /* 14 cols */
+@media (min-width: 1541px) {
   .kixu-game-player-cell { grid-column: 2 / span 10; grid-row: span 7; }
 }
 
-@media (min-width: 1871px) { /* 17 cols */
+@media (min-width: 1871px) {
   .kixu-game-player-cell { grid-column: 2 / span 10; }
 }
 
@@ -539,7 +527,6 @@ body.has-fullscreen-game {
   transform: scale(1.05);
 }
 
-/* === Info card === */
 .kixu-info-card {
   background: hsl(var(--card));
   border-radius: 16px;
@@ -567,36 +554,6 @@ body.has-fullscreen-game {
   aspect-ratio: 1;
   border-radius: 12px;
   align-self: start;
-}
-
-.kixu-info-card-eyebrow {
-  margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-  color: hsl(var(--primary));
-}
-
-.kixu-info-card-link {
-  color: hsl(var(--primary));
-  font-weight: 700;
-  transition: color 150ms var(--bezier);
-}
-
-.kixu-info-card-link:hover {
-  color: hsl(var(--foreground));
-}
-
-.kixu-info-card-list {
-  margin: 12px 0 0;
-  padding-left: 20px;
-  list-style: disc;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 15px;
-  color: hsl(var(--muted-foreground));
 }
 
 .kixu-breadcrumb {
@@ -627,6 +584,15 @@ body.has-fullscreen-game {
 
 .kixu-breadcrumb-sep {
   opacity: 0.5;
+}
+
+.kixu-info-card-eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
 }
 
 .kixu-info-card-title {
@@ -674,6 +640,27 @@ body.has-fullscreen-game {
   color: hsl(var(--foreground));
 }
 
+.kixu-info-card-list {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+  color: hsl(var(--muted-foreground));
+}
+
+.kixu-info-card-link {
+  color: hsl(var(--primary));
+  font-weight: 700;
+  transition: color 150ms var(--bezier);
+}
+
+.kixu-info-card-link:hover {
+  color: hsl(var(--foreground));
+}
+
 .kixu-info-card-tags {
   display: flex;
   flex-wrap: wrap;
@@ -699,51 +686,6 @@ body.has-fullscreen-game {
   background: rgba(254, 229, 0, 0.1);
 }
 
-/* === Thumbnail shine === */
-.kixu-shine {
-  position: relative;
-  overflow: hidden;
-}
-
-.kixu-shine img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.kixu-shine::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(135deg, transparent 44%, rgba(255, 255, 255, 0.45) 50%, transparent 56%);
-  pointer-events: none;
-  animation: kixu-thumb-shine 4s ease-in-out infinite;
-}
-
-@keyframes kixu-thumb-in {
-  from { opacity: 0; transform: translateY(12px) scale(0.92); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes kixu-thumb-shine {
-  0% { transform: translate(-60%, -60%); opacity: 0; }
-  15% { opacity: 1; }
-  50% { opacity: 1; }
-  100% { transform: translate(60%, 60%); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kixu-shine::after,
-  .kixu-game-player-overlay-thumb {
-    animation: none;
-  }
-}
-
-/* === Category page === */
 .kixu-grid-title-card {
   grid-column: span 2;
   grid-row: span 2;
@@ -798,4 +740,47 @@ body.has-fullscreen-game {
   text-align: center;
   font-size: 14px;
   color: hsl(var(--muted-foreground));
+}
+
+.kixu-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.kixu-shine img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kixu-shine::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(135deg, transparent 44%, rgba(255, 255, 255, 0.45) 50%, transparent 56%);
+  pointer-events: none;
+  animation: kixu-thumb-shine 4s ease-in-out infinite;
+}
+
+@keyframes kixu-thumb-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes kixu-thumb-shine {
+  0% { transform: translate(-60%, -60%); opacity: 0; }
+  15% { opacity: 1; }
+  50% { opacity: 1; }
+  100% { transform: translate(60%, 60%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kixu-shine::after,
+  .kixu-game-player-overlay-thumb {
+    animation: none;
+  }
 }

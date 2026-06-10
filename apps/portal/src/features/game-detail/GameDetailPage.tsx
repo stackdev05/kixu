@@ -50,8 +50,6 @@ function computeSimilarCategories(
     .slice(0, 6);
 }
 
-// Recommendation game tiles first, then the similar-category tiles appended
-// at the end of the mosaic.
 function buildLayout(
   recommendations: GameSummary[],
   similarCategories: CategoryRef[],
