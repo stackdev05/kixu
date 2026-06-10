@@ -10,8 +10,8 @@
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 54 100% 50%;
+    --primary-foreground: 0 0% 9%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
@@ -22,7 +22,7 @@
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --ring: 54 100% 50%;
     --radius: 0.5rem;
   }
 
@@ -33,8 +33,8 @@
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 54 100% 50%;
+    --primary-foreground: 0 0% 9%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
@@ -45,7 +45,7 @@
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --ring: 54 100% 50%;
   }
 }
 
@@ -63,4 +63,253 @@
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
+}
+
+/* Landing layout editor preview — mirrors the portal mosaic geometry so tile
+   sizes and dense packing match what renders on the site. */
+.lp-preview {
+  --lp-cell: 72px;
+  --lp-gap: 10px;
+  background: hsl(var(--muted) / 0.4);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.lp-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--lp-cols, 6), var(--lp-cell));
+  grid-auto-rows: var(--lp-cell);
+  gap: var(--lp-gap);
+  grid-auto-flow: row dense;
+  justify-content: center;
+  width: max-content;
+  margin: 0 auto;
+}
+
+.lp-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  cursor: pointer;
+  transition: box-shadow 150ms ease;
+}
+
+.lp-tile:hover {
+  box-shadow: 0 0 0 2px hsl(var(--ring));
+}
+
+/* Translucent so a smaller drop-target highlighted beneath it stays visible. */
+.lp-tile-dragging {
+  cursor: grabbing;
+  box-shadow: 0 0 0 2px hsl(var(--ring)), 0 12px 28px rgba(0, 0, 0, 0.45);
+  opacity: 0.5;
+}
+
+/* Drop target: the tile the dragged tile will land on / swap with. A distinct
+   blue (independent of the theme's primary/ring) so it stays legible through
+   the translucent drag clone. */
+.lp-tile--target {
+  box-shadow: 0 0 0 3px #3b82f6;
+  z-index: 3;
+}
+
+.lp-tile--target::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  background: rgba(59, 130, 246, 0.35);
+  pointer-events: none;
+}
+
+.lp-tile--header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  background: hsl(var(--muted) / 0.5);
+  cursor: not-allowed;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.lp-tile--header:hover {
+  box-shadow: none;
+}
+
+.lp-tile--add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-width: 2px;
+  border-style: dashed;
+  border-color: hsl(var(--muted-foreground) / 0.5);
+  background: hsl(var(--card) / 0.5);
+  color: hsl(var(--muted-foreground));
+}
+
+.lp-tile--add:hover {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: none;
+}
+
+.lp-tile--add:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.lp-cat {
+  background: hsl(var(--card));
+}
+
+.lp-cat--wide {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+}
+
+.lp-cat--square {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+}
+
+.lp-cat-name {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  text-align: center;
+  color: hsl(var(--foreground));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.lp-cat--wide .lp-cat-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.lp-cat-img {
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.lp-cat-img--empty {
+  background: hsl(var(--muted));
+}
+
+.lp-cat--wide .lp-cat-img {
+  width: 36px;
+  height: 36px;
+}
+
+.lp-cat--square .lp-cat-img {
+  width: 56px;
+  height: 56px;
+}
+
+.lp-tile--row {
+  grid-column: 1 / -1;
+  grid-row: span 1;
+}
+
+.lp-tile--md {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.lp-tile--lg {
+  grid-column: span 3;
+  grid-row: span 3;
+}
+
+.lp-tile--wide {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+
+.lp-tile-img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.lp-tile-placeholder {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+
+.lp-tile-action {
+  position: absolute;
+  top: 6px;
+  display: flex;
+  height: 22px;
+  width: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  transition: opacity 150ms ease, background 150ms ease;
+}
+
+.lp-tile-badges {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+.lp-tile-pos {
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  z-index: 5;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+.lp-tile-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #fff;
 }
