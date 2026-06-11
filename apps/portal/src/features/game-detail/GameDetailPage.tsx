@@ -110,8 +110,15 @@ export function GameDetailPage({ game, recommendations }: Props) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showFloatingBack, setShowFloatingBack] = useState(false);
   const playerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const hasRecordedPlay = useRef(false);
-  const preview = usePreviewVideo({ slug: game.slug, thumbnailUrl: game.thumbnailUrl, auto: true });
+  const preview = usePreviewVideo({
+    slug: game.slug,
+    thumbnailUrl: game.thumbnailUrl,
+    auto: true,
+    active: !isPlaying,
+  });
 
   function startPlay() {
     setIsPlaying(true);
@@ -177,6 +184,32 @@ export function GameDetailPage({ game, recommendations }: Props) {
     return () => document.body.classList.remove("has-fullscreen-game");
   }, []);
 
+  // Letterbox the iframe to the game's native aspect ratio so it isn't stretched.
+  useEffect(() => {
+    if (!isPlaying) return;
+    const stage = stageRef.current;
+    const iframe = iframeRef.current;
+    if (!stage || !iframe) return;
+
+    function fit() {
+      if (!stage || !iframe) return;
+      const { clientWidth: sw, clientHeight: sh } = stage;
+      if (game.width && game.height && sw > 0 && sh > 0) {
+        const scale = Math.min(sw / game.width, sh / game.height);
+        iframe.style.width = `${Math.round(game.width * scale)}px`;
+        iframe.style.height = `${Math.round(game.height * scale)}px`;
+      } else {
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+      }
+    }
+
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [isPlaying, isFullscreen, game.width, game.height]);
+
   const similarCategories = useMemo(
     () => computeSimilarCategories(game, recommendations),
     [game, recommendations],
@@ -196,9 +229,10 @@ export function GameDetailPage({ game, recommendations }: Props) {
         <NavPillSpacer />
 
         <div ref={playerRef} className={playerCellClass}>
-          <div className="kixu-game-player-stage">
+          <div ref={stageRef} className="kixu-game-player-stage">
             {isPlaying ? (
               <iframe
+                ref={iframeRef}
                 src={resolveEmbedUrl(game)}
                 className="kixu-game-player-iframe"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; gamepad"

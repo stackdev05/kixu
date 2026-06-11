@@ -9,6 +9,7 @@ import { usePreviewVideo } from "@/lib/use-preview-video";
 type Props = {
   content: GameTileContent;
   size: TileSize;
+  onClick?: () => void;
 };
 
 const SIZE_CLASS: Record<TileSize, string> = {
@@ -23,13 +24,14 @@ const IMAGE_SIZES: Record<TileSize, string> = {
   lg: "330px",
 };
 
-export function GameTile({ content, size }: Props) {
+export function GameTile({ content, size, onClick }: Props) {
   const preview = usePreviewVideo({ slug: content.slug, thumbnailUrl: content.thumbnailUrl });
 
   return (
     <Link
       href={`/games/${content.slug}`}
       className={`kixu-tile ${SIZE_CLASS[size]}`}
+      onClick={onClick}
       {...preview.containerHandlers}
     >
       {content.thumbnailUrl ? (

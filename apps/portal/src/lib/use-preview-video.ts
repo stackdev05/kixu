@@ -15,6 +15,7 @@ type Params = {
   slug: string;
   thumbnailUrl: string | null;
   auto?: boolean;
+  active?: boolean;
 };
 
 type PreviewVideoControls = {
@@ -28,7 +29,12 @@ type PreviewVideoControls = {
   };
 };
 
-export function usePreviewVideo({ slug, thumbnailUrl, auto = false }: Params): PreviewVideoControls {
+export function usePreviewVideo({
+  slug,
+  thumbnailUrl,
+  auto = false,
+  active = true,
+}: Params): PreviewVideoControls {
   const preview = useMemo(() => getPreviewVideoUrl(slug, thumbnailUrl), [slug, thumbnailUrl]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [canHover, setCanHover] = useState(false);
@@ -39,10 +45,13 @@ export function usePreviewVideo({ slug, thumbnailUrl, auto = false }: Params): P
     setCanHover(window.matchMedia("(hover: hover)").matches);
   }, []);
 
-  const shouldRender = Boolean(preview) && !failed && (auto || canHover);
+  const shouldRender = Boolean(preview) && !failed && active && (auto || canHover);
 
   useEffect(() => {
-    if (!auto || !preview || failed) return;
+    if (!auto || !active || !preview || failed) {
+      setIsReady(false);
+      return;
+    }
     const video = videoRef.current;
     if (!video) return;
     video.src = preview.src;
@@ -51,8 +60,9 @@ export function usePreviewVideo({ slug, thumbnailUrl, auto = false }: Params): P
       video.pause();
       video.removeAttribute("src");
       video.load();
+      setIsReady(false);
     };
-  }, [auto, preview, failed]);
+  }, [auto, active, preview, failed]);
 
   function onMouseEnter() {
     const video = videoRef.current;
