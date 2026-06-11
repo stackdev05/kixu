@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 
-import { CategoryRefResponse, CompanyRefResponse } from "./refs.response";
+import { CategoryRefResponse, DeveloperRefResponse } from "./refs.response";
 
 export class GameSummaryResponse {
   @ApiProperty({ format: "uuid", example: "00000000-0000-0000-0000-000000000000" })
@@ -43,8 +43,8 @@ export class GameSummaryResponse {
   })
   secondaryCategories!: CategoryRefResponse[];
 
-  @ApiProperty({ type: CompanyRefResponse, nullable: true })
-  company!: CompanyRefResponse | null;
+  @ApiProperty({ type: DeveloperRefResponse, nullable: true })
+  developer!: DeveloperRefResponse | null;
 
   @ApiProperty({ example: "2026-01-15T12:00:00.000Z" })
   createdAt!: string;

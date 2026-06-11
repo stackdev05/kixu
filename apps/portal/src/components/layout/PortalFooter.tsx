@@ -87,7 +87,7 @@ export async function PortalFooter() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-md text-foreground/95 transition-colors hover:text-foreground"
+                      className="text-md text-foreground/95 transition-colors hover:text-foreground hover:underline"
                     >
                       {link.label}
                     </Link>
@@ -104,7 +104,11 @@ export async function PortalFooter() {
           <p>© 2026 Playsic Inc. All rights reserved.</p>
           <div className="flex flex-wrap gap-6">
             {LEGAL_LINKS.map((link) => (
-              <Link key={link.label} href={link.href} className="transition-colors hover:text-foreground">
+              <Link
+                key={link.label}
+                href={link.href}
+                className="transition-colors hover:underline"
+              >
                 {link.label}
               </Link>
             ))}

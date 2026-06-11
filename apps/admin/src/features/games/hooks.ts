@@ -131,10 +131,10 @@ export function useBulkDeleteGames() {
   });
 }
 
-export function useCompanyOptions() {
+export function useDeveloperOptions() {
   return useQuery<{ id: string; name: string; provider: string }[]>({
-    queryKey: ["games", "company-options"],
-    queryFn: () => apiFetch<{ id: string; name: string; provider: string }[]>("/admin/games/companies"),
+    queryKey: ["games", "developer-options"],
+    queryFn: () => apiFetch<{ id: string; name: string; provider: string }[]>("/admin/games/developers"),
     staleTime: 5 * 60 * 1000,
   });
 }

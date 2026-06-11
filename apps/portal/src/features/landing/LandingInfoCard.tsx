@@ -31,8 +31,15 @@ export function LandingInfoCard({ categories, popularGames }: Props) {
           <div className="kixu-faq">
             <h2 className="kixu-info-card-section-title">Our Game Selection</h2>
             <p className="kixu-info-card-description">
-              Game developers release fun new games on our platform on a daily basis. Our most popular
-              games include hits like{" "}
+              Game developers release fun{" "}
+              <Link href="/new" className="kixu-info-card-link">
+                New Games
+              </Link>{" "}
+              on our platform on a daily basis. Our most{" "}
+              <Link href="/popular" className="kixu-info-card-link">
+                Popular Games
+              </Link>{" "}
+              include hits like{" "}
               {featuredGames.map((game, index) => (
                 <span key={game.id}>
                   <Link href={`/games/${game.slug}`} className="kixu-info-card-link">

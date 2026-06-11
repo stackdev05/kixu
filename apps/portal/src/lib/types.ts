@@ -5,7 +5,7 @@ export interface CategoryRef {
   thumbnail: string | null;
 }
 
-export interface CompanyRef {
+export interface DeveloperRef {
   id: string;
   slug: string;
   name: string;
@@ -23,7 +23,7 @@ export interface GameSummary {
   orientation: string | null;
   primaryCategory: CategoryRef | null;
   secondaryCategories: CategoryRef[];
-  company: CompanyRef | null;
+  developer: DeveloperRef | null;
   createdAt: string;
 }
 
@@ -45,6 +45,15 @@ export interface CategorySummary {
 export interface CategoryDetail extends CategorySummary {
   relatedCategories: CategorySummary[];
 }
+
+export interface DeveloperSummary {
+  id: string;
+  slug: string;
+  name: string;
+  gamesCount: number;
+}
+
+export type DeveloperDetail = DeveloperSummary;
 
 export interface GameLayoutItem {
   id: string;

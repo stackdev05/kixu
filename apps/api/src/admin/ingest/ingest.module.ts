@@ -7,7 +7,7 @@ import { SlugService } from './core/slug.service';
 import { TaxonomyService } from './core/taxonomy.service';
 import { UpsertService } from './core/upsert.service';
 import { HttpService } from './core/http.service';
-import { CompaniesService } from './core/companies.service';
+import { DevelopersService } from './core/developers.service';
 import { GamePixProvider } from './providers/gamepix/gamepix.provider';
 import { GameDistributionProvider } from './providers/gamedistribution/gamedistribution.provider';
 import { GameMonetizeProvider } from './providers/gamemonetize/gamemonetize.provider';
@@ -27,7 +27,7 @@ import {
     TaxonomyService,
     UpsertService,
     HttpService,
-    CompaniesService,
+    DevelopersService,
     { provide: GAMEPIX_PROVIDER, useClass: GamePixProvider },
     { provide: GAMEDISTRIBUTION_PROVIDER, useClass: GameDistributionProvider },
     { provide: GAMEMONETIZE_PROVIDER, useClass: GameMonetizeProvider },

@@ -41,7 +41,7 @@ export class ListGamesQueryDto {
   @ApiPropertyOptional({ format: "uuid" })
   @IsOptional()
   @IsUUID()
-  companyId?: string;
+  developerId?: string;
 
   @ApiPropertyOptional({ enum: SORT_KEYS, default: "updated_at" })
   @IsOptional()

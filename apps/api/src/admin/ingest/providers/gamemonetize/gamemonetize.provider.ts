@@ -1,18 +1,18 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { decode as heDecode } from 'he';
-import { GAMEMONETIZE_CONFIG, GAMEMONETIZE_COMPANIES } from './gamemonetize.config';
+import { GAMEMONETIZE_CONFIG, GAMEMONETIZE_DEVELOPERS } from './gamemonetize.config';
 import type { GameMonetizeItem } from './gamemonetize.types';
 import type { IngestProvider } from '../provider.token';
 import { HttpService, HttpStatusError } from '../../core/http.service';
 import { UpsertService } from '../../core/upsert.service';
 import { RunRecorderService } from '../../core/run-recorder.service';
-import { CompaniesService } from '../../core/companies.service';
+import { DevelopersService } from '../../core/developers.service';
 import type { NormalizedGame } from '../../types/normalized-game';
 
-interface CompanyEntry {
+interface DeveloperEntry {
   slug: string;
   name: string;
-  companyId: string;
+  developerId: string;
 }
 
 @Injectable()
@@ -23,28 +23,28 @@ export class GameMonetizeProvider implements IngestProvider {
     private readonly http: HttpService,
     private readonly upsert: UpsertService,
     private readonly runRecorder: RunRecorderService,
-    private readonly companies: CompaniesService,
+    private readonly developers: DevelopersService,
   ) {}
 
   async run(runId: string): Promise<void> {
-    const cache = this.companies.createRunCache();
+    const cache = this.developers.createRunCache();
 
     try {
-      const entries = await this.upsertAllCompanies(cache);
+      const entries = await this.upsertAllDevelopers(cache);
       const { parallelism, requestDelayMs, timeoutMs } = GAMEMONETIZE_CONFIG;
       this.logger.log(
-        `GameMonetize run ${runId} started — ${entries.length} companies, parallelism ${parallelism}, delay ${requestDelayMs}ms, timeout ${timeoutMs}ms`,
+        `GameMonetize run ${runId} started — ${entries.length} developers, parallelism ${parallelism}, delay ${requestDelayMs}ms, timeout ${timeoutMs}ms`,
       );
 
       // The feed rate-limits (429) under load; tune parallelism/delay via env to taste.
       const queue = [...entries];
-      const totalCompanies = entries.length;
-      let processedCompanies = 0;
+      const totalDevelopers = entries.length;
+      let processedDevelopers = 0;
       const worker = async (): Promise<void> => {
         for (let entry = queue.shift(); entry !== undefined; entry = queue.shift()) {
-          const counts = await this.processCompany(entry);
-          processedCompanies++;
-          const progress = totalCompanies > 0 ? Math.round((processedCompanies / totalCompanies) * 100) : 0;
+          const counts = await this.processDeveloper(entry);
+          processedDevelopers++;
+          const progress = totalDevelopers > 0 ? Math.round((processedDevelopers / totalDevelopers) * 100) : 0;
           try {
             await this.runRecorder.flushCounters(runId, counts.inserted, counts.updated, counts.skipped, progress);
           } catch (flushErr) {
@@ -64,23 +64,23 @@ export class GameMonetizeProvider implements IngestProvider {
     }
   }
 
-  private async upsertAllCompanies(cache: Map<string, string>): Promise<CompanyEntry[]> {
-    const out: CompanyEntry[] = [];
-    for (const raw of GAMEMONETIZE_COMPANIES) {
+  private async upsertAllDevelopers(cache: Map<string, string>): Promise<DeveloperEntry[]> {
+    const out: DeveloperEntry[] = [];
+    for (const raw of GAMEMONETIZE_DEVELOPERS) {
       const slug = raw.slug.trim().toLowerCase();
       if (!slug) continue;
       const name = raw.name?.trim() || slug;
-      const companyId = await this.companies.upsertAndGetId(cache, 'gamemonetize', slug, name);
-      out.push({ slug, name, companyId });
+      const developerId = await this.developers.upsertAndGetId(cache, 'gamemonetize', slug, name);
+      out.push({ slug, name, developerId });
     }
     return out;
   }
 
-  private async processCompany(entry: CompanyEntry): Promise<{ inserted: number; updated: number; skipped: number }> {
+  private async processDeveloper(entry: DeveloperEntry): Promise<{ inserted: number; updated: number; skipped: number }> {
     const items = await this.fetchFeed(entry.slug);
     if (items === null) return { inserted: 0, updated: 0, skipped: 0 };
     if (!Array.isArray(items)) {
-      this.logger.warn(`Company ${entry.slug} returned non-array response`);
+      this.logger.warn(`Developer ${entry.slug} returned non-array response`);
       return { inserted: 0, updated: 0, skipped: 0 };
     }
 
@@ -94,7 +94,7 @@ export class GameMonetizeProvider implements IngestProvider {
           skipped++;
           continue;
         }
-        const result = await this.upsert.upsert(normalize(item, entry.companyId));
+        const result = await this.upsert.upsert(normalize(item, entry.developerId));
         if (result.action === 'inserted') inserted++;
         else if (result.action === 'updated') updated++;
         else skipped++;
@@ -103,13 +103,13 @@ export class GameMonetizeProvider implements IngestProvider {
       }
     }
 
-    this.logger.log(`Company ${entry.slug}: ${inserted} inserted, ${updated} updated, ${skipped} skipped`);
+    this.logger.log(`Developer ${entry.slug}: ${inserted} inserted, ${updated} updated, ${skipped} skipped`);
     return { inserted, updated, skipped };
   }
 
   // Returns null when the feed could not be fetched (logged and skipped).
   private async fetchFeed(slug: string): Promise<GameMonetizeItem[] | null> {
-    const url = `${GAMEMONETIZE_CONFIG.feedUrlBase}&company=${encodeURIComponent(slug)}`;
+    const url = `${GAMEMONETIZE_CONFIG.feedUrlBase}&developer=${encodeURIComponent(slug)}`;
 
     for (let attempt = 0; ; attempt++) {
       try {
@@ -122,12 +122,12 @@ export class GameMonetizeProvider implements IngestProvider {
             ? GAMEMONETIZE_CONFIG.rateLimitRetryDelaysMs[attempt]
             : undefined;
         if (retryDelay !== undefined) {
-          this.logger.warn(`Company ${slug} rate-limited (429); retrying in ${retryDelay / 1000}s`);
+          this.logger.warn(`Developer ${slug} rate-limited (429); retrying in ${retryDelay / 1000}s`);
           await sleep(retryDelay);
           continue;
         }
         this.logger.warn(
-          `Company ${slug} failed to fetch: ${err instanceof Error ? err.message : String(err)}`,
+          `Developer ${slug} failed to fetch: ${err instanceof Error ? err.message : String(err)}`,
         );
         return null;
       }
@@ -136,7 +136,7 @@ export class GameMonetizeProvider implements IngestProvider {
 
 }
 
-function normalize(item: GameMonetizeItem, companyId: string): NormalizedGame {
+function normalize(item: GameMonetizeItem, developerId: string): NormalizedGame {
   const width = parseIntOrNull(item.width);
   const height = parseIntOrNull(item.height);
 
@@ -146,7 +146,7 @@ function normalize(item: GameMonetizeItem, companyId: string): NormalizedGame {
     title: decode(item.title),
     description: nullIfEmpty(decode(item.description)),
     instructions: nullIfEmpty(decode(item.instructions)),
-    companyId,
+    developerId,
     thumbnailUrl: item.thumb || null,
     embedUrl: item.url,
     width,

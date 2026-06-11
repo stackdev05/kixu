@@ -187,7 +187,7 @@ export type Database = {
         }
         Relationships: []
       }
-      companies: {
+      developers: {
         Row: {
           created_at: string
           id: string
@@ -278,10 +278,10 @@ export type Database = {
       games: {
         Row: {
           category_id: string | null
-          company_id: string | null
           created_at: string
           description: string | null
           desktop_compatible: boolean
+          developer_id: string | null
           embed_url: string
           height: number | null
           id: string
@@ -303,10 +303,10 @@ export type Database = {
         }
         Insert: {
           category_id?: string | null
-          company_id?: string | null
           created_at?: string
           description?: string | null
           desktop_compatible?: boolean
+          developer_id?: string | null
           embed_url: string
           height?: number | null
           id?: string
@@ -328,10 +328,10 @@ export type Database = {
         }
         Update: {
           category_id?: string | null
-          company_id?: string | null
           created_at?: string
           description?: string | null
           desktop_compatible?: boolean
+          developer_id?: string | null
           embed_url?: string
           height?: number | null
           id?: string
@@ -360,10 +360,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "games_company_id_fkey"
-            columns: ["company_id"]
+            foreignKeyName: "games_developer_id_fkey"
+            columns: ["developer_id"]
             isOneToOne: false
-            referencedRelation: "companies"
+            referencedRelation: "developers"
             referencedColumns: ["id"]
           },
         ]
@@ -675,6 +675,15 @@ export type Database = {
           slug: string
           thumbnail_url: string
           updated_at: string
+        }[]
+      }
+      list_developers_with_counts: {
+        Args: never
+        Returns: {
+          games_count: number
+          id: string
+          name: string
+          slug: string
         }[]
       }
       list_tags_by_games: {

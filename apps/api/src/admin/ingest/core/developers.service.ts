@@ -4,7 +4,7 @@ import { createServiceClient, type KixuSupabaseClient } from '@kixu/db';
 import type { ProviderName } from '../dto/start-run.dto';
 
 @Injectable()
-export class CompaniesService implements OnModuleInit {
+export class DevelopersService implements OnModuleInit {
   private supabase!: KixuSupabaseClient;
 
   onModuleInit(): void {
@@ -33,7 +33,7 @@ export class CompaniesService implements OnModuleInit {
 
     // Insert if new; never overwrite an existing name (DO NOTHING), then read the id back.
     const { data, error } = await this.supabase
-      .from('companies')
+      .from('developers')
       .upsert({ provider, slug, name }, { onConflict: 'provider,slug' })
       .select('id')
       .single();

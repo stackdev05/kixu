@@ -24,7 +24,7 @@ function normalize(item: GamePixItem): NormalizedGame {
     title: item.title,
     description: item.description || null,
     instructions: null,
-    companyId: null,
+    developerId: null,
     thumbnailUrl: item.image ? withWidth(item.image, 320) : null,
     embedUrl: item.url,
     width: item.width ?? null,

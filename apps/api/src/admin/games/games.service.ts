@@ -21,7 +21,7 @@ type GameTagInsert = Database["public"]["Tables"]["games_tags"]["Insert"];
 type GameCategoryInsert = Database["public"]["Tables"]["games_categories"]["Insert"];
 
 import type {
-  CompanyRef,
+  DeveloperRef,
   GameDetail,
   GameListItem,
   GameTaxonomyRef,
@@ -44,7 +44,7 @@ interface GameRow {
   thumbnail_url: string | null;
   play_count: number;
   provider_game_id: string | null;
-  company: CompanyRef | null;
+  developer: DeveloperRef | null;
   category: { id: string; slug: string; name: string } | null;
   reviewed_at: string | null;
   width: number | null;
@@ -65,7 +65,7 @@ interface GameDetailRow extends GameRow {
 }
 
 const LIST_FIELDS =
-  "id, slug, title, status, provider, thumbnail_url, play_count, provider_game_id, company:companies(id, name, slug), category:categories!games_category_id_fkey(id, slug, name), reviewed_at, width, height, updated_at, created_at";
+  "id, slug, title, status, provider, thumbnail_url, play_count, provider_game_id, developer:developers(id, name, slug), category:categories!games_category_id_fkey(id, slug, name), reviewed_at, width, height, updated_at, created_at";
 
 const DETAIL_FIELDS = `${LIST_FIELDS}, description, instructions, embed_url, orientation, desktop_compatible, mobile_platforms, provider_payload, reviewed_by`;
 
@@ -176,7 +176,7 @@ export class GamesService implements OnModuleInit {
           statusCode: HttpStatus.BAD_REQUEST,
           code: "FIELD_REMOVED",
           field: "developer",
-          message: 'Field "developer" has been replaced by structured company references',
+          message: 'Field "developer" has been replaced by structured developer references',
         },
         HttpStatus.BAD_REQUEST,
       );
@@ -336,7 +336,7 @@ export class GamesService implements OnModuleInit {
       thumbnailUrl: row.thumbnail_url,
       playCount: row.play_count,
       providerGameId: row.provider_game_id,
-      company: row.company,
+      developer: row.developer,
       reviewedAt: row.reviewed_at,
       width: row.width,
       height: row.height,
@@ -511,7 +511,7 @@ export class GamesService implements OnModuleInit {
     if (q.status) query = query.eq("status", q.status);
     if (q.provider) query = query.eq("provider", q.provider);
     if (q.categoryId) query = query.eq("category_id", q.categoryId);
-    if (q.companyId) query = query.eq("company_id", q.companyId);
+    if (q.developerId) query = query.eq("developer_id", q.developerId);
     if (q.tagId) query = query.eq("games_tags.tag_id", q.tagId);
     return query;
   }
@@ -610,9 +610,9 @@ export class GamesService implements OnModuleInit {
     return { deleted: existingIds.length, notFound: deduped.length - existingIds.length };
   }
 
-  async listCompanyOptions(): Promise<Array<{ id: string; name: string; provider: string }>> {
+  async listDeveloperOptions(): Promise<Array<{ id: string; name: string; provider: string }>> {
     const { data, error } = await this.supabase
-      .from('companies')
+      .from('developers')
       .select('id, name, provider')
       .order('name', { ascending: true });
     if (error) throw error;

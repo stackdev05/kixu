@@ -235,8 +235,8 @@ export function GameDetailPage({ game, recommendations }: Props) {
             )}
             <div className="kixu-game-player-bar-meta">
               <div className="kixu-game-player-bar-title">{game.title}</div>
-              {game.company && (
-                <div className="kixu-game-player-bar-subtitle">by {game.company.name}</div>
+              {game.developer && (
+                <div className="kixu-game-player-bar-subtitle">by {game.developer.name}</div>
               )}
             </div>
             <div className="kixu-game-player-bar-actions">

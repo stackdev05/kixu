@@ -1,9 +1,9 @@
 import type { GameDetailResponse } from "./dto/game-detail.response";
 import type { GameSummaryResponse } from "./dto/game-summary.response";
-import type { CategoryRefResponse, CompanyRefResponse } from "./dto/refs.response";
+import type { CategoryRefResponse, DeveloperRefResponse } from "./dto/refs.response";
 
 export const SUMMARY_FIELDS =
-  "id, slug, title, description, thumbnail_url, play_count, mobile_platforms, desktop_compatible, orientation, created_at, primaryCategory:categories!games_category_id_fkey(id, slug, name, thumbnail:thumbnail_url), company:companies(id, slug, name)";
+  "id, slug, title, description, thumbnail_url, play_count, mobile_platforms, desktop_compatible, orientation, created_at, primaryCategory:categories!games_category_id_fkey(id, slug, name, thumbnail:thumbnail_url), developer:developers(id, slug, name)";
 
 export const DETAIL_FIELDS = `${SUMMARY_FIELDS}, instructions, embed_url, width, height`;
 
@@ -20,7 +20,7 @@ export interface GameSummaryRow {
   created_at: string;
   primaryCategory: CategoryRefResponse | null;
   secondaryCategories: CategoryRefResponse[];
-  company: CompanyRefResponse | null;
+  developer: DeveloperRefResponse | null;
 }
 
 export interface GameDetailRow extends GameSummaryRow {
@@ -43,7 +43,7 @@ export function toSummary(row: GameSummaryRow): GameSummaryResponse {
     orientation: row.orientation,
     primaryCategory: row.primaryCategory ?? null,
     secondaryCategories: row.secondaryCategories ?? [],
-    company: row.company ?? null,
+    developer: row.developer ?? null,
     createdAt: row.created_at,
   };
 }

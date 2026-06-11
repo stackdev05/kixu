@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { PortalHeader } from "@/components/layout/PortalHeader";
 import { CategoryPage } from "@/features/category/CategoryPage";
-import { getCategory, getGames } from "@/lib/api";
+import { GAMES_PAGE_SIZE, getCategory, getGames } from "@/lib/api";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -41,8 +41,8 @@ export default async function Page({ params }: Props) {
     categorySlug: params.slug,
     sort: "popular",
     page: 1,
-    limit: 48,
-  }).catch(() => ({ data: [], total: 0, page: 1, limit: 48 }));
+    limit: GAMES_PAGE_SIZE,
+  }).catch(() => ({ data: [], total: 0, page: 1, limit: GAMES_PAGE_SIZE }));
 
   return (
     <>

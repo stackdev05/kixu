@@ -130,8 +130,8 @@ function GameDetailBody({ game }: { game: GameDetail }) {
         <div className="min-w-0 flex-1 space-y-1">
           <div className="text-lg font-semibold leading-tight">{game.title}</div>
           <code className="block truncate text-xs text-muted-foreground">{game.slug}</code>
-          {game.company && (
-            <p className="text-xs text-muted-foreground">By {game.company.name}</p>
+          {game.developer && (
+            <p className="text-xs text-muted-foreground">By {game.developer.name}</p>
           )}
           <p className="text-xs text-muted-foreground">
             {numberFmt.format(game.playCount)} plays
