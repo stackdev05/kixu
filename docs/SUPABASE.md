@@ -34,14 +34,41 @@ Files involved:
 
 ```
 supabase/
-├── config.toml                      # local stack config (Postgres 15)
-├── seed.sql                         # dev seed data (idempotent)
+├── config.toml                              # local stack config (Postgres 15)
+├── seed.sql                                 # dev seed data (idempotent)
 └── migrations/
-    ├── 0001_initial_schema.sql      # tables + indexes
-    ├── 0002_functions.sql           # is_admin / increment_play_count / set_updated_at
-    ├── 0003_rls_policies.sql        # RLS enable + policies (anon, authenticated)
-    ├── 0004_triggers.sql            # triggers wiring functions to tables
-    └── 0005_profile_trigger.sql     # auto-create profiles for new auth.users
+    ├── 0001_initial_schema.sql              # tables + indexes
+    ├── 0002_functions.sql                   # is_admin / increment_play_count / set_updated_at
+    ├── 0003_rls_policies.sql                # RLS enable + policies (anon, authenticated)
+    ├── 0004_triggers.sql                    # triggers wiring functions to tables
+    ├── 0005_profile_trigger.sql             # auto-create profiles for new auth.users
+    ├── 0006_games_schema_refinement.sql     # games: add mobile_platforms/instructions/developer, drop legacy fields
+    ├── 0007_categories_thumbnail.sql        # categories: add thumbnail_url
+    ├── 0008_ingest_runs.sql                 # ingest_runs table
+    ├── 0009_rpc_functions.sql               # increment_ingest_counter, count_games_by_tag_ids/category_ids
+    ├── 0010_schema_improvements.sql         # indexes, updated_at on tags/categories, FK RESTRICT on games_categories
+    ├── 0011_ingest_runs_drop_trigger.sql    # drops trigger column (manual-only ingestion)
+    ├── 0012_companies.sql                   # companies table
+    ├── 0013_ingest_runs_progress.sql        # adds progress integer to ingest_runs
+    ├── 0014_flush_ingest_counters.sql       # flush_ingest_counters RPC
+    ├── 0015_merge_functions.sql             # merge_categories / merge_tags Postgres functions
+    ├── 0016_companies_rls.sql               # no-op (RLS + hardening folded into 0012_companies.sql)
+    ├── 0017_games_category_direct_fk.sql    # games.category_id direct FK (denormalized primary pointer)
+    ├── 0018_taxonomy_sort_by_games.sql      # list_categories_by_games / list_tags_by_games RPCs
+    ├── 0019_classification_schema.sql       # games_categories join, category_tag_mappings, classification_runs/state
+    ├── 0020_recalculate_function.sql        # recalculate_game_categories() deterministic classifier
+    ├── 0021_classification_mappings_summary.sql  # classification_mappings_summary() RPC (admin counts)
+    ├── 0022_fix_count_games_by_category.sql # recount count_games_by_category_ids via games.category_id
+    ├── 0023_drop_merge_functions.sql        # drop merge_categories / merge_tags (merge removed)
+    ├── 0024_public_api_indexes.sql          # partial indexes for the public (anon, published) read API
+    ├── 0025_games_categories_anon_read.sql  # anon RLS read on games_categories for published games
+    ├── 0026_get_related_categories.sql      # get_related_categories() co-occurrence RPC (anon)
+    ├── 0027_landing_layout.sql              # landing_layout_items table (admin-managed mosaic)
+    ├── 0028_split_landing_layout.sql        # split into landing_game/category_layout_items
+    ├── 0029_reorder_layout_functions.sql    # reorder_landing_*_layout() atomic bulk-reorder RPCs
+    ├── 0030_rename_company_to_developer.sql # rename companies→developers, games.company_id→developer_id
+    ├── 0031_developers_merge_by_slug.sql    # aggregate developers by slug across providers
+    └── 0032_pg_trgm_search.sql              # pg_trgm extension + GIN trigram index + search_games_trigram() RPC
 ```
 
 ---

@@ -24,7 +24,7 @@ kixu/
 │   ├── eslint-config/      # Shared ESLint base config
 │   └── tsconfig/           # Base / Node / React / Next.js tsconfig presets
 ├── supabase/               # Supabase CLI project: migrations, seed, config
-├── docs/                   # Operational manuals (Docker, Supabase)
+├── docs/                   # Operational manuals (Docker, Supabase, ingest)
 ├── .github/workflows/      # CI: lint + typecheck + build on PR
 ├── Dockerfile              # API container image (Railway)
 ├── .dockerignore

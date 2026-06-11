@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { NestFactory } from "@nestjs/core";
-import type { INestApplication } from "@nestjs/common";
+import { ValidationPipe, type INestApplication } from "@nestjs/common";
 
 import { AppModule } from "./app.module";
 
@@ -39,6 +39,28 @@ async function setupSwagger(app: INestApplication): Promise<void> {
     .setTitle("Kixu API")
     .setVersion(pkg.version)
     .addBearerAuth()
+    .addBearerAuth(
+      { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+      "optional-bearer",
+    )
+    .addTag("health", "Service health checks")
+
+    .addTag("auth", "Authentication and session")
+
+    .addTag("public-games", "Public games catalog")
+    .addTag("public-categories", "Public categories")
+    .addTag("public-search", "Public search")
+    .addTag("public-play-events", "Public play tracking")
+    .addTag("public-layout", "Public landing layout")
+    .addTag("public-developers", "Public developer index")
+
+    .addTag("admin/dashboard", "Admin dashboard metrics")
+    .addTag("admin/games", "Admin game management")
+    .addTag("admin/categories", "Admin category management")
+    .addTag("admin/tags", "Admin tag management")
+    .addTag("admin/layout", "Admin landing layout editor")
+    .addTag("admin/classification", "Admin AI tag-to-category classification")
+    .addTag("admin/ingest", "Admin provider game ingestion")
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
@@ -47,6 +69,14 @@ async function setupSwagger(app: INestApplication): Promise<void> {
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   const allowed = parseOrigins();
   const originRegex = parseOriginRegex();

@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Toaster } from "sonner";
 
-import { AuthProvider } from "../auth/AuthProvider";
+import "@/app/globals.css";
+import { AuthProvider } from "@/auth/AuthProvider";
+import { nunito } from "@/lib/fonts";
 
-import { SiteHeader } from "./_components/SiteHeader";
+import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Kixu",
-  description: "Kixu — online browser games",
+  description: "Kixu — play free games instantly",
 };
 
 export const viewport: Viewport = {
@@ -17,12 +20,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body style={{ fontFamily: "system-ui, sans-serif", margin: 0 }}>
-        <AuthProvider>
-          <SiteHeader />
-          {children}
-        </AuthProvider>
+    <html lang="en" className={nunito.variable}>
+      <body className="bg-background text-foreground">
+        <Providers>
+          <AuthProvider>{children}</AuthProvider>
+        </Providers>
+        <Toaster theme="dark" position="bottom-right" />
       </body>
     </html>
   );
