@@ -52,7 +52,23 @@ supabase/
     ├── 0013_ingest_runs_progress.sql        # adds progress integer to ingest_runs
     ├── 0014_flush_ingest_counters.sql       # flush_ingest_counters RPC
     ├── 0015_merge_functions.sql             # merge_categories / merge_tags Postgres functions
-    └── 0016_companies_rls.sql               # no-op (RLS + hardening folded into 0012_companies.sql)
+    ├── 0016_companies_rls.sql               # no-op (RLS + hardening folded into 0012_companies.sql)
+    ├── 0017_games_category_direct_fk.sql    # games.category_id direct FK (denormalized primary pointer)
+    ├── 0018_taxonomy_sort_by_games.sql      # list_categories_by_games / list_tags_by_games RPCs
+    ├── 0019_classification_schema.sql       # games_categories join, category_tag_mappings, classification_runs/state
+    ├── 0020_recalculate_function.sql        # recalculate_game_categories() deterministic classifier
+    ├── 0021_classification_mappings_summary.sql  # classification_mappings_summary() RPC (admin counts)
+    ├── 0022_fix_count_games_by_category.sql # recount count_games_by_category_ids via games.category_id
+    ├── 0023_drop_merge_functions.sql        # drop merge_categories / merge_tags (merge removed)
+    ├── 0024_public_api_indexes.sql          # partial indexes for the public (anon, published) read API
+    ├── 0025_games_categories_anon_read.sql  # anon RLS read on games_categories for published games
+    ├── 0026_get_related_categories.sql      # get_related_categories() co-occurrence RPC (anon)
+    ├── 0027_landing_layout.sql              # landing_layout_items table (admin-managed mosaic)
+    ├── 0028_split_landing_layout.sql        # split into landing_game/category_layout_items
+    ├── 0029_reorder_layout_functions.sql    # reorder_landing_*_layout() atomic bulk-reorder RPCs
+    ├── 0030_rename_company_to_developer.sql # rename companies→developers, games.company_id→developer_id
+    ├── 0031_developers_merge_by_slug.sql    # aggregate developers by slug across providers
+    └── 0032_pg_trgm_search.sql              # pg_trgm extension + GIN trigram index + search_games_trigram() RPC
 ```
 
 ---

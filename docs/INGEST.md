@@ -251,7 +251,7 @@ If the file exceeds 100 MB, multer throws `LIMIT_FILE_SIZE` which is caught by `
 Determines insert vs update via `SELECT … WHERE provider = ? AND provider_game_id = ?`.
 
 - **Insert path**: generates a unique slug via `SlugService`, inserts the game row, then calls `TaxonomyService.linkGameToTaxonomy()`
-- **Update path**: updates all mutable fields, preserves `status`, `slug`, `play_count`, `reviewed_at`, `reviewed_by`, `created_at`, and `company_id`; then calls `TaxonomyService.linkGameToTaxonomy()` to add any new categories/tags
+- **Update path**: updates all mutable fields, preserves `status`, `slug`, `play_count`, `reviewed_at`, `reviewed_by`, `created_at`, and `developer_id`; then calls `TaxonomyService.linkGameToTaxonomy()` to add any new categories/tags
 
 Taxonomy linking is **additive on both paths**: existing links are preserved; only new ones are added. Links are never removed by re-ingest.
 
@@ -331,7 +331,7 @@ The ingest UI lives at `/ingest` in the admin app.
 - Polls every 10 s (always on, no manual refresh needed)
 - Columns: Provider · Status · Progress · Started · Duration · Inserted · Updated · Skipped · Triggered by
 - **Progress** column shows a live progress bar: blue while running, green on success/partial, red on failure
-- Progress is reported per provider: GamePix tracks `currentPage / lastPage`; GameMonetize tracks `completedCompanies / totalCompanies`; GameDistribution tracks `processedItems / totalItems`
+- Progress is reported per provider: GamePix tracks `currentPage / lastPage`; GameMonetize tracks `processedDevelopers / totalDevelopers`; GameDistribution tracks `processedItems / totalItems`
 - Skipped count shown in amber when > 0
 - Running rows show an animated dot in the status badge and "ongoing" in the duration cell
 - Click any row to open the run detail drawer
@@ -402,11 +402,10 @@ All migrations run automatically via `supabase db push` or `pnpm db:reset`. The 
 | `0009_rpc_functions.sql` | Adds `increment_ingest_counter`, `count_games_by_tag_ids`, `count_games_by_category_ids` |
 | `0010_schema_improvements.sql` | Adds indexes, `updated_at` on tags/categories, FK RESTRICT on `games_categories` |
 | `0011_ingest_runs_drop_trigger.sql` | Drops `trigger` column (manual-only ingestion) |
-| `0012_companies.sql` | Adds `companies` table for structured developer/publisher references |
+| `0012_companies.sql` | Adds `companies` table for structured developer/publisher references (renamed to `developers` in 0030) |
 | `0013_ingest_runs_progress.sql` | Adds `progress integer NOT NULL DEFAULT 0` to `ingest_runs` |
 | `0014_flush_ingest_counters.sql` | Adds `flush_ingest_counters` RPC (all counters + progress in one call) |
-| `0015_merge_functions.sql` | Adds `merge_categories` and `merge_tags` Postgres functions |
-| `0012_companies.sql` (updated) | Companies RLS policies + `set_updated_at` hardening — folded in from 0016 |
+| `0030_rename_company_to_developer.sql` | Renames `companies`→`developers` and `games.company_id`→`developer_id`; ingest writes `developer_id` |
 
 ```bash
 supabase db push
