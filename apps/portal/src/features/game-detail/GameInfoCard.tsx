@@ -34,7 +34,14 @@ export function GameInfoCard({ game, similarCategories }: Props) {
         />
 
         <h1 className="kixu-info-card-title">{game.title}</h1>
-        {game.developer && <p className="kixu-info-card-byline">by {game.developer.name}</p>}
+        {game.developer && (
+          <p className="kixu-info-card-byline">
+            by{" "}
+            <Link href={`/developers/${game.developer.slug}`} className="kixu-info-card-link">
+              {game.developer.name}
+            </Link>
+          </p>
+        )}
 
         <div className="kixu-info-card-rating">
           <Star size={16} fill="currentColor" />

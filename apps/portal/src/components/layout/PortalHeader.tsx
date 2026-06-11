@@ -7,12 +7,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "@/auth/AuthProvider";
+import { useSearchDrawer } from "@/components/layout/SearchDrawerProvider";
 
 const FALLBACK_LEFT =
   "calc((100vw - var(--grid-cols) * var(--cell-size) - (var(--grid-cols) - 1) * var(--cell-spacing)) / 2  - var(--cell-spacing)/2)";
 
 export function PortalHeader() {
   const { user, signOut } = useAuth();
+  const { open: openSearch } = useSearchDrawer();
   const router = useRouter();
   const [pillLeft, setPillLeft] = useState<number | null>(null);
 
@@ -62,7 +64,7 @@ export function PortalHeader() {
         >
           <User size={18} />
         </button>
-        <button type="button" className="kixu-nav-pill-button" aria-label="Search">
+        <button type="button" className="kixu-nav-pill-button" aria-label="Search" onClick={openSearch}>
           <Search size={18} />
         </button>
       </div>

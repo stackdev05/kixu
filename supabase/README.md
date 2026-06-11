@@ -26,7 +26,19 @@ supabase/
     ├── 0017_games_category_direct_fk.sql    # games.category_id direct FK (denormalized primary pointer)
     ├── 0018_taxonomy_sort_by_games.sql      # list_categories_by_games / list_tags_by_games RPCs
     ├── 0019_classification_schema.sql       # games_categories join (is_primary/is_manual), category_tag_mappings, classification_runs/state
-    └── 0020_recalculate_function.sql        # recalculate_game_categories() deterministic classifier
+    ├── 0020_recalculate_function.sql        # recalculate_game_categories() deterministic classifier
+    ├── 0021_classification_mappings_summary.sql  # classification_mappings_summary() RPC (admin counts)
+    ├── 0022_fix_count_games_by_category.sql # recount count_games_by_category_ids via games.category_id
+    ├── 0023_drop_merge_functions.sql        # drop merge_categories / merge_tags (taxonomy merge removed)
+    ├── 0024_public_api_indexes.sql          # partial indexes for the public (anon, published) read API
+    ├── 0025_games_categories_anon_read.sql  # anon RLS read on games_categories for published games
+    ├── 0026_get_related_categories.sql      # get_related_categories() co-occurrence RPC (anon)
+    ├── 0027_landing_layout.sql              # landing_layout_items table (admin-managed mosaic tiles)
+    ├── 0028_split_landing_layout.sql        # split into landing_game_layout_items / landing_category_layout_items
+    ├── 0029_reorder_layout_functions.sql    # reorder_landing_*_layout() atomic bulk-reorder RPCs
+    ├── 0030_rename_company_to_developer.sql # rename companies→developers, games.company_id→developer_id
+    ├── 0031_developers_merge_by_slug.sql    # aggregate developers by slug across providers (drop global slug-unique)
+    └── 0032_pg_trgm_search.sql              # pg_trgm extension + GIN trigram index + search_games_trigram() RPC
 ```
 
 Generated TypeScript types and Supabase client factories live in [`packages/db`](../packages/db) (workspace name: `@kixu/db`).
@@ -129,7 +141,7 @@ From that moment, `is_admin(auth.uid())` returns true for that user and they hav
 When the ingest pipeline re-imports games from `gamepix`, `gamedistribution`, etc., it must UPSERT on `(provider, provider_game_id)` and **only** update display + embed + provider fields:
 
 - ✅ allowed to update: `title`, `description`, `instructions`, `thumbnail_url`, `embed_url`, `width`, `height`, `orientation`, `mobile_platforms`, `desktop_compatible`, `provider_payload`.
-- 🚫 must **never** be overwritten by re-ingest: `status`, `reviewed_at`, `reviewed_by`, `slug`, `play_count`, `company_id`.
+- 🚫 must **never** be overwritten by re-ingest: `status`, `reviewed_at`, `reviewed_by`, `slug`, `play_count`, `developer_id`.
 
 Why: if re-ingest touched `status`, a rejected game would silently resurrect as `draft` on the next sync; if it touched `reviewed_*`, every admin edit would be undone. The status workflow is the admin's domain — the ingest pipeline only owns provider-shaped fields.
 
@@ -139,11 +151,11 @@ Note: `embed_type`, `banner_url`, `icon_url`, `mobile_compatible`, `quality_scor
 
 ## Taxonomy management (admin)
 
-The admin console supports bulk merge and bulk delete for categories and tags.
-
-**Merge** (`POST /admin/categories/merge`, `POST /admin/tags/merge`) — atomically rewires all game links from N source items to a single target, then deletes the sources. Implemented as a Postgres function (`merge_categories` / `merge_tags` in migration `0015`) that runs in a single implicit transaction.
+The admin console supports bulk delete for categories and tags.
 
 **Bulk delete** (`POST /admin/categories/bulk-delete`, `POST /admin/tags/bulk-delete`) — deletes the selected items and removes all their game links first (cascade from the application layer, since the FK on `games_categories.category_id` is `RESTRICT` as of migration `0010`).
+
+Taxonomy **merge** was removed in migration `0023`: categories are now derived from tags via the classification pipeline (`category_tag_mappings` + `recalculate_game_categories()`), which made the lossy `merge_categories` / `merge_tags` RPCs obsolete.
 
 ## Supabase dashboard configuration
 

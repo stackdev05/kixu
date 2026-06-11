@@ -131,8 +131,8 @@ export async function recordPlay(gameSlug: string): Promise<void> {
   await apiFetch<{ success: boolean }>("/play-events", { method: "POST", json: { gameSlug } });
 }
 
-export function search(q: string, categorySlug?: string): Promise<GameSummary[]> {
-  return apiFetch<GameSummary[]>("/search", { query: { q, categorySlug } });
+export function search(q: string, categorySlug?: string, limit?: number): Promise<GameSummary[]> {
+  return apiFetch<GameSummary[]>("/search", { query: { q, categorySlug, limit } });
 }
 
 export function getLandingLayout(): Promise<LandingLayoutResponse> {

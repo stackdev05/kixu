@@ -711,6 +711,15 @@ export type Database = {
         Args: { p_ordered_ids: string[] }
         Returns: undefined
       }
+      search_games_trigram: {
+        Args: { p_category_id?: string; p_limit?: number; p_query: string }
+        Returns: {
+          id: string
+          score: number
+        }[]
+      }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       [_ in never]: never
