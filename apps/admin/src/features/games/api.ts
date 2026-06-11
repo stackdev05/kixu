@@ -20,7 +20,7 @@ export function listGames(params: ListGamesParams): Promise<ListGamesResponse> {
       provider: params.provider,
       categoryId: params.categoryId,
       tagId: params.tagId,
-      companyId: params.companyId,
+      developerId: params.developerId,
       sort: params.sort,
       order: params.order,
       page: params.page,

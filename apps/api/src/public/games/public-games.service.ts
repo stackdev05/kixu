@@ -34,6 +34,12 @@ export class PublicGamesService {
       if (!categoryId) return empty;
     }
 
+    let developerIds: string[] | undefined;
+    if (q.developerSlug) {
+      developerIds = await this.resolveDeveloperIds(q.developerSlug);
+      if (developerIds.length === 0) return empty;
+    }
+
     const from = (q.page - 1) * q.limit;
     const to = from + q.limit - 1;
     const ascending = false;
@@ -45,12 +51,12 @@ export class PublicGamesService {
       .order(sortColumn, { ascending })
       .order("id", { ascending: true })
       .range(from, to);
-    dataQuery = this.applyFilters(dataQuery, q.q, categoryId);
+    dataQuery = this.applyFilters(dataQuery, q.q, categoryId, developerIds);
 
     let countQuery = this.db.client
       .from("games")
       .select("id", { count: "exact", head: true });
-    countQuery = this.applyFilters(countQuery, q.q, categoryId);
+    countQuery = this.applyFilters(countQuery, q.q, categoryId, developerIds);
 
     const [{ data, error }, { count, error: countError }] = await Promise.all([
       dataQuery,
@@ -164,18 +170,37 @@ export class PublicGamesService {
     return data?.id;
   }
 
+  private async resolveDeveloperIds(slug: string): Promise<string[]> {
+    const { data, error } = await this.db.client
+      .from("developers")
+      .select("id")
+      .eq("slug", slug);
+    if (error) {
+      this.logger.error(`developer lookup failed: ${error.message}`);
+      throw new InternalServerErrorException("Failed to resolve developer");
+    }
+    return (data ?? []).map((row) => row.id);
+  }
+
   private applyFilters<
     T extends {
       ilike: (col: string, val: string) => T;
       eq: (col: string, val: string) => T;
+      in: (col: string, vals: string[]) => T;
     },
-  >(query: T, search: string | undefined, categoryId: string | undefined): T {
+  >(
+    query: T,
+    search: string | undefined,
+    categoryId: string | undefined,
+    developerIds: string[] | undefined,
+  ): T {
     const term = search?.trim();
     if (term) {
       const pattern = `%${term.replace(/[%_]/g, (m) => `\\${m}`)}%`;
       query = query.ilike("title", pattern);
     }
     if (categoryId) query = query.eq("category_id", categoryId);
+    if (developerIds && developerIds.length > 0) query = query.in("developer_id", developerIds);
     return query;
   }
 }

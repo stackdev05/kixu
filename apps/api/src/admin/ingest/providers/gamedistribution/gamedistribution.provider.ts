@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { IngestProvider } from '../provider.token';
 import { UpsertService } from '../../core/upsert.service';
 import { RunRecorderService } from '../../core/run-recorder.service';
-import { CompaniesService } from '../../core/companies.service';
+import { DevelopersService } from '../../core/developers.service';
 import { slugify } from '../../../../lib/slug';
 import type { NormalizedGame } from '../../types/normalized-game';
 import type { GameDistributionInput, GameDistributionItem } from './gamedistribution.types';
@@ -16,7 +16,7 @@ export class GameDistributionProvider implements IngestProvider {
   constructor(
     private readonly upsert: UpsertService,
     private readonly runRecorder: RunRecorderService,
-    private readonly companies: CompaniesService,
+    private readonly developers: DevelopersService,
   ) {}
 
   async run(runId: string, input?: unknown): Promise<void> {
@@ -28,7 +28,7 @@ export class GameDistributionProvider implements IngestProvider {
 
     this.logger.log(`GameDistribution run ${runId} started — ${typed.items.length} items`);
 
-    const cache = this.companies.createRunCache();
+    const cache = this.developers.createRunCache();
 
     let inserted = 0;
     let updated = 0;
@@ -65,8 +65,8 @@ export class GameDistributionProvider implements IngestProvider {
           batchCount++;
         } else {
           try {
-            const companyId = await this.resolveCompanyId(cache, item.Developer);
-            const result = await this.upsert.upsert(normalize(item, companyId));
+            const developerId = await this.resolveDeveloperId(cache, item.Developer);
+            const result = await this.upsert.upsert(normalize(item, developerId));
             if (result.action === 'inserted') batchInserted++;
             else if (result.action === 'updated') batchUpdated++;
             else batchSkipped++;
@@ -97,7 +97,7 @@ export class GameDistributionProvider implements IngestProvider {
     await this.runRecorder.finishSuccess(runId);
   }
 
-  private async resolveCompanyId(
+  private async resolveDeveloperId(
     cache: Map<string, string>,
     developer: string | undefined,
   ): Promise<string | null> {
@@ -105,7 +105,7 @@ export class GameDistributionProvider implements IngestProvider {
     if (!trimmed) return null;
     const slug = slugify(trimmed);
     if (!slug) return null;
-    return this.companies.upsertAndGetId(cache, 'gamedistribution', slug, trimmed);
+    return this.developers.upsertAndGetId(cache, 'gamedistribution', slug, trimmed);
   }
 }
 
@@ -137,7 +137,7 @@ function inferOrientation(w: number | null, h: number | null): 'landscape' | 'po
   return w >= h ? 'landscape' : 'portrait';
 }
 
-function normalize(item: GameDistributionItem, companyId: string | null): NormalizedGame {
+function normalize(item: GameDistributionItem, developerId: string | null): NormalizedGame {
   const width = typeof item.Width === 'number' ? item.Width : null;
   const height = typeof item.Height === 'number' ? item.Height : null;
   return {
@@ -146,7 +146,7 @@ function normalize(item: GameDistributionItem, companyId: string | null): Normal
     title: item.Title,
     description: item.Description?.trim() || null,
     instructions: item.Instructions?.trim() || null,
-    companyId,
+    developerId,
     thumbnailUrl: selectThumbnail(item.Assets),
     embedUrl: item['Game URL'],
     width,

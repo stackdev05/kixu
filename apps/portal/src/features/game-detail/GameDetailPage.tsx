@@ -11,6 +11,7 @@ import { recordPlay } from "@/lib/api";
 import { autoFillSize } from "@/lib/mosaic/auto-fill-size";
 import type { LayoutItem } from "@/lib/mosaic/types";
 import type { CategoryRef, GameDetail, GameSummary } from "@/lib/types";
+import { usePreviewVideo } from "@/lib/use-preview-video";
 
 import { GameInfoCard } from "./GameInfoCard";
 
@@ -57,7 +58,6 @@ function buildLayout(
   const items: LayoutItem[] = [];
   let position = 35;
 
-  // The last SM_TAIL recommendations are forced to sm so the bottom rows pack flush.
   recommendations.forEach((rec, index) => {
     const forceSm = index >= recommendations.length - SM_TAIL;
     items.push({
@@ -96,12 +96,22 @@ function buildLayout(
   return items;
 }
 
+function resolveEmbedUrl(game: GameDetail): string {
+  if (game.provider !== "gamedistribution" || typeof window === "undefined") {
+    return game.embedUrl;
+  }
+  const pageUrl = `${window.location.origin}/games/${game.slug}`;
+  const base = game.embedUrl.endsWith("/") ? game.embedUrl : `${game.embedUrl}/`;
+  return `${base}?gd_sdk_referrer_url=${encodeURIComponent(pageUrl)}`;
+}
+
 export function GameDetailPage({ game, recommendations }: Props) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showFloatingBack, setShowFloatingBack] = useState(false);
   const playerRef = useRef<HTMLDivElement>(null);
   const hasRecordedPlay = useRef(false);
+  const preview = usePreviewVideo({ slug: game.slug, thumbnailUrl: game.thumbnailUrl, auto: true });
 
   function startPlay() {
     setIsPlaying(true);
@@ -189,7 +199,7 @@ export function GameDetailPage({ game, recommendations }: Props) {
           <div className="kixu-game-player-stage">
             {isPlaying ? (
               <iframe
-                src={game.embedUrl}
+                src={resolveEmbedUrl(game)}
                 className="kixu-game-player-iframe"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; gamepad"
                 sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
@@ -207,8 +217,17 @@ export function GameDetailPage({ game, recommendations }: Props) {
                     className="kixu-game-player-overlay-image"
                   />
                 )}
+                {preview.shouldRender && (
+                  <video
+                    ref={preview.videoRef}
+                    {...preview.videoProps}
+                    className={`kixu-game-player-overlay-video${preview.isReady ? " is-ready" : ""}`}
+                  />
+                )}
                 <div className="kixu-game-player-overlay-gradient" />
-                <div className="kixu-game-player-overlay-content">
+                <div
+                  className={`kixu-game-player-overlay-content${preview.isReady ? " is-previewing" : ""}`}
+                >
                   {game.thumbnailUrl && (
                     <div className="kixu-shine kixu-game-player-overlay-thumb">
                       <Image src={game.thumbnailUrl} alt={game.title} width={160} height={160} />
@@ -217,6 +236,14 @@ export function GameDetailPage({ game, recommendations }: Props) {
                   <button type="button" className="kixu-game-player-play-button" onClick={handlePlay}>
                     <Play size={20} fill="currentColor" />
                     Play Now
+                  </button>
+                  <button
+                    type="button"
+                    className="kixu-game-player-play-icon"
+                    onClick={handlePlay}
+                    aria-label="Play"
+                  >
+                    <Play size={34} strokeWidth={1.5} fill="currentColor" />
                   </button>
                 </div>
               </div>
@@ -235,8 +262,8 @@ export function GameDetailPage({ game, recommendations }: Props) {
             )}
             <div className="kixu-game-player-bar-meta">
               <div className="kixu-game-player-bar-title">{game.title}</div>
-              {game.company && (
-                <div className="kixu-game-player-bar-subtitle">by {game.company.name}</div>
+              {game.developer && (
+                <div className="kixu-game-player-bar-subtitle">by {game.developer.name}</div>
               )}
             </div>
             <div className="kixu-game-player-bar-actions">

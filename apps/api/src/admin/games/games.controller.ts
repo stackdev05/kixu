@@ -49,7 +49,7 @@ import {
   BulkApplyResponseDto,
   BulkDeleteGamesDto,
   BulkDeleteGamesResponseDto,
-  CompanyOptionDto,
+  DeveloperOptionDto,
 } from "./dto/bulk-taxonomy.dto";
 
 @ApiTags("admin/games")
@@ -66,11 +66,11 @@ export class GamesController {
     return this.games.list(query);
   }
 
-  @Get("companies")
-  @ApiOperation({ summary: "List companies for use in filter dropdowns." })
-  @ApiOkResponse({ type: [CompanyOptionDto] })
-  listCompanyOptions(): Promise<CompanyOptionDto[]> {
-    return this.games.listCompanyOptions();
+  @Get("developers")
+  @ApiOperation({ summary: "List developers for use in filter dropdowns." })
+  @ApiOkResponse({ type: [DeveloperOptionDto] })
+  listDeveloperOptions(): Promise<DeveloperOptionDto[]> {
+    return this.games.listDeveloperOptions();
   }
 
   @Post()

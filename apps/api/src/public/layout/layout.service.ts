@@ -76,8 +76,6 @@ export class LayoutService {
       this.gamePool("newest", newestNeeded + pinnedIds.length),
     ]);
 
-    // Seed with every pinned id so automatic fills never reuse a pinned game,
-    // regardless of whether the automatic tile precedes the pinned one.
     const used = new Set<string>(pinnedIds);
     const popularCursor = { i: 0 };
     const newestCursor = { i: 0 };
@@ -124,7 +122,6 @@ export class LayoutService {
       .filter((r) => r.content_mode === "pinned" && r.category_id)
       .map((r) => r.category_id as string);
 
-    // Seed with every pinned id so automatic fills never reuse a pinned category.
     const used = new Set<string>(pinnedIds);
     const popularCursor = { i: 0 };
     const newestCursor = { i: 0 };

@@ -11,6 +11,11 @@ export class ListGamesQueryDto {
   @IsString()
   categorySlug?: string;
 
+  @ApiPropertyOptional({ description: "Filter to games by this developer slug." })
+  @IsOptional()
+  @IsString()
+  developerSlug?: string;
+
   @ApiPropertyOptional({ description: "Case-insensitive partial match on title." })
   @IsOptional()
   @IsString()

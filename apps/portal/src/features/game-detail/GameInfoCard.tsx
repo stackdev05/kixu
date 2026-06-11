@@ -2,6 +2,7 @@ import { Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import type { CategoryRef, GameDetail } from "@/lib/types";
 
 type Props = {
@@ -22,20 +23,18 @@ export function GameInfoCard({ game, similarCategories }: Props) {
   return (
     <div className="kixu-info-card">
       <div className="kixu-info-card-main">
-        <nav className="kixu-breadcrumb" aria-label="Breadcrumb">
-          <Link href="/">Kixu</Link>
-          {game.primaryCategory && (
-            <>
-              <span className="kixu-breadcrumb-sep">/</span>
-              <Link href={`/categories/${game.primaryCategory.slug}`}>{game.primaryCategory.name}</Link>
-            </>
-          )}
-          <span className="kixu-breadcrumb-sep">/</span>
-          <span className="kixu-breadcrumb-current">{game.title}</span>
-        </nav>
+        <Breadcrumb
+          items={[
+            { label: "Home", href: "/" },
+            ...(game.primaryCategory
+              ? [{ label: game.primaryCategory.name, href: `/categories/${game.primaryCategory.slug}` }]
+              : []),
+            { label: game.title },
+          ]}
+        />
 
         <h1 className="kixu-info-card-title">{game.title}</h1>
-        {game.company && <p className="kixu-info-card-byline">by {game.company.name}</p>}
+        {game.developer && <p className="kixu-info-card-byline">by {game.developer.name}</p>}
 
         <div className="kixu-info-card-rating">
           <Star size={16} fill="currentColor" />
@@ -58,7 +57,11 @@ export function GameInfoCard({ game, similarCategories }: Props) {
                 {tag.name} Games
               </Link>
             ))}
-            {game.company && <span className="kixu-tag-pill">{game.company.name}</span>}
+            {game.developer && (
+              <Link href={`/developers/${game.developer.slug}`} className="kixu-tag-pill">
+                {game.developer.name}
+              </Link>
+            )}
           </div>
         )}
       </div>
@@ -77,10 +80,10 @@ function buildFaqs(game: GameDetail): Array<{ question: string; answer: string }
   if (game.instructions) {
     faqs.push({ question: `How to play ${game.title}?`, answer: game.instructions });
   }
-  if (game.company) {
+  if (game.developer) {
     faqs.push({
       question: `Who made ${game.title}?`,
-      answer: `${game.title} is created by ${game.company.name}.`,
+      answer: `${game.title} is created by ${game.developer.name}.`,
     });
   }
   faqs.push({

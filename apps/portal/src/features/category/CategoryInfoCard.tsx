@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import type { CategoryDetail } from "@/lib/types";
 
 type Props = {
@@ -13,11 +14,7 @@ export function CategoryInfoCard({ category }: Props) {
   return (
     <div className="kixu-info-card">
       <div className="kixu-info-card-main">
-        <nav className="kixu-breadcrumb" aria-label="Breadcrumb">
-          <Link href="/">Kixu</Link>
-          <span className="kixu-breadcrumb-sep">/</span>
-          <span className="kixu-breadcrumb-current">{category.name} Games</span>
-        </nav>
+        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: `${category.name} Games` }]} />
 
         <h1 className="kixu-info-card-title">{category.name} Games</h1>
         <p className="kixu-info-card-byline">{category.gamesCount} games to play</p>

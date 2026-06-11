@@ -18,7 +18,7 @@ export class BulkApplyResponseDto {
   applied!: number;
 }
 
-export class CompanyOptionDto {
+export class DeveloperOptionDto {
   @ApiProperty({ format: "uuid", example: "00000000-0000-0000-0000-000000000000" })
   id!: string;
 

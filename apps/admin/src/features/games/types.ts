@@ -37,7 +37,7 @@ export interface GameTaxonomyRef {
   name: string;
 }
 
-export interface CompanyRef {
+export interface DeveloperRef {
   id: string;
   name: string;
   slug: string;
@@ -52,7 +52,7 @@ export interface GameListItem {
   thumbnailUrl: string | null;
   playCount: number;
   providerGameId: string | null;
-  company: CompanyRef | null;
+  developer: DeveloperRef | null;
   reviewedAt: string | null;
   width: number | null;
   height: number | null;
@@ -115,7 +115,7 @@ export interface ListGamesParams {
   provider?: GameProvider;
   categoryId?: string;
   tagId?: string;
-  companyId?: string;
+  developerId?: string;
   sort: GameSortKey;
   order: SortOrder;
   page: number;

@@ -52,6 +52,7 @@ async function setupSwagger(app: INestApplication): Promise<void> {
     .addTag("public-search", "Public search")
     .addTag("public-play-events", "Public play tracking")
     .addTag("public-layout", "Public landing layout")
+    .addTag("public-developers", "Public developer index")
 
     .addTag("admin/dashboard", "Admin dashboard metrics")
     .addTag("admin/games", "Admin game management")

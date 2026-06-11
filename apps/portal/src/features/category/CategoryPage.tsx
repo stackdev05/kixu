@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 import { MosaicItem } from "@/components/mosaic/MosaicItem";
 import { NavPillSpacer } from "@/components/mosaic/NavPillSpacer";
-import { getGames } from "@/lib/api";
+import { GAMES_PAGE_SIZE, getGames } from "@/lib/api";
 import { autoFillSize } from "@/lib/mosaic/auto-fill-size";
 import type { LayoutItem } from "@/lib/mosaic/types";
 import type { CategoryDetail, CategorySummary, GameSummary, PaginatedResponse } from "@/lib/types";
@@ -13,7 +13,7 @@ import type { CategoryDetail, CategorySummary, GameSummary, PaginatedResponse } 
 import { CategoryInfoCard } from "./CategoryInfoCard";
 import { CategoryTitleCard } from "./CategoryTitleCard";
 
-const PAGE_SIZE = 68;
+const PAGE_SIZE = GAMES_PAGE_SIZE;
 const MAX_PAGES = 4;
 const CATEGORY_INTERVAL = 8;
 const SM_TAIL = 17;

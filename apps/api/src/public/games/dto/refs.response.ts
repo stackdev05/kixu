@@ -14,7 +14,7 @@ export class CategoryRefResponse {
   thumbnail!: string | null;
 }
 
-export class CompanyRefResponse {
+export class DeveloperRefResponse {
   @ApiProperty({ format: "uuid", example: "00000000-0000-0000-0000-000000000000" })
   id!: string;
 

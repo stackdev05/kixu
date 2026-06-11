@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/client";
 import type {
   CategoryDetail,
   CategorySummary,
+  DeveloperDetail,
+  DeveloperSummary,
   GameDetail,
   GameSummary,
   LandingLayoutResponse,
@@ -90,8 +92,11 @@ function safeJson(text: string): unknown {
   }
 }
 
+export const GAMES_PAGE_SIZE = 68;
+
 export interface GetGamesParams {
   categorySlug?: string;
+  developerSlug?: string;
   q?: string;
   sort?: "popular" | "newest";
   page?: number;
@@ -112,6 +117,14 @@ export function getCategories(): Promise<CategorySummary[]> {
 
 export function getCategory(slug: string): Promise<CategoryDetail> {
   return apiFetch<CategoryDetail>(`/categories/${encodeURIComponent(slug)}`);
+}
+
+export function getDevelopers(): Promise<DeveloperSummary[]> {
+  return apiFetch<DeveloperSummary[]>("/developers");
+}
+
+export function getDeveloper(slug: string): Promise<DeveloperDetail> {
+  return apiFetch<DeveloperDetail>(`/developers/${encodeURIComponent(slug)}`);
 }
 
 export async function recordPlay(gameSlug: string): Promise<void> {
