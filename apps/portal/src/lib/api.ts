@@ -92,8 +92,6 @@ function safeJson(text: string): unknown {
   }
 }
 
-// Shared page size for game grids: the server-rendered first page and the
-// client infinite-scroll pages must match, or paginated offsets skip games.
 export const GAMES_PAGE_SIZE = 68;
 
 export interface GetGamesParams {

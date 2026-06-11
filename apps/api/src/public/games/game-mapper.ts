@@ -5,7 +5,7 @@ import type { CategoryRefResponse, DeveloperRefResponse } from "./dto/refs.respo
 export const SUMMARY_FIELDS =
   "id, slug, title, description, thumbnail_url, play_count, mobile_platforms, desktop_compatible, orientation, created_at, primaryCategory:categories!games_category_id_fkey(id, slug, name, thumbnail:thumbnail_url), developer:developers(id, slug, name)";
 
-export const DETAIL_FIELDS = `${SUMMARY_FIELDS}, instructions, embed_url, width, height`;
+export const DETAIL_FIELDS = `${SUMMARY_FIELDS}, instructions, embed_url, width, height, provider`;
 
 export interface GameSummaryRow {
   id: string;
@@ -28,6 +28,7 @@ export interface GameDetailRow extends GameSummaryRow {
   embed_url: string;
   width: number | null;
   height: number | null;
+  provider: string;
 }
 
 export function toSummary(row: GameSummaryRow): GameSummaryResponse {
@@ -55,5 +56,6 @@ export function toDetail(row: GameDetailRow): GameDetailResponse {
     embedUrl: row.embed_url,
     width: row.width,
     height: row.height,
+    provider: row.provider,
   };
 }

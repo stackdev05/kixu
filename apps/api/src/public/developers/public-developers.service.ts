@@ -42,8 +42,6 @@ export class PublicDevelopersService {
     const rows = data ?? [];
     if (rows.length === 0) throw new NotFoundException("Developer not found");
 
-    // The same slug can span multiple providers; surface them as one developer
-    // and total their published games.
     const ids = rows.map((row) => row.id);
     const rep = rows.reduce((a, b) => (a.name.localeCompare(b.name) <= 0 ? a : b));
     const gamesCount = await this.countPublishedGames(ids);

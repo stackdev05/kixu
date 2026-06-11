@@ -27,11 +27,14 @@ export interface GameSummary {
   createdAt: string;
 }
 
+export type GameProvider = "gamepix" | "gamedistribution" | "gamemonetize" | "manual";
+
 export interface GameDetail extends GameSummary {
   instructions: string | null;
   embedUrl: string;
   width: number | null;
   height: number | null;
+  provider: GameProvider;
 }
 
 export interface CategorySummary {

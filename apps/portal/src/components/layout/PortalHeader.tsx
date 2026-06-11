@@ -18,7 +18,6 @@ export function PortalHeader() {
 
   useEffect(() => {
     function updatePillPosition() {
-      // The grid is full-width with centered columns; measure the spacer cell, not the container.
       const cell =
         document.querySelector(".kixu-nav-pill-spacer") ?? document.querySelector(".kixu-grid > *");
       setPillLeft(cell ? cell.getBoundingClientRect().left : null);
@@ -27,7 +26,6 @@ export function PortalHeader() {
     updatePillPosition();
     window.addEventListener("resize", updatePillPosition);
     window.addEventListener("scroll", updatePillPosition, { passive: true });
-    // Re-measure after a tick in case fonts/CSS are still loading.
     const t = setTimeout(updatePillPosition, 100);
 
     return () => {

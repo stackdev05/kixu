@@ -32,9 +32,6 @@ export function SortableTile({ item, kind, columns, index, isOver, onEdit, onDel
 
   const layout = getTileLayout(item, kind, columns);
 
-  // No sortable transform: with variable-span tiles in a dense grid the shift
-  // animation mis-computes and looks chaotic. The DragOverlay shows the dragged
-  // tile; the grid simply re-renders in the new order on drop.
   const style: CSSProperties = {
     opacity: isDragging ? 0.35 : undefined,
   };
@@ -107,7 +104,6 @@ interface TileLayout {
 
 function getTileLayout(item: LayoutItem, kind: LayoutKind, columns: number): TileLayout {
   const isCategory = kind === "categories";
-  // Categories collapse to full-row bars at the 3-column breakpoint, mirroring the portal.
   const fullRow = isCategory && columns === 3;
   const sizeClass = fullRow ? "lp-tile--row" : (SIZE_CLASS[`${kind}:${item.size}`] ?? "");
   const wideLayout = fullRow || item.size === "sm";

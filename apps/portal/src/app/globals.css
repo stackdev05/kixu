@@ -211,6 +211,22 @@
   background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 65%, transparent 100%);
 }
 
+.kixu-tile-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 300ms var(--bezier);
+  pointer-events: none;
+}
+
+.kixu-tile-video.is-ready {
+  opacity: 1;
+}
+
 @media (hover: none) {
   .kixu-tile-title {
     display: none;
@@ -298,7 +314,6 @@
     grid-row: span 1;
     aspect-ratio: auto;
     flex-direction: row;
-    /* justify-content: flex-start; */
     padding: 12px 16px;
   }
   .kixu-catcard-lg-image {
@@ -307,8 +322,6 @@
   }
 }
 
-/* Player cell spans the grid and scales with the column count, leaving the
-   nav-pill spacer in column 1 and a related-games strip on the right. */
 .kixu-game-player-cell {
   position: relative;
   display: flex;
@@ -461,6 +474,21 @@ body.has-fullscreen-game {
   z-index: 1;
 }
 
+.kixu-game-player-overlay-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 300ms var(--bezier);
+}
+
+.kixu-game-player-overlay-video.is-ready {
+  opacity: 1;
+}
+
 .kixu-game-player-overlay-gradient {
   position: absolute;
   inset: 0;
@@ -506,6 +534,60 @@ body.has-fullscreen-game {
 
 .kixu-game-player-play-button:hover {
   transform: scale(1.05);
+}
+
+.kixu-game-player-overlay-thumb,
+.kixu-game-player-play-button {
+  transition: opacity 300ms var(--bezier), transform 150ms var(--bezier);
+}
+
+.kixu-game-player-overlay-content.is-previewing .kixu-game-player-overlay-thumb,
+.kixu-game-player-overlay-content.is-previewing .kixu-game-player-play-button {
+  /* Cancel the thumb's entrance animation, whose fill-mode otherwise pins opacity to 1. */
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kixu-game-player-play-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 999px;
+  background: transparent;
+  border: 2px solid hsl(var(--accent) / 0.9);
+  color: hsl(var(--accent));
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms var(--bezier), transform 150ms var(--bezier), border-color 150ms var(--bezier);
+}
+
+.kixu-game-player-play-icon::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--accent) / 0.55);
+}
+
+.kixu-game-player-play-icon svg {
+  margin-left: 4px;
+}
+
+.kixu-game-player-overlay-content.is-previewing .kixu-game-player-play-icon {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.kixu-game-player-play-icon:hover {
+  transform: scale(1.06);
+  border-color: hsl(var(--accent));
 }
 
 .kixu-floating-back-to-game {
@@ -807,6 +889,14 @@ body.has-fullscreen-game {
   .kixu-game-player-overlay-thumb,
   .kixu-category-loading::before {
     animation: none;
+  }
+
+  .kixu-tile-video,
+  .kixu-game-player-overlay-video,
+  .kixu-game-player-overlay-thumb,
+  .kixu-game-player-play-button,
+  .kixu-game-player-play-icon {
+    transition: none;
   }
 }
 

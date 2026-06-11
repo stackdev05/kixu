@@ -14,6 +14,13 @@ export class GameDetailResponse extends GameSummaryResponse {
 
   @ApiProperty({ type: Number, nullable: true, example: 600 })
   height!: number | null;
+
+  @ApiProperty({
+    enum: ["gamepix", "gamedistribution", "gamemonetize", "manual"],
+    example: "gamedistribution",
+    description: "Source provider, for provider-specific embed handling.",
+  })
+  provider!: string;
 }
 
 export class GameNotFoundResponse {

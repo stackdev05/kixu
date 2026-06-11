@@ -170,8 +170,6 @@ export class PublicGamesService {
     return data?.id;
   }
 
-  // A developer is identified publicly by slug, which can span multiple provider
-  // rows; return every matching id so a developer's games merge across providers.
   private async resolveDeveloperIds(slug: string): Promise<string[]> {
     const { data, error } = await this.db.client
       .from("developers")
